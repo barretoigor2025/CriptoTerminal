@@ -1101,7 +1101,7 @@
     const STORAGE_KEY = "wbtc_sol_pool_20261125_v1";
     const LEDGER_KEY="pool_confirmed_ledger_"+POOL.position;
     const LEDGER_URL="https://raw.githubusercontent.com/barretoigor2025/CriptoTerminal/market-data/pool-ledger.json";
-    const REPORTED_EXIT={"id":"user-reported-net-exit-8dqY7JSP-20261126","time":1795624470,"timeSource":"Horário do registro; saída informada pelo usuário","baseUsd":4100,"proceedsUsd":4339,"pnlUsd":239,"pnlPercent":5.829268292682928,"stageCostUsd":4319.06,"stagePnlUsd":19.9399999999996,"unpriced":0,"source":"user-reported-net","valuation":"Saída líquida informada pelo usuário: US$ 4.339; taxas já incluídas"};
+    const REPORTED_EXIT={"id":"user-reported-net-exit-8dqY7JSP-20261126","time":1795624654,"timeSource":"Horário do crédito concluído na corretora, conforme comprovante","baseUsd":4100,"proceedsUsd":4340.123273,"pnlUsd":240.123273,"pnlPercent":5.856665195121952,"stageCostUsd":4319.06,"stagePnlUsd":21.063273,"unpriced":0,"source":"exchange-deposit-confirmed","valuation":"Crédito confirmado de 4.340,123273 USDC na BingX, conciliado com transferência Solana. Referência contábil USDC≈USD; não descontar taxas novamente.","asset":"USDC","signature":"64cAXeWNZYAi3FUpNMhHqMvETHxhk7bo5NLWZh2jBBPLb5PX2Xxo9XPQun8RCKMpiVZYBb5cMB9ndYVQDHB2XD6w"};
     function applyReportedExit(ledger){
       ledger=ledger||{position:POOL.position,status:"open",closure:null,events:[],signatures:[],prices:{},summary:{collectedUsd:0,depositedUsd:0,reinvestmentCompatibleUsd:0,withdrawnUsd:0,netFlowUsd:0,unpriced:0}};
       if(ledger.position!==POOL.position)return null;
@@ -1852,7 +1852,7 @@
       if(ledgerBusy)return;
       ledgerBusy=true;
       try{
-        ledgerModule=await import("./tools/pool-ledger.mjs?v=exit4339");
+        ledgerModule=await import("./tools/pool-ledger.mjs?v=confirmed4340123273");
         try{
           const response=await fetch(LEDGER_URL+"?v="+Math.floor(Date.now()/30000),{signal:AbortSignal.timeout(9000)});
           if(response.ok)ledgerState=applyReportedExit(mergeLedgers(ledgerState,await response.json()));
@@ -1900,7 +1900,7 @@
       }
       if(ledgerState.closure){
         const record=document.createElement("div");
-        record.textContent=ledgerState.closure.source==="user-reported-net" ? "SAÍDA LÍQUIDA REGISTRADA: "+usd(ledgerState.closure.proceedsUsd)+" · PnL sobre US$ 4.100: +"+usd(ledgerState.closure.pnlUsd)+" ("+pct(ledgerState.closure.pnlPercent/100)+"). Valor líquido informado por você; taxas não são descontadas novamente. A simulação ao vivo não altera este resultado." : "POSIÇÃO ENCERRADA · "+new Date(ledgerState.closure.time*1000).toLocaleString("pt-BR",{timeZone:"Asia/Tokyo"})+" JST · Valor líquido ajustado ≈ "+usd(ledgerState.closure.proceedsUsd)+" · PnL sobre US$ 4.100 ≈ "+usd(ledgerState.closure.pnlUsd)+" ("+pct(ledgerState.closure.pnlPercent/100)+"). Resultado em USD estimado na retirada dos tokens; não confirma venda por dólares. A simulação ao vivo não altera este registro.";
+        record.textContent=["user-reported-net","exchange-deposit-confirmed"].includes(ledgerState.closure.source) ? "SAÍDA LÍQUIDA REGISTRADA: "+usd(ledgerState.closure.proceedsUsd)+" · PnL sobre US$ 4.100: +"+usd(ledgerState.closure.pnlUsd)+" ("+pct(ledgerState.closure.pnlPercent/100)+"). Crédito conciliado com o comprovante da corretora e a blockchain; referência USDC≈USD. Taxas não são descontadas novamente. A simulação ao vivo não altera este resultado." : "POSIÇÃO ENCERRADA · "+new Date(ledgerState.closure.time*1000).toLocaleString("pt-BR",{timeZone:"Asia/Tokyo"})+" JST · Valor líquido ajustado ≈ "+usd(ledgerState.closure.proceedsUsd)+" · PnL sobre US$ 4.100 ≈ "+usd(ledgerState.closure.pnlUsd)+" ("+pct(ledgerState.closure.pnlPercent/100)+"). Resultado em USD estimado na retirada dos tokens; não confirma venda por dólares. A simulação ao vivo não altera este registro.";
         totals.append(record);
       }
       if(summary.unpriced)$("ledgerStatus").textContent+=" · "+summary.unpriced+" movimentações com USD pendente";
@@ -2162,7 +2162,7 @@
       $("totalCapitalYen").textContent = state.usdJpy ? jpy(generatedFees() * state.usdJpy) : "¥ —";
       $("investmentPnlPct").textContent = pct(pnlPct);
       $("totalPnlYen").textContent = state.usdJpy ? jpy(pnl * state.usdJpy) : "¥ —";
-      const ledgerComplete=ledgerState?.closure?.source==="user-reported-net" || (ledgerState && ledgerState.summary.unpriced===0);
+      const ledgerComplete=["user-reported-net","exchange-deposit-confirmed"].includes(ledgerState?.closure?.source) || (ledgerState && ledgerState.summary.unpriced===0);
       $("rowPnl").querySelector(".label").textContent=(closed ? "PnL encerrado · base US$ 4.100" : "PnL sobre US$ 4.100")+(ledgerComplete ? "" : " (parcial)");
       $("metricPnl").title="Base inicial US$ 4.100. Liquidez + taxas pendentes + valores coletados/retirados − depósitos posteriores. Valores históricos USD estimados pela referência horária. A saída anterior de US$ 4.320 permanece no histórico e não é somada novamente ao patrimônio atual.";
       $("ledgerCollected").textContent=ledgerState ? usd(ledgerState.summary.collectedUsd) : "—";
