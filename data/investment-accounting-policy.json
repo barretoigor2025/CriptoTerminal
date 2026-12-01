@@ -1,0 +1,25 @@
+{
+  "version": 1,
+  "recordedOnJapan": "2026-12-01",
+  "purpose": "Regras do usuário para conciliar a próxima pool; registro de referência, não confirmação de nova posição aberta.",
+  "reference": {
+    "initialCapitalUsd": 4100,
+    "previousExitUsdc": 4340.123273,
+    "previousProfitUsd": 240.123273,
+    "latestExchangeBalanceUsdt": 4763.22,
+    "additionalSalaryCapitalEstimatedUsd": 423.096727,
+    "totalContributedEstimatedUsd": 4523.096727,
+    "assumption": "Aporte estimado pela diferença de saldos, USDC≈USDT≈USD e ausência de outras movimentações; confirmar com histórico da corretora."
+  },
+  "rules": [
+    "Registrar compra de SOL pela quantidade e custo efetivamente executados; excluir ordens canceladas.",
+    "Separar taxa de negociação, taxa de retirada, rede, criação de contas/posição e eventual slippage; não classificar diferenças desconhecidas automaticamente como taxas.",
+    "A montagem pode exigir várias transações. Agrupar os depósitos que pertencem à abertura e somar os tokens efetivamente inseridos on-chain; não tratar cada complemento da montagem como aporte externo novo.",
+    "Saldo que não entrou na pool permanece no patrimônio e deve ser conciliado na carteira ou corretora. Não contabilizar esse saldo como perda.",
+    "Distinguir custo não reembolsável de saldo bloqueado recuperável/rent de contas; não descontar duas vezes custos já refletidos nos saldos líquidos.",
+    "Usar aportes externos efetivos como capital, separados de lucros reinvestidos. Não zerar nem inflar o PnL ao reinvestir.",
+    "PnL acumulado: valor dos ativos da pool + taxas pendentes + saldos pertencentes ao investimento fora da pool + retiradas de resultado contabilizadas, menos capital externo líquido aportado; eliminar transferências internas e dupla contagem.",
+    "Separar PnL da nova operação de PnL acumulado e preservar resultados de posições anteriores.",
+    "Não declarar montagem concluída apenas após o primeiro depósito; conciliar comprovantes, transações e saldos remanescentes. Operações em corretora dependem do histórico fornecido; blockchain não mostra todo o histórico interno da corretora."
+  ]
+}
