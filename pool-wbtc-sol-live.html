@@ -999,20 +999,6 @@
       </section>
 
       <aside class="side-panel" aria-label="Dados da pool"><div class="side-content" id="sideContent">
-        <section class="pool-card" aria-label="Ciclo de 3 de dezembro">
-          <div class="card-title">NOVA POOL · 03/12/2026 <span class="estimate-tag">Abertura informada</span></div>
-          <div class="primary-pair">
-            <div class="metric-row no-btn"><span class="label">Compra na BingX</span><span class="value">69,141 SOL</span><span class="yen-value">4.763,16 USDT</span></div>
-            <div class="metric-row no-btn"><span class="label">Preço médio executado</span><span class="value">68,890528 USDT/SOL</span></div>
-            <div class="metric-row no-btn"><span class="label">Capital reinvestido</span><span class="value">4.340,123273 USDC</span></div>
-            <div class="metric-row no-btn"><span class="label">Aporte do salário (estimado)</span><span class="value">423,10 USDT</span></div>
-            <div class="metric-row no-btn"><span class="label">PnL realizado até o fechamento anterior</span><span class="value positive">+US$ 240,12</span><span class="hero-percent">+5,86%</span></div>
-            <div class="metric-row no-btn"><span class="label">PnL da nova operação</span><span class="value">—</span></div>
-            <div class="metric-row no-btn"><span class="label">PnL acumulado com a pool nova</span><span class="value">—</span></div>
-          </div>
-          <p class="close-detail">Na compra foram usados 423,04 USDT do aporte, assumindo USDC ≈ USDT e ausência de outros fluxos. Do saldo de referência de 4.763,22 USDT, 0,06 USDT fica para conciliar com taxas e saldo remanescente.</p>
-          <p class="close-detail"><strong>Última movimentação em blockchain · 03/12</strong> · Inserção na pool da liquidez montada com as SOL compradas na corretora. A chegada das SOL, os depósitos e a posição ainda aguardam confirmação on-chain.</p>
-        </section>
         <div id="closedSummary" hidden>
           <section class="pool-card">
             <div class="card-title">POSIÇÃO ANTERIOR ENCERRADA <span class="estimate-tag">26/11/2026</span></div>
@@ -1038,13 +1024,13 @@
           <div class="primary-pair"><div class="metric-row no-btn" id="rowLiquidity"><span class="label">Liquidez da pool</span><span class="value" id="metricLiquidity">--</span><span class="yen-value" id="liquidityYen">—</span></div><div class="pnl-stack"><div class="metric-row no-btn hero-pnl" id="rowPoolPnl"><span class="label">PnL desde as compras</span><span class="value" id="currentPoolPnl">—</span><span class="hero-percent" id="poolPnlPct">—</span><span class="yen-value" id="poolPnlYen">—</span></div><div class="metric-row no-btn hero-pnl" id="rowPnl"><span class="label">PnL do investimento</span><span class="value" id="metricPnl">—</span><span class="hero-percent" id="investmentPnlPct">—</span><span class="yen-value" id="totalPnlYen">¥ —</span></div></div></div>
           <div class="metric-row" id="rowUncollected"><span class="label">Taxas pendentes</span><span class="value fee-value-with-ring"><span id="metricUncollected">--</span><span id="feeRefreshRing" class="fee-refresh-ring" role="img" aria-label="Aguardando consulta das taxas" title="Próxima consulta em 5 segundos"><svg viewBox="0 0 20 20" aria-hidden="true"><circle class="ring-track" cx="10" cy="10" r="7.5"/><circle class="ring-progress" cx="10" cy="10" r="7.5" pathLength="100"/></svg></span></span><span class="yen-value" id="pendingYen">—</span><span class="fee-actions"><button class="fee-withdraw" id="collectFeesBtn" type="button">Histórico</button></span></div>
           <div class="metric-row no-btn" id="rowFeeApr"><span class="label">APR taxas</span><span class="value" id="metricFeeApr">--</span></div>
-          <div id="solEquivalent"></div><div class="position-basis" title="Custo das duas compras de SOL informado nos comprovantes: US$ 4.319,06."><span id="positionBasisLabel">Custo das compras SOL</span> <span id="poolCostBasis">US$ 4.319,06</span><span class="capital-yen" id="poolBasisYen">¥ —</span></div>
+          <div id="solEquivalent"></div><div class="position-basis" title="Custo executado das compras de SOL em 03/12/2026: 4.763,16 USDT."><span id="positionBasisLabel">Custo das compras SOL</span> <span id="poolCostBasis">US$ 4.319,06</span><span class="capital-yen" id="poolBasisYen">¥ —</span></div>
         </div>
         <div class="detail-grid active-position">
           <section class="subcard capital-card"><h2>CAPITAL</h2><div class="metric-row no-btn" id="rowCapital"><span class="label">Capital inicial</span><span class="value" id="metricCapital">--</span><span class="capital-yen" id="initialCapitalYen">¥ —</span><button class="fee-add" type="button">+</button></div><div class="metric-row no-btn" id="rowTotalCapital"><span class="label">Taxas geradas nesta posição</span><span class="value" id="metricTotalCapital">--</span><span class="capital-yen" id="totalCapitalYen">—</span></div></section>
-          <section class="subcard contribution-card"><h2>DADOS DA ENTRADA</h2><div class="metric-row no-btn"><span class="label">Compra: 64,310 SOL · $67,16/SOL</span><span class="value">$4,319.06</span><span class="capital-yen" id="migrationYen">¥ —</span></div><div class="metric-row" id="rowNewCapital"><span class="label">Depósitos posteriores</span><span class="value" id="metricNewCapital">--</span><span class="capital-yen" id="newCapitalYen">¥ —</span><span class="fee-actions"><button class="capital-add" type="button" id="ledgerDetailsBtn">Detalhes</button></span></div><div class="metric-row no-btn"><span class="label">Taxas coletadas</span><span class="value" id="ledgerCollected">—</span><span class="capital-yen" id="ledgerCollectedYen">¥ —</span></div><div class="metric-row no-btn"><span class="label" title="Até este valor dos depósitos é compatível com taxas coletadas antes. A origem não é comprovada quando há dinheiro misturado.">Reaplicação compatível*</span><span class="value" id="ledgerReinvested">—</span><span class="capital-yen" id="solEntryYen">¥ —</span></div><div class="metric-row no-btn"><span class="label">Saída anterior · +5,37%</span><span class="value">$4,320.00</span><span class="capital-yen" id="withdrawalYen">¥ —</span></div><div class="metric-row no-btn" id="rowAge"><span class="label">Tempo da pool</span><span class="value" id="metricAge">--</span><button class="fee-add" type="button">+</button></div></section>
+          <section class="subcard contribution-card"><h2>DADOS DA ENTRADA</h2><div class="metric-row no-btn"><span class="label">Compra: 69,141 SOL · 68,89 USDT/SOL</span><span class="value">4.763,16 USDT</span><span class="capital-yen" id="migrationYen">¥ —</span></div><div class="metric-row" id="rowNewCapital"><span class="label">Novo aporte (estim.)</span><span class="value" id="metricNewCapital">--</span><span class="capital-yen" id="newCapitalYen">¥ —</span><span class="fee-actions"><button class="capital-add" type="button" id="ledgerDetailsBtn">Detalhes</button></span></div><div class="metric-row no-btn"><span class="label">Taxas coletadas</span><span class="value" id="ledgerCollected">—</span><span class="capital-yen" id="ledgerCollectedYen">¥ —</span></div><div class="metric-row no-btn"><span class="label" title="Até este valor dos depósitos é compatível com taxas coletadas antes. A origem não é comprovada quando há dinheiro misturado.">Reaplicação compatível*</span><span class="value" id="ledgerReinvested">—</span><span class="capital-yen" id="solEntryYen">¥ —</span></div><div class="metric-row no-btn"><span class="label">Saída anterior · +5,86%</span><span class="value">$4,340.12</span><span class="capital-yen" id="withdrawalYen">¥ —</span></div><div class="metric-row no-btn" id="rowAge"><span class="label">Tempo da pool</span><span class="value" id="metricAge">--</span><button class="fee-add" type="button">+</button></div></section>
                   <div class="allocation-card subcard" id="allocationCard" aria-label="Composição da pool">
-        <div class="card-title">Composição</div>
+        <div class="card-title">Composição anterior</div>
         <div class="alloc-bar" aria-hidden="true">
           <div class="alloc-fill sol" id="solFill"></div>
           <div class="alloc-fill btc" id="btcFill"></div>
@@ -1334,10 +1320,6 @@
     function renderHistory() {
       const list = $("historyList");
       if (!list) return;
-      if (!state.history.length) {
-        list.innerHTML = '<div class="history-item">Sem registros ainda.</div>';
-        return;
-      }
       const opening = { kind: "start", dateLabel: "03/12", text: "Inserção de liquidez com as SOL compradas na BingX · abertura informada pelo titular · confirmação on-chain pendente." };
       const history = [opening, ...state.history].slice(0, 10);
       list.innerHTML = history.map(item => {
@@ -2206,6 +2188,28 @@
         ["poolBasisYen",closed ? liq : poolCostBasis]
       ]){
         $(id).textContent=state.usdJpy ? jpy(value*state.usdJpy) : "¥ —";
+      }
+
+      $("positionStatus").textContent = "03/12 · abertura informada";
+      $("rowLiquidity").querySelector(".label").textContent = "Liquidez da nova pool";
+      $("rowPoolPnl").querySelector(".label").textContent = "PnL da nova pool";
+      $("rowPnl").querySelector(".label").textContent = "PnL realizado anterior";
+      $("metricPnl").title = "Saldo de 4.340,123273 USDC sobre a base original de US$ 4.100.";
+      $("positionBasisLabel").textContent = "Custo das compras SOL";
+      $("poolCostBasis").textContent = "4.763,16 USDT";
+      setMetric("rowLiquidity", "metricLiquidity", "—");
+      setMetric("rowPoolPnl", "currentPoolPnl", "—");
+      setMetric("rowPnl", "metricPnl", "+" + usd(REPORTED_EXIT.pnlUsd), "positive");
+      setMetric("rowNewCapital", "metricNewCapital", "≈ 423,10 USDT");
+      setMetric("rowUncollected", "metricUncollected", "—");
+      setMetric("rowFeeApr", "metricFeeApr", "—");
+      setMetric("rowTotalCapital", "metricTotalCapital", "—");
+      setMetric("rowAge", "metricAge", "Desde 03/12");
+      $("investmentPnlPct").textContent = pct(REPORTED_EXIT.pnlUsd / REPORTED_EXIT.baseUsd);
+      $("totalPnlYen").textContent = state.usdJpy ? jpy(REPORTED_EXIT.pnlUsd * state.usdJpy) : "¥ —";
+      $("newCapitalYen").textContent = "≈ ¥70.000";
+      for (const id of ["liquidityYen", "poolPnlYen", "poolPnlPct", "poolBasisYen", "pendingYen", "totalCapitalYen", "migrationYen", "solEquivalent"]) {
+        $(id).textContent = "";
       }
     }
 
