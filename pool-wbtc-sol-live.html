@@ -648,7 +648,7 @@
         </div>
         <div class="detail-grid active-position">
           <section class="subcard capital-card"><h2>CAPITAL</h2><div class="metric-row no-btn" id="rowCapital"><span class="label">Capital inicial</span><span class="value" id="metricCapital">--</span><span class="capital-yen" id="initialCapitalYen">¥ —</span><button class="fee-add" type="button">+</button></div><div class="metric-row no-btn" id="rowTotalCapital"><span class="label">Taxas geradas nesta posição</span><span class="value" id="metricTotalCapital">--</span><span class="capital-yen" id="totalCapitalYen">—</span></div></section>
-          <section class="subcard contribution-card"><h2>DADOS DA ENTRADA</h2><div class="metric-row no-btn"><span class="label">Compra de 69,141 SOL</span><span class="value">4.763,16 USDT</span><span class="capital-yen" id="migrationYen">¥ —</span><span class="label" id="averageSolPurchase">—</span></div><div class="metric-row" id="rowNewCapital"><span class="label">Novo aporte · estimado</span><span class="value" id="metricNewCapital">--</span><span class="capital-yen" id="newCapitalYen">¥ —</span><span class="fee-actions"><button class="capital-add" type="button" id="ledgerDetailsBtn">Detalhes</button></span></div><div class="metric-row no-btn" id="rowNewCapitalPnl"><span class="label">PnL do novo aporte · estimado</span><span class="value" id="newCapitalPnl">—</span><span class="hero-percent" id="newCapitalPnlPct">—</span><span class="capital-yen" id="newCapitalPnlYen">¥ —</span><span class="label" id="newCapitalPoolValue">—</span></div><div class="metric-row no-btn"><span class="label">Taxas coletadas</span><span class="value" id="ledgerCollected">—</span><span class="capital-yen" id="ledgerCollectedYen">¥ —</span></div><div class="metric-row no-btn"><span class="label" title="Até este valor dos depósitos é compatível com taxas coletadas antes. A origem não é comprovada quando há dinheiro misturado.">Reaplicação compatível*</span><span class="value" id="ledgerReinvested">—</span><span class="capital-yen" id="solEntryYen">¥ —</span></div><div class="metric-row no-btn"><span class="label">PnL realizado anterior · +5,86%</span><span class="value">+$240.12</span><span class="capital-yen" id="withdrawalYen">¥ —</span></div><div class="metric-row no-btn" id="rowAge"><span class="label">Tempo da pool</span><span class="value" id="metricAge">--</span><button class="fee-add" type="button">+</button></div></section>
+          <section class="subcard contribution-card"><h2>DADOS DA ENTRADA</h2><div class="metric-row no-btn"><span class="label">Compra de 69,141 SOL</span><span class="value">4.763,16 USDT</span><span class="capital-yen" id="migrationYen">¥ —</span><span class="label" id="averageSolPurchase">—</span></div><div class="metric-row" id="rowNewCapital"><span class="label">Novo aporte · estimado</span><span class="value" id="metricNewCapital">--</span><span class="capital-yen" id="newCapitalYen">¥ —</span><span class="fee-actions"><button class="capital-add" type="button" id="ledgerDetailsBtn">Detalhes</button></span></div><div class="metric-row no-btn" id="rowNewCapitalPnl"><span class="label">PnL do novo aporte · estimado</span><span class="value" id="newCapitalPnl">—</span><span class="hero-percent" id="newCapitalPnlPct">—</span><span class="capital-yen" id="newCapitalPnlYen">¥ —</span><span class="label" id="newCapitalPoolValue">—</span></div><div class="metric-row no-btn"><span class="label">Taxas coletadas</span><span class="value" id="ledgerCollected">—</span><span class="capital-yen" id="ledgerCollectedYen">¥ —</span></div><div class="metric-row no-btn"><span class="label" title="A coleta anterior tem valor estimado em USD e já integra a liquidez da nova faixa.">Taxas reaplicadas no ciclo</span><span class="value" id="ledgerReinvested">—</span><span class="capital-yen" id="solEntryYen">¥ —</span></div><div class="metric-row no-btn"><span class="label">PnL realizado anterior · +5,86%</span><span class="value">+$240.12</span><span class="capital-yen" id="withdrawalYen">¥ —</span></div><div class="metric-row no-btn" id="rowAge"><span class="label">Tempo da pool</span><span class="value" id="metricAge">--</span><button class="fee-add" type="button">+</button></div></section>
                   <div class="allocation-card subcard" id="allocationCard" aria-label="Composição da pool">
         <div class="card-title">Composição</div>
         <div class="alloc-bar" aria-hidden="true">
@@ -687,45 +687,47 @@
     const POOL = {
       close: null,
       withdrawnUsd: 0,
-      referenceLiquidity: "12756823622",
-      tickLower: -90912,
-      tickUpper: -89712,
+      referenceLiquidity: "12833609245",
+      tickLower: -90552,
+      tickUpper: -89368,
       capital: 4100,
       previousContributions: 0,
-      lower: 786.9513086274153,
-      upper: 887.279799483788,
-      solAmount: 36.723616542,
-      btcAmount: 0.03854149,
+      lower: 760.3418211153684,
+      upper: 855.9073867048996,
+      solAmount: 16.762947421,
+      btcAmount: 0.06287546,
       uncollectedFees: 0,
       collectedFees: 0,
       reinvestedFees: 0,
       newExternalCapital: 0,
       whirlpool: "B5EwJVDuAauzUEEdwvbuXzbFFgEYnUqqS37TUM1c4PQA",
-      position: "78Mx8Gq5tNfzYVUGUpxJSdWF7eRwVVv6hsHdJArgwtw2",
-      positionMint: "78FvJon4bqZXHir2YLwS8xysop9Pgf3PMoxcF6JDFGKB",
-      snapshotBalance: 4653.5158555768485,
+      position: "Cpm1tBQftghkhNA2FpEh4MB7fLensxgxoM4qopVAhugx",
+      positionMint: "D13L6jWnhv2kTLkNSuet3akWTLhZRepQywqLLy6fyqED",
+      snapshotBalance: 4480.663007199049,
       snapshotPoolPnl: 0,
       snapshotPoolPnlPct: 0,
-      snapshotRatio: 837.7181071040187,
-      snapshotSolUsd: 68.89052805137327,
+      snapshotRatio: 780.6024981631153,
+      snapshotSolUsd: 68.05,
       // Stage cost from the two filled BingX SOL purchase totals.
       currentCostBasis: 4763.16,
       currentBuyUsd: 4763.16,
       currentBuySol: 69.141,
-      reserveSol: 0.043094458,
+      reserveSol: 0.036079309,
+      reserveWbtc: 0.00000268,
       feeTier: 0.05,
-      snapshotAt: "2026-12-03T14:40:12+09:00",
+      snapshotAt: "2026-12-04T02:40:11+09:00",
       rpc: ["https://api.mainnet-beta.solana.com", "https://solana-rpc.publicnode.com"]
     };
 
-    const STORAGE_KEY = "wbtc_sol_pool_20261203_v1";
+    const STORAGE_KEY = "wbtc_sol_pool_20261204_v1";
     const LEDGER_KEY="pool_confirmed_ledger_"+POOL.position;
     const LEDGER_URL="https://raw.githubusercontent.com/barretoigor2025/CriptoTerminal/market-data/pool-ledger.json";
     const REPORTED_EXIT={"id":"user-reported-net-exit-8dqY7JSP-20261126","time":1795624654,"timeSource":"Horário do crédito concluído na corretora, conforme comprovante","baseUsd":4100,"proceedsUsd":4340.123273,"pnlUsd":240.123273,"pnlPercent":5.856665195121952,"stageCostUsd":4319.06,"stagePnlUsd":21.063273,"unpriced":0,"source":"exchange-deposit-confirmed","valuation":"Crédito confirmado de 4.340,123273 USDC na BingX, conciliado com transferência Solana. Referência contábil USDC≈USD; não descontar taxas novamente.","asset":"USDC","signature":"64cAXeWNZYAi3FUpNMhHqMvETHxhk7bo5NLWZh2jBBPLb5PX2Xxo9XPQun8RCKMpiVZYBb5cMB9ndYVQDHB2XD6w"};
     const salaryCapital = POOL.currentBuyUsd - REPORTED_EXIT.proceedsUsd;
     const salaryShare = salaryCapital / POOL.currentBuyUsd;
     const averageSolPurchase = POOL.currentBuyUsd / POOL.currentBuySol;
-    let ledgerState={version:3,position:POOL.position,pool:POOL.whirlpool,status:"open",closure:null,prices:{},summary:{collectedUsd:0,depositedUsd:0,reinvestmentCompatibleUsd:0},...{"events":[{"id":"mLrHVXL73UKqxNkrrvTQBmLU1skTydo7f31ri8ZmB4XCNxLQdLmcDqJTXmHGU5L3Y2MhFEn5Ug793T89s9Un6YV:9:0","signature":"mLrHVXL73UKqxNkrrvTQBmLU1skTydo7f31ri8ZmB4XCNxLQdLmcDqJTXmHGU5L3Y2MhFEn5Ug793T89s9Un6YV","slot":476856934,"time":1796276412,"order":90000,"kind":"deposit","sol":34.230427921,"btc":0.03833363,"transactionFeeSol":0.000023972},{"id":"oUzygXsCtaP4UJe2Hokk2sCP1EURPDHm3dzwpsxf9W8qXVWZAzj2tZvZkt4d7NnBMNeG7vHy2sUHExqYTq9PS7x:8:0","signature":"oUzygXsCtaP4UJe2Hokk2sCP1EURPDHm3dzwpsxf9W8qXVWZAzj2tZvZkt4d7NnBMNeG7vHy2sUHExqYTq9PS7x","slot":476857011,"time":1796276429,"order":80000,"kind":"deposit","sol":0.14656648,"btc":0.00016367,"transactionFeeSol":0.000022473},{"id":"3NbnReTmLhDVLcnnDEJUuT7vNxgvQ3HBEkmquWbEB8qDdoL7PpPEH9E3ZV6tynCVz3X1QoDq799XCFyWTfMDjBwQ:8:0","signature":"3NbnReTmLhDVLcnnDEJUuT7vNxgvQ3HBEkmquWbEB8qDdoL7PpPEH9E3ZV6tynCVz3X1QoDq799XCFyWTfMDjBwQ","slot":476857530,"time":1796276541,"order":80000,"kind":"deposit","sol":1.228938706,"btc":0.00132576,"transactionFeeSol":0.000017017},{"id":"3jRa1zvZ4fAQPUTBoTf4HJ1L7EiWhkayQ8tujXmvZjmQLNdkSxn3s9seJGamdynoUF1wkooQVvgHdQZ3pLi3N1Wv:8:0","signature":"3jRa1zvZ4fAQPUTBoTf4HJ1L7EiWhkayQ8tujXmvZjmQLNdkSxn3s9seJGamdynoUF1wkooQVvgHdQZ3pLi3N1Wv","slot":476857831,"time":1796276605,"order":80000,"kind":"deposit","sol":0.023106658,"btc":0.00002453,"transactionFeeSol":0.000024995}],"signatures":["mLrHVXL73UKqxNkrrvTQBmLU1skTydo7f31ri8ZmB4XCNxLQdLmcDqJTXmHGU5L3Y2MhFEn5Ug793T89s9Un6YV","oUzygXsCtaP4UJe2Hokk2sCP1EURPDHm3dzwpsxf9W8qXVWZAzj2tZvZkt4d7NnBMNeG7vHy2sUHExqYTq9PS7x","3NbnReTmLhDVLcnnDEJUuT7vNxgvQ3HBEkmquWbEB8qDdoL7PpPEH9E3ZV6tynCVz3X1QoDq799XCFyWTfMDjBwQ","3jRa1zvZ4fAQPUTBoTf4HJ1L7EiWhkayQ8tujXmvZjmQLNdkSxn3s9seJGamdynoUF1wkooQVvgHdQZ3pLi3N1Wv"],"opening":{"count":4,"sol":35.629039765,"btc":0.03984759,"signatures":["mLrHVXL73UKqxNkrrvTQBmLU1skTydo7f31ri8ZmB4XCNxLQdLmcDqJTXmHGU5L3Y2MhFEn5Ug793T89s9Un6YV","oUzygXsCtaP4UJe2Hokk2sCP1EURPDHm3dzwpsxf9W8qXVWZAzj2tZvZkt4d7NnBMNeG7vHy2sUHExqYTq9PS7x","3NbnReTmLhDVLcnnDEJUuT7vNxgvQ3HBEkmquWbEB8qDdoL7PpPEH9E3ZV6tynCVz3X1QoDq799XCFyWTfMDjBwQ","3jRa1zvZ4fAQPUTBoTf4HJ1L7EiWhkayQ8tujXmvZjmQLNdkSxn3s9seJGamdynoUF1wkooQVvgHdQZ3pLi3N1Wv"],"time":1796276412,"completedAt":1796276605}}},ledgerModule=null,ledgerBusy=false,ledgerMessage="Abertura confirmada na Solana";
+    const rangeMigration = {"position":"78Mx8Gq5tNfzYVUGUpxJSdWF7eRwVVv6hsHdJArgwtw2","signature":"3w9Twj2FJXQWcaULcfKe87eCG21CvS9Bw4LFunE1VfxqC6GwB812HT88C1K7qWtJV1pV94W7xPCFMN3d77e8Br7p","feeSol":0.201081821,"feeWbtc":0.00026908,"feeUsd":27.97};
+    let ledgerState={version:3,position:POOL.position,pool:POOL.whirlpool,status:"open",closure:null,prices:{},summary:{collectedUsd:0,depositedUsd:0,reinvestmentCompatibleUsd:0},...{"events":[{"id":"3eHEWyECdz763RynU8ZKYRuBQNAo1vYQHcbAr2tiQCdzoehcPAR28QKH62hA4LyWLj56iS5PeGNgRkH3JhAYRHTM:5:0","signature":"3eHEWyECdz763RynU8ZKYRuBQNAo1vYQHcbAr2tiQCdzoehcPAR28QKH62hA4LyWLj56iS5PeGNgRkH3JhAYRHTM","slot":477058029,"time":1796319611,"order":50000,"kind":"deposit","sol":16.5107233,"btc":0.06188998},{"id":"48HjrCkGt9tURTaPPYE76stXV5UGVSXmHnHZQPQS3h8yDpb2aEkg5UXsUgSN1QmzSRox9ZGaNshD8YK766zoVGw9:8:0","signature":"48HjrCkGt9tURTaPPYE76stXV5UGVSXmHnHZQPQS3h8yDpb2aEkg5UXsUgSN1QmzSRox9ZGaNshD8YK766zoVGw9","slot":477058165,"time":1796319641,"order":80000,"kind":"deposit","sol":0.252224121,"btc":0.00098548}],"signatures":["3eHEWyECdz763RynU8ZKYRuBQNAo1vYQHcbAr2tiQCdzoehcPAR28QKH62hA4LyWLj56iS5PeGNgRkH3JhAYRHTM","48HjrCkGt9tURTaPPYE76stXV5UGVSXmHnHZQPQS3h8yDpb2aEkg5UXsUgSN1QmzSRox9ZGaNshD8YK766zoVGw9"],"opening":{"count":2,"sol":16.762947421,"btc":0.06287546,"signatures":["3eHEWyECdz763RynU8ZKYRuBQNAo1vYQHcbAr2tiQCdzoehcPAR28QKH62hA4LyWLj56iS5PeGNgRkH3JhAYRHTM","48HjrCkGt9tURTaPPYE76stXV5UGVSXmHnHZQPQS3h8yDpb2aEkg5UXsUgSN1QmzSRox9ZGaNshD8YK766zoVGw9"],"time":1796319611,"completedAt":1796319641}}},ledgerModule=null,ledgerBusy=false,ledgerMessage="Nova faixa confirmada na Solana";
     try{
       const cached=JSON.parse(localStorage.getItem(LEDGER_KEY)||"null");
       if(cached?.position===POOL.position && Array.isArray(cached.events) && cached.summary && cached.events.length>=ledgerState.events.length)ledgerState=cached;
@@ -733,7 +735,7 @@
 
 
     const PREVIOUS_STORAGE_KEY = "wbtc_sol_pool_20261121_afternoon_v1";
-    const POOL_STARTED_AT = new Date("2026-12-03T14:40:12+09:00").getTime();
+    const POOL_STARTED_AT = new Date("2026-12-04T02:40:11+09:00").getTime();
     const perMs = { "1h": 3600000, "4h": 14400000, "1d": 86400000 };
     const state = {
       tf: "1h",
@@ -748,7 +750,7 @@
       onchainLoading: false,
       lastOnchainUpdate: null,
       onchainError: "",
-      positionValuation: {solUsd:67.38250874418057,btcUsd:56536.123611661096,feesUsd:0.5569666169034531},
+      positionValuation: {solUsd:68.05,btcUsd:53120,feesUsd:0},
       onchain: {
         solAmount: POOL.solAmount,
         btcAmount: POOL.btcAmount,
@@ -757,7 +759,7 @@
         poolRatio: 0,
         tickCurrent: 0,
         liquidityRaw: "0",
-        source: "onchain"
+        source: "snapshot"
       },
       uncollectedFees: POOL.uncollectedFees,
       collectedFees: POOL.collectedFees,
@@ -938,7 +940,7 @@
     function renderHistory() {
       const list = $("historyList");
       if (!list) return;
-      const opening = { kind: "start", dateLabel: "03/12", text: "Inserção de liquidez com as SOL compradas na BingX · abertura informada pelo titular · confirmação on-chain pendente." };
+      const opening = { kind: "start", dateLabel: "04/12", text: "Reajuste de faixa confirmado on-chain · taxas da faixa anterior reaplicadas no mesmo ciclo." };
       const history = [opening, ...state.history].slice(0, 10);
       list.innerHTML = history.map(item => {
         const date = item.dateLabel || new Date(item.ts).toLocaleString("pt-BR", {
@@ -1364,7 +1366,7 @@
         state.positionValuation = {solUsd:solToken,btcUsd:btcToken,feesUsd:Number(feesRaw.a)/1e9*solToken+Number(feesRaw.b)/1e8*btcToken};
         state.lastOnchainUpdate = new Date();
         $("positionStatus").textContent = "on-chain · "+state.lastOnchainUpdate.toLocaleTimeString("pt-BR",{timeZone:"Asia/Tokyo",hour:"2-digit",minute:"2-digit"});
-        $("positionStatus").title = "Saldos e taxas on-chain; preços USD da Orca. Entrada confirmada na Solana em 03/12.";
+        $("positionStatus").title = "Saldos e taxas on-chain; preços USD da Orca. Nova faixa confirmada na Solana em 04/12.";
         state.onchainError = "";
         rangeTop.applyOptions({ price: state.onchain.upper });
         rangeBottom.applyOptions({ price: state.onchain.lower });
@@ -1468,7 +1470,7 @@
       if(ledgerBusy)return;
       ledgerBusy=true;
       try{
-        ledgerModule=await import("./tools/pool-ledger.mjs?v=opening20261203");
+        ledgerModule=await import("./tools/pool-ledger.mjs?v=range20261204");
         try{
           const response=await fetch(LEDGER_URL+"?v="+Math.floor(Date.now()/30000),{signal:AbortSignal.timeout(9000)});
           if(response.ok)ledgerState=mergeLedgers(ledgerState,await response.json());
@@ -1507,10 +1509,17 @@
       const previous=document.createElement("div");
       previous.textContent="HISTÓRICO · Saída anterior: 4.340,123273 USDC · PnL realizado: +US$ 240,12 (+5,86%).";
       totals.append(previous);
+      const reinvested = document.createElement("div");
+      reinvested.textContent = "REAJUSTE · 0,201081821 SOL + 0,00026908 WBTC em taxas (" + usd(rangeMigration.feeUsd) + " estimados). Reaplicação no mesmo ciclo.";
+      const receipt = document.createElement("a");
+      receipt.href = "https://solscan.io/tx/" + rangeMigration.signature;
+      receipt.textContent = " Ver coleta";
+      reinvested.append(receipt);
+      totals.append(reinvested);
       const opening=ledgerState.opening;
       if(opening){
         const entry=document.createElement("div");
-        entry.textContent="ENTRADA ON-CHAIN · "+opening.count+" depósitos: "+opening.sol.toLocaleString("pt-BR",{maximumFractionDigits:9})+" SOL + "+opening.btc.toLocaleString("pt-BR",{maximumFractionDigits:8})+" WBTC. Carteira recebeu 69,058004 SOL. Compra na BingX: 69,141 SOL por 4.763,16 USDT; média 68,89 USDT/SOL.";
+        entry.textContent="NOVA FAIXA ON-CHAIN · "+opening.count+" depósitos: "+opening.sol.toLocaleString("pt-BR",{maximumFractionDigits:9})+" SOL + "+opening.btc.toLocaleString("pt-BR",{maximumFractionDigits:8})+" WBTC. Base do ciclo: 4.763,16 USDT nas compras de SOL.";
         totals.append(entry);
       }
       if(ledgerState.closure){
@@ -1585,7 +1594,7 @@
 
     function totalPositionValue() {
       if(ledgerState?.status==="closed")return ledgerState.closure.proceedsUsd;
-      return liquidity() + POOL.reserveSol * (state.solUsd || POOL.snapshotSolUsd) + displayedUncollectedFees() + availableCollectedFees();
+      return liquidity() + POOL.reserveSol * (state.solUsd || POOL.snapshotSolUsd) + POOL.reserveWbtc * (state.positionValuation?.btcUsd || state.btcUsd || POOL.snapshotSolUsd * POOL.snapshotRatio) + displayedUncollectedFees() + availableCollectedFees();
     }
 
     function newCapitalCurrentValue() {
@@ -1781,7 +1790,7 @@
       $("metricPnl").title = "Base: " + usd(POOL.capital) + " + aporte estimado de " + usd(salaryCapital) + ". Inclui liquidez, taxas e saldo de SOL do ciclo fora da posição.";
       $("ledgerCollected").textContent=ledgerState ? usd(ledgerState.summary.collectedUsd) : "—";
       $("ledgerCollectedYen").textContent=ledgerState && state.usdJpy ? jpy(ledgerState.summary.collectedUsd*state.usdJpy) : "¥ —";
-      $("ledgerReinvested").textContent=ledgerState ? usd(ledgerState.summary.reinvestmentCompatibleUsd) : "—";
+      $("ledgerReinvested").textContent=ledgerState ? usd(rangeMigration.feeUsd + ledgerState.summary.reinvestmentCompatibleUsd) : "—";
 
       setMetric("rowNewCapital", "metricNewCapital", "≈ " + usd(salaryCapital));
       const salaryPnl = poolPnl * salaryShare;
@@ -1807,7 +1816,7 @@
         ["initialCapitalYen",POOL.capital],
         ["newCapitalYen",salaryCapital],
         
-        ["solEntryYen",ledgerState?.summary?.reinvestmentCompatibleUsd || 0],
+        ["solEntryYen",rangeMigration.feeUsd + (ledgerState?.summary?.reinvestmentCompatibleUsd || 0)],
         ["withdrawalYen",REPORTED_EXIT.pnlUsd],
         ["migrationYen",POOL.currentBuyUsd],
         ["solCompositionYen",comp.solValue],

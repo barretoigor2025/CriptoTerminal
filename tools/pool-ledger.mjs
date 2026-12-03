@@ -1,9 +1,9 @@
-export const POSITION = '78Mx8Gq5tNfzYVUGUpxJSdWF7eRwVVv6hsHdJArgwtw2';
+export const POSITION = 'Cpm1tBQftghkhNA2FpEh4MB7fLensxgxoM4qopVAhugx';
 export const POOL = 'B5EwJVDuAauzUEEdwvbuXzbFFgEYnUqqS37TUM1c4PQA';
-// Four finalized deposits completed this position's opening at 23:18:57 JST.
-export const OPENING_END = 1796276605;
+// Both deposits through 02:40:41 JST belong to the range migration.
+export const OPENING_END = 1796319641;
 export const REPORTED_EXIT = null;
-export const PAST_POSITIONS = [{...{"id":"user-reported-net-exit-8dqY7JSP-20261126","time":1795624654,"timeSource":"Horário do crédito concluído na corretora, conforme comprovante","baseUsd":4100,"proceedsUsd":4340.123273,"pnlUsd":240.123273,"pnlPercent":5.856665195121952,"stageCostUsd":4319.06,"stagePnlUsd":21.063273,"unpriced":0,"source":"exchange-deposit-confirmed","valuation":"Crédito confirmado de 4.340,123273 USDC na BingX, conciliado com transferência Solana. Referência contábil USDC≈USD; não descontar taxas novamente.","asset":"USDC","signature":"64cAXeWNZYAi3FUpNMhHqMvETHxhk7bo5NLWZh2jBBPLb5PX2Xxo9XPQun8RCKMpiVZYBb5cMB9ndYVQDHB2XD6w"},position:'8dqY7JSPJxMcH7qQ5CYohXJHMR382igki1FDcJLbV325',netExitUsd:4340.123273},{position:'FtWGNzUnykfnNKfVrLvu9k9BCNBQTv66rKgGXwGCm33M',netExitUsd:4320,baseUsd:4100,pnlUsd:220,pnlPercent:220/4100*100,source:'user-reported-net',archive:'data/pool-history/FtWGNzUnykfnNKfVrLvu9k9BCNBQTv66rKgGXwGCm33M.json'}];
+export const PAST_POSITIONS = [{...{"position":"78Mx8Gq5tNfzYVUGUpxJSdWF7eRwVVv6hsHdJArgwtw2","signature":"3w9Twj2FJXQWcaULcfKe87eCG21CvS9Bw4LFunE1VfxqC6GwB812HT88C1K7qWtJV1pV94W7xPCFMN3d77e8Br7p","feeSol":0.201081821,"feeWbtc":0.00026908,"feeUsd":27.97},kind:'range-migration'},{...{"id":"user-reported-net-exit-8dqY7JSP-20261126","time":1795624654,"timeSource":"Horário do crédito concluído na corretora, conforme comprovante","baseUsd":4100,"proceedsUsd":4340.123273,"pnlUsd":240.123273,"pnlPercent":5.856665195121952,"stageCostUsd":4319.06,"stagePnlUsd":21.063273,"unpriced":0,"source":"exchange-deposit-confirmed","valuation":"Crédito confirmado de 4.340,123273 USDC na BingX, conciliado com transferência Solana. Referência contábil USDC≈USD; não descontar taxas novamente.","asset":"USDC","signature":"64cAXeWNZYAi3FUpNMhHqMvETHxhk7bo5NLWZh2jBBPLb5PX2Xxo9XPQun8RCKMpiVZYBb5cMB9ndYVQDHB2XD6w"},position:'8dqY7JSPJxMcH7qQ5CYohXJHMR382igki1FDcJLbV325',netExitUsd:4340.123273},{position:'FtWGNzUnykfnNKfVrLvu9k9BCNBQTv66rKgGXwGCm33M',netExitUsd:4320,baseUsd:4100,pnlUsd:220,pnlPercent:220/4100*100,source:'user-reported-net',archive:'data/pool-history/FtWGNzUnykfnNKfVrLvu9k9BCNBQTv66rKgGXwGCm33M.json'}];
 const PROGRAM = 'whirLbMiicVdio4qvUfM5KAg6Ct8VwpYzGff3uctyCc';
 const SOL = 'So11111111111111111111111111111111111111112';
 const BTC = '3NZ9JMVBmGAqocybic2c7LQCJScmgsAZ6vQqTDzcqmJh';
@@ -108,9 +108,9 @@ export function recordClosure(previous,events,summary,account) {
   }
   const closures=[...(previous?.closures||[])];
   if(!empty||!last)return {status:'open',closure:null,closures};
-  const closure={id:last.id,time:last.time,signature:last.signature,baseUsd:4523.096727,
-    proceedsUsd:summary.netFlowUsd,pnlUsd:summary.netFlowUsd-4523.096727,
-    pnlPercent:(summary.netFlowUsd/4523.096727-1)*100,unpriced:summary.unpriced,
+  const closure={id:last.id,time:last.time,signature:last.signature,baseUsd:4523.036727,
+    proceedsUsd:summary.netFlowUsd,pnlUsd:summary.netFlowUsd-4523.036727,
+    pnlPercent:(summary.netFlowUsd/4523.036727-1)*100,unpriced:summary.unpriced,
     valuation:'Tokens retirados; USD estimado pela referência horária, não venda confirmada'};
   const index=closures.findIndex(item=>item.id===closure.id);
   if(index<0)closures.push(closure);else closures[index]=closure;
