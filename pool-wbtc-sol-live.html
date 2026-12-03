@@ -2029,6 +2029,7 @@
       const w = overlay.clientWidth || 0;
       const h = overlay.clientHeight || 0;
       ctx.clearRect(0, 0, w, h);
+      if (!POOL.close) updatePoolCard();
       if (!state.candles.length) return;
 
       const yHigh = series.priceToCoordinate(state.onchain.upper || POOL.upper);
@@ -2086,7 +2087,6 @@
         ctx.restore();
       }
 
-      if (!POOL.close) updatePoolCard(anchorX, anchorY, w, h);
     }
 
     function setMetric(rowId, valueId, value, tone) {
@@ -2125,7 +2125,7 @@
       }
     }
 
-    function updatePoolCard(anchorX, anchorY, w, h) {
+    function updatePoolCard() {
       const liq = liquidity();
       const capital = POOL.capital;
       const pnl = totalPositionValue() - externalCapital();
@@ -2333,6 +2333,8 @@
     document.addEventListener("visibilitychange",()=>{if(!document.hidden)refreshLedger();});
     renderHistory();
     resize();
+    renderHeader();
+    drawOverlay();
     loadFx();
     if (POOL.close) {
       document.body.classList.add("pool-closed");
