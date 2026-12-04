@@ -545,11 +545,15 @@
     .detail-grid .allocation-card .alloc-line .capital-yen{flex-basis:100%;text-align:left}
     .detail-grid .contributions{grid-column:1/-1;min-width:0}
     .contribution-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}
-    .contribution-tile{display:grid;gap:4px;min-width:0;padding:7px;border:1px solid #ffffff30;border-radius:7px;background:#0d141d;overflow-wrap:anywhere}
+    .contribution-tile{display:grid;align-content:start;gap:3px;min-width:0;padding:5px 6px;border:1px solid #ffffff30;border-radius:7px;background:#0d141d}
+    .contribution-tile .contribution-line{display:flex;align-items:baseline;flex-wrap:wrap;gap:0 4px;font-size:10px;line-height:1.25;color:var(--muted)}
+    .contribution-tile .contribution-line strong,.contribution-tile .contribution-return,.contribution-tile .capital-yen{white-space:nowrap}
+    .contribution-tile .contribution-line strong{margin-inline-start:auto}
+    .contribution-tile .contribution-pnl strong{margin-inline-start:0}
+    .contribution-tile .contribution-pnl{padding-bottom:2px;border-bottom:1px solid #ffffff15}
     .contribution-tile h3{margin:0;color:var(--text);font-size:11px}
-    .contribution-tile .contribution-line{display:grid;gap:1px;font-size:10px;color:var(--muted)}
-    .contribution-tile strong{font-size:12px;color:var(--text)}
-    .contribution-tile .contribution-pnl strong{font-size:15px}
+    .contribution-tile strong{font-size:11px;color:var(--text)}
+    .contribution-tile .contribution-pnl strong{font-size:13px}
     .contribution-tile.positive .contribution-pnl strong,.contribution-tile.positive .contribution-return{color:var(--green)}
     .contribution-tile.negative .contribution-pnl strong,.contribution-tile.negative .contribution-return{color:var(--red)}
     .contribution-tile .capital-yen{font-size:10px}
@@ -1626,10 +1630,10 @@
         for (const {lot} of lots) {
           const tile = document.createElement("article");
           tile.className = "contribution-tile";
-          tile.innerHTML = '<h3></h3><div class="contribution-line contribution-pnl">PnL<strong data-field="pnl"></strong><span class="contribution-return" data-field="percent"></span><span class="capital-yen" data-field="pnlYen"></span></div>' +
-            '<div class="contribution-line">Custo<strong data-field="cost"></strong><span class="capital-yen" data-field="costYen"></span></div>' +
-            '<div class="contribution-line">Valor atual<strong data-field="value"></strong><span class="capital-yen" data-field="valueYen"></span></div>' +
-            '<div class="contribution-line" data-field="poolLabel">Na liquidez</div><strong data-field="poolValue"></strong>';
+          tile.innerHTML = '<h3></h3><div class="contribution-line contribution-pnl" aria-label="PnL"><strong data-field="pnl"></strong><span class="contribution-return" data-field="percent"></span><span class="capital-yen" data-field="pnlYen"></span></div>' +
+            '<div class="contribution-line"><span>Custo</span><strong data-field="cost"></strong><span class="capital-yen" data-field="costYen"></span></div>' +
+            '<div class="contribution-line"><span>Valor atual</span><strong data-field="value"></strong><span class="capital-yen" data-field="valueYen"></span></div>' +
+            '<div class="contribution-line"><span data-field="poolLabel">Na liquidez</span><strong data-field="poolValue"></strong></div>';
           tile.querySelector("h3").textContent = "Aporte " + lot.number;
           container.append(tile);
         }
