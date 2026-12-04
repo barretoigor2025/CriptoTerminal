@@ -553,7 +553,8 @@
     .contribution-tile .contribution-pnl{padding-bottom:2px;border-bottom:1px solid #ffffff15}
     .contribution-tile h3{margin:0;color:var(--text);font-size:11px}
     .contribution-tile strong{font-size:11px;color:var(--text)}
-    .contribution-tile .contribution-pnl strong{font-size:13px}
+    .contribution-tile .contribution-cost strong{font-size:15px;color:var(--text)}
+    .contribution-tile .contribution-pnl strong{font-size:11px}
     .contribution-tile.positive .contribution-pnl strong,.contribution-tile.positive .contribution-return{color:var(--green)}
     .contribution-tile.negative .contribution-pnl strong,.contribution-tile.negative .contribution-return{color:var(--red)}
     .contribution-tile .capital-yen{font-size:10px}
@@ -1630,8 +1631,8 @@
         for (const {lot} of lots) {
           const tile = document.createElement("article");
           tile.className = "contribution-tile";
-          tile.innerHTML = '<h3></h3><div class="contribution-line contribution-pnl" aria-label="PnL"><strong data-field="pnl"></strong><span class="contribution-return" data-field="percent"></span><span class="capital-yen" data-field="pnlYen"></span></div>' +
-            '<div class="contribution-line"><span>Custo</span><strong data-field="cost"></strong><span class="capital-yen" data-field="costYen"></span></div>' +
+          tile.innerHTML = '<h3></h3><div class="contribution-line contribution-cost"><span>Aportado</span><strong data-field="cost"></strong><span class="capital-yen" data-field="costYen"></span></div>' +
+            '<div class="contribution-line contribution-pnl"><span>PnL</span><strong data-field="pnl"></strong><span class="contribution-return" data-field="percent"></span><span class="capital-yen" data-field="pnlYen"></span></div>' +
             '<div class="contribution-line"><span>Valor atual</span><strong data-field="value"></strong><span class="capital-yen" data-field="valueYen"></span></div>' +
             '<div class="contribution-line"><span data-field="poolLabel">Na liquidez</span><strong data-field="poolValue"></strong></div>';
           tile.querySelector("h3").textContent = "Aporte " + lot.number;
