@@ -69,12 +69,19 @@ export function decodeEvents(tx,signature) {
   return events;
 }
 
+const externalDeposits = new Map([["5hWmLsCzEMUVypU5ZeXQd5VEWXwHm9jTw59aGgNAGCwFxXRhwgSXZmY6t72TQ3M9e5MsgoCDEofHMgTsELPsPwkd", 45.505571]]);
+const cycleCapitalUsd = 4523.036727 + [...externalDeposits.values()].reduce((total, amount) => total + amount, 0);
+
 export function summarize(events) {
   const result={collectedSol:0,collectedBtc:0,collectedUsd:0,depositedSol:0,depositedBtc:0,
-    depositedUsd:0,withdrawnUsd:0,netFlowUsd:0,reinvestmentCompatibleUsd:0,unpriced:0};
+    depositedUsd:0,externalCapitalUsd:0,withdrawnUsd:0,netFlowUsd:0,reinvestmentCompatibleUsd:0,unpriced:0};
   let firstDeposit=true,availableFees=0;
   for(const event of [...events].sort((a,b)=>a.slot-b.slot||a.order-b.order||a.id.localeCompare(b.id))){
     if(event.kind==='deposit'&&(firstDeposit||event.time<=OPENING_END)){firstDeposit=false;continue;}
+    if (event.kind === 'deposit' && externalDeposits.has(event.signature)) {
+      result.externalCapitalUsd += externalDeposits.get(event.signature);
+      continue;
+    }
     const priced=Number.isFinite(event.usd);
     if(!priced)result.unpriced++;
     const usd=priced?event.usd:0;
@@ -108,9 +115,9 @@ export function recordClosure(previous,events,summary,account) {
   }
   const closures=[...(previous?.closures||[])];
   if(!empty||!last)return {status:'open',closure:null,closures};
-  const closure={id:last.id,time:last.time,signature:last.signature,baseUsd:4523.036727,
-    proceedsUsd:summary.netFlowUsd,pnlUsd:summary.netFlowUsd-4523.036727,
-    pnlPercent:(summary.netFlowUsd/4523.036727-1)*100,unpriced:summary.unpriced,
+  const closure={id:last.id,time:last.time,signature:last.signature,baseUsd:cycleCapitalUsd,
+    proceedsUsd:summary.netFlowUsd,pnlUsd:summary.netFlowUsd-cycleCapitalUsd,
+    pnlPercent:(summary.netFlowUsd/cycleCapitalUsd-1)*100,unpriced:summary.unpriced,
     valuation:'Tokens retirados; USD estimado pela referência horária, não venda confirmada'};
   const index=closures.findIndex(item=>item.id===closure.id);
   if(index<0)closures.push(closure);else closures[index]=closure;

@@ -648,7 +648,7 @@
         </div>
         <div class="detail-grid active-position">
           <section class="subcard capital-card"><h2>CAPITAL</h2><div class="metric-row no-btn" id="rowCapital"><span class="label">Capital inicial</span><span class="value" id="metricCapital">--</span><span class="capital-yen" id="initialCapitalYen">¥ —</span><button class="fee-add" type="button">+</button></div><div class="metric-row no-btn" id="rowTotalCapital"><span class="label">Taxas geradas nesta posição</span><span class="value" id="metricTotalCapital">--</span><span class="capital-yen" id="totalCapitalYen">—</span></div></section>
-          <section class="subcard contribution-card"><h2>DADOS DA ENTRADA</h2><div class="metric-row no-btn"><span class="label">Compra de 69,141 SOL</span><span class="value">4.763,16 USDT</span><span class="capital-yen" id="migrationYen">¥ —</span><span class="label" id="averageSolPurchase">—</span></div><div class="metric-row" id="rowNewCapital"><span class="label">Novo aporte · estimado</span><span class="value" id="metricNewCapital">--</span><span class="capital-yen" id="newCapitalYen">¥ —</span><span class="fee-actions"><button class="capital-add" type="button" id="ledgerDetailsBtn">Detalhes</button></span></div><div class="metric-row no-btn" id="rowNewCapitalPnl"><span class="label">PnL do novo aporte · estimado</span><span class="value" id="newCapitalPnl">—</span><span class="hero-percent" id="newCapitalPnlPct">—</span><span class="capital-yen" id="newCapitalPnlYen">¥ —</span><span class="label" id="newCapitalPoolValue">—</span></div><div class="metric-row no-btn"><span class="label">Taxas coletadas</span><span class="value" id="ledgerCollected">—</span><span class="capital-yen" id="ledgerCollectedYen">¥ —</span></div><div class="metric-row no-btn"><span class="label" title="A coleta anterior tem valor estimado em USD e já integra a liquidez da nova faixa.">Taxas reaplicadas no ciclo</span><span class="value" id="ledgerReinvested">—</span><span class="capital-yen" id="solEntryYen">¥ —</span></div><div class="metric-row no-btn"><span class="label">PnL realizado anterior · +5,86%</span><span class="value">+$240.12</span><span class="capital-yen" id="withdrawalYen">¥ —</span></div><div class="metric-row no-btn" id="rowAge"><span class="label">Tempo da pool</span><span class="value" id="metricAge">--</span><button class="fee-add" type="button">+</button></div></section>
+          <section class="subcard contribution-card"><h2>DADOS DA ENTRADA</h2><div class="metric-row no-btn"><span class="label">Compra de 69,141 SOL</span><span class="value">4.763,16 USDT</span><span class="capital-yen" id="migrationYen">¥ —</span><span class="label" id="averageSolPurchase">—</span></div><div class="metric-row" id="rowNewCapital"><span class="label">Aporte 1 · estimado</span><span class="value" id="metricNewCapital">--</span><span class="capital-yen" id="newCapitalYen">¥ —</span><span class="fee-actions"><button class="capital-add" type="button" id="ledgerDetailsBtn">Detalhes</button></span></div><div class="metric-row no-btn" id="rowNewCapitalPnl"><span class="label">PnL do Aporte 1</span><span class="value" id="newCapitalPnl">—</span><span class="hero-percent" id="newCapitalPnlPct">—</span><span class="capital-yen" id="newCapitalPnlYen">¥ —</span><span class="label" id="newCapitalPoolValue">—</span></div><div id="externalLots" style="display:contents"></div><div class="metric-row no-btn"><span class="label">Taxas coletadas</span><span class="value" id="ledgerCollected">—</span><span class="capital-yen" id="ledgerCollectedYen">¥ —</span></div><div class="metric-row no-btn"><span class="label" title="A coleta anterior tem valor estimado em USD e já integra a liquidez da nova faixa.">Taxas reaplicadas no ciclo</span><span class="value" id="ledgerReinvested">—</span><span class="capital-yen" id="solEntryYen">¥ —</span></div><div class="metric-row no-btn"><span class="label">PnL realizado anterior · +5,86%</span><span class="value">+$240.12</span><span class="capital-yen" id="withdrawalYen">¥ —</span></div><div class="metric-row no-btn" id="rowAge"><span class="label">Tempo da pool</span><span class="value" id="metricAge">--</span><button class="fee-add" type="button">+</button></div></section>
                   <div class="allocation-card subcard" id="allocationCard" aria-label="Composição da pool">
         <div class="card-title">Composição</div>
         <div class="alloc-bar" aria-hidden="true">
@@ -725,6 +725,9 @@
     const REPORTED_EXIT={"id":"user-reported-net-exit-8dqY7JSP-20261126","time":1795624654,"timeSource":"Horário do crédito concluído na corretora, conforme comprovante","baseUsd":4100,"proceedsUsd":4340.123273,"pnlUsd":240.123273,"pnlPercent":5.856665195121952,"stageCostUsd":4319.06,"stagePnlUsd":21.063273,"unpriced":0,"source":"exchange-deposit-confirmed","valuation":"Crédito confirmado de 4.340,123273 USDC na BingX, conciliado com transferência Solana. Referência contábil USDC≈USD; não descontar taxas novamente.","asset":"USDC","signature":"64cAXeWNZYAi3FUpNMhHqMvETHxhk7bo5NLWZh2jBBPLb5PX2Xxo9XPQun8RCKMpiVZYBb5cMB9ndYVQDHB2XD6w"};
     const salaryCapital = POOL.currentBuyUsd - REPORTED_EXIT.proceedsUsd;
     const salaryShare = salaryCapital / POOL.currentBuyUsd;
+    const externalLots = [{"number":2,"costUsd":45.505571,"liquidityRaw":152305268,"reserveSol":0.016508283,"signature":"5hWmLsCzEMUVypU5ZeXQd5VEWXwHm9jTw59aGgNAGCwFxXRhwgSXZmY6t72TQ3M9e5MsgoCDEofHMgTsELPsPwkd","purchaseSignature":"UfyYZv4NNd21CVWwy3SFUAu4xDJzfXHLhjRCVbSYiQ6mBCxUmERg7xBX7WNGmVrVoxRSqmertsMciti7Dap32Y2","solBought":0.676036617,"sol":0.420778825,"btc":0.00030948,"time":1796373339}];
+    const externalLotsCost = externalLots.reduce((sum, lot) => sum + lot.costUsd, 0);
+    const externalDepositSignatures = new Set(externalLots.map(lot => lot.signature));
     const averageSolPurchase = POOL.currentBuyUsd / POOL.currentBuySol;
     const priorReinvestments = [{"position":"78Mx8Gq5tNfzYVUGUpxJSdWF7eRwVVv6hsHdJArgwtw2","signature":"3w9Twj2FJXQWcaULcfKe87eCG21CvS9Bw4LFunE1VfxqC6GwB812HT88C1K7qWtJV1pV94W7xPCFMN3d77e8Br7p","feeSol":0.201081821,"feeWbtc":0.00026908,"feeUsd":27.97},{"position":"Cpm1tBQftghkhNA2FpEh4MB7fLensxgxoM4qopVAhugx","signature":"3Kjp3aqemPkUsXPMbHawu2TY5AX8mag4Ncbm5tYYB6oTHMrDMgRYDCdVDz1P7tri3Lmcgf6qt1dzckS2zPuUxLCJ","feeSol":0.136918044,"feeWbtc":0.00018552,"feeUsd":19.67,"kind":"fee-reinvestment"},{"position":"Cpm1tBQftghkhNA2FpEh4MB7fLensxgxoM4qopVAhugx","signature":"3VFuSDvNH42wcGcFaiWU1spStaLGfZRcta4NrY2QSusSzs97MBM6i6QBSqhHKfhkZxXB7CzbL4pFVH4rgeKjHnCR","feeSol":0.091396578,"feeWbtc":0.0001241,"feeUsd":12.38,"kind":"range-migration"}];
     const priorReinvestedUsd = priorReinvestments.reduce((sum, entry) => sum + entry.feeUsd, 0);
@@ -1442,7 +1445,7 @@
     }
 
     function externalCapital() {
-      return POOL.capital + salaryCapital;
+      return POOL.capital + salaryCapital + externalLotsCost;
     }
 
     function workingCapital() {
@@ -1471,7 +1474,7 @@
       if(ledgerBusy)return;
       ledgerBusy=true;
       try{
-        ledgerModule=await import("./tools/pool-ledger.mjs?v=range20261204b");
+        ledgerModule=await import("./tools/pool-ledger.mjs?v=aportes20261204");
         try{
           const response=await fetch(LEDGER_URL+"?v="+Math.floor(Date.now()/30000),{signal:AbortSignal.timeout(9000)});
           if(response.ok)ledgerState=mergeLedgers(ledgerState,await response.json());
@@ -1543,7 +1546,7 @@
         const item=document.createElement("div"),description=document.createElement("div"),detail=document.createElement("small"),link=document.createElement("a");
         item.className="ledger-event";
         const opening=event.kind==="deposit"&&event.time<=(ledgerModule?.OPENING_END || 1795616337);
-        description.textContent=(opening?"Montagem inicial":names[event.kind])+" · "+new Date(event.time*1000).toLocaleString("pt-BR",{timeZone:"Asia/Tokyo"})+" JST";
+        description.textContent=(opening ? "Montagem inicial" : externalDepositSignatures.has(event.signature) && event.kind === "deposit" ? "Aporte externo" : names[event.kind])+" · "+new Date(event.time*1000).toLocaleString("pt-BR",{timeZone:"Asia/Tokyo"})+" JST";
         detail.textContent=event.sol.toLocaleString("pt-BR",{maximumFractionDigits:9})+" SOL + "+event.btc.toLocaleString("pt-BR",{maximumFractionDigits:8})+" WBTC"+
           (Number.isFinite(event.usd)?" · ≈ "+usd(event.usd):opening?"":" · USD pendente")+" · rede "+event.transactionFeeSol+" SOL/tx";
         link.href="https://solscan.io/tx/"+event.signature;
@@ -1597,9 +1600,49 @@
       return state.onchain.solAmount * state.positionValuation.solUsd + state.onchain.btcAmount * state.positionValuation.btcUsd;
     }
 
+    function externalLotReserve(lot) {
+      return lot.reserveSol * (state.positionValuation?.solUsd || state.solUsd || POOL.snapshotSolUsd);
+    }
+
+    function externalLotPoolValue(lot, value) {
+      const currentRaw = Number(state.onchain.liquidityRaw);
+      const referenceRaw = Number(POOL.referenceLiquidity) + externalLots.reduce((sum, entry) => sum + entry.liquidityRaw, 0);
+      return value * lot.liquidityRaw / Math.max(currentRaw || referenceRaw, externalLots.reduce((sum, entry) => sum + entry.liquidityRaw, 0));
+    }
+
+    function renderExternalLots(lots) {
+      const container = $("externalLots");
+      if (!container.childElementCount) {
+        for (const {lot} of lots) {
+          const row = document.createElement("div");
+          row.className = "metric-row no-btn";
+          row.title = "PnL estimado pela parcela da liquidez e pela sobra de SOL. Taxas pendentes entram no consolidado.";
+          const label = document.createElement("span");
+          label.className = "label";
+          label.textContent = "Aporte " + lot.number + " · " + usd(lot.costUsd);
+          const value = document.createElement("span");
+          value.className = "value";
+          const detail = document.createElement("a");
+          detail.className = "label";
+          detail.href = "https://solscan.io/tx/" + lot.signature;
+          detail.target = "_blank";
+          detail.rel = "noopener";
+          row.append(label, value, detail);
+          container.append(row);
+        }
+      }
+      lots.forEach(({lot, value}, index) => {
+        const row = container.children[index];
+        const pnl = value - lot.costUsd;
+        row.className = "metric-row no-btn " + (pnl >= 0 ? "positive" : "negative");
+        row.children[1].textContent = (pnl > 0 ? "+" : "") + usd(pnl) + " · " + pct(pnl / lot.costUsd);
+        row.children[2].textContent = "Valor: " + usd(value) + " · transação";
+      });
+    }
+
     function totalPositionValue() {
       if(ledgerState?.status==="closed")return ledgerState.closure.proceedsUsd;
-      return liquidity() + POOL.reserveSol * (state.solUsd || POOL.snapshotSolUsd) + POOL.reserveWbtc * (state.positionValuation?.btcUsd || state.btcUsd || POOL.snapshotSolUsd * POOL.snapshotRatio) + displayedUncollectedFees() + availableCollectedFees();
+      return liquidity() + POOL.reserveSol * (state.solUsd || POOL.snapshotSolUsd) + POOL.reserveWbtc * (state.positionValuation?.btcUsd || state.btcUsd || POOL.snapshotSolUsd * POOL.snapshotRatio) + externalLots.reduce((sum, lot) => sum + externalLotReserve(lot), 0) + displayedUncollectedFees() + availableCollectedFees();
     }
 
     function newCapitalCurrentValue() {
@@ -1768,11 +1811,11 @@
       const pnlPct = externalCapital() ? pnl / externalCapital() : 0;
       const pnlTone = pnl >= 0 ? "positive" : "negative";
       const comp = composition();
-      const poolCostBasis = POOL.currentCostBasis;
+      const poolCostBasis = POOL.currentCostBasis + externalLotsCost;
       const closed=ledgerState?.status==="closed";
       const poolPnl = positionValue - poolCostBasis;
       $("rowLiquidity").querySelector(".label").textContent=closed ? "Saída líquida · encerrada" : "Liquidez da pool";
-      $("rowPoolPnl").querySelector(".label").textContent=closed ? "Resultado da etapa (est.)" : "PnL desde as compras";
+      $("rowPoolPnl").querySelector(".label").textContent=closed ? "Resultado da etapa (est.)" : "PnL desde as compras e aportes";
       $("positionBasisLabel").textContent=closed ? "Se tivesse mantido (sim.)" : "Custo das compras SOL";
       $("poolCostBasis").textContent = usd(closed ? liq : poolCostBasis);
       setMetric("rowPoolPnl", "currentPoolPnl", usd(poolPnl), poolPnl >= 0 ? "positive" : "negative");
@@ -1792,19 +1835,26 @@
       $("totalPnlYen").textContent = state.usdJpy ? jpy(pnl * state.usdJpy) : "¥ —";
       const ledgerComplete=closed || (state.lastOnchainUpdate && (ledgerState?.summary?.unpriced ?? 0)===0);
       $("rowPnl").querySelector(".label").textContent=(closed ? "PnL encerrado" : "PnL acumulado")+(ledgerComplete ? "" : " (parcial)");
-      $("metricPnl").title = "Base: " + usd(POOL.capital) + " + aporte estimado de " + usd(salaryCapital) + ". Inclui liquidez, taxas e saldo de SOL do ciclo fora da posição.";
+      $("metricPnl").title = "Base: " + usd(POOL.capital) + " + Aporte 1 estimado de " + usd(salaryCapital) + " + aportes posteriores de " + usd(externalLotsCost) + ". Inclui liquidez, taxas e saldo de SOL do ciclo fora da posição.";
       $("ledgerCollected").textContent=ledgerState ? usd(ledgerState.summary.collectedUsd) : "—";
       $("ledgerCollectedYen").textContent=ledgerState && state.usdJpy ? jpy(ledgerState.summary.collectedUsd*state.usdJpy) : "¥ —";
       $("ledgerReinvested").textContent=ledgerState ? usd(priorReinvestedUsd + ledgerState.summary.reinvestmentCompatibleUsd) : "—";
 
       setMetric("rowNewCapital", "metricNewCapital", "≈ " + usd(salaryCapital));
-      const salaryPnl = poolPnl * salaryShare;
+      const lots = externalLots.map(lot => {
+        const poolValue = externalLotPoolValue(lot, closed ? positionValue : liq);
+        return {lot, poolValue, value: poolValue + (closed ? 0 : externalLotReserve(lot))};
+      });
+      const lotsValue = lots.reduce((sum, entry) => sum + entry.value, 0);
+      const lotsPoolValue = lots.reduce((sum, entry) => sum + entry.poolValue, 0);
+      const salaryPnl = (positionValue - lotsValue - POOL.currentCostBasis) * salaryShare;
+      renderExternalLots(lots);
       setMetric("rowNewCapitalPnl", "newCapitalPnl", (salaryPnl > 0 ? "+" : "") + usd(salaryPnl), salaryPnl >= 0 ? "positive" : "negative");
       $("newCapitalPnlPct").textContent = pct(salaryPnl / salaryCapital);
       $("newCapitalPnlYen").textContent = state.usdJpy ? jpy(salaryPnl * state.usdJpy) : "¥ —";
       $("newCapitalPoolValue").textContent = closed
-        ? "Parte da saída: " + usd(positionValue * salaryShare)
-        : "Na liquidez: " + usd(liq * salaryShare);
+        ? "Parte da saída: " + usd((positionValue - lotsValue) * salaryShare)
+        : "Na liquidez: " + usd((liq - lotsPoolValue) * salaryShare);
       $("rowNewCapitalPnl").title = (salaryShare * 100).toFixed(2).replace(".", ",") + "% do ciclo. O PnL atribui a mesma proporção da liquidez, das taxas e do saldo do ciclo fora da pool.";
       $("averageSolPurchase").textContent = "Média: " + averageSolPurchase.toFixed(2).replace(".", ",") + " USDT/SOL";
 
