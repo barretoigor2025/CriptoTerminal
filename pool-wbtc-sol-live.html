@@ -536,7 +536,6 @@
     }
     .detail-grid .metric-row .label{font-size:10px;line-height:1.25}
     .detail-grid .metric-row .value,.detail-grid #rowTotalCapital .value{font-size:13px;line-height:1.25}
-    .detail-grid #rowNewCapital .fee-actions{position:static;width:auto;margin:2px 0 0;justify-self:start}
     .detail-grid .allocation-card{
       grid-column:1/-1;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));
       gap:4px 8px;padding:4px 0 0;border:0;background:none;box-shadow:none
@@ -544,7 +543,18 @@
     .allocation-card .card-title,.allocation-card .alloc-bar{grid-column:1/-1;margin:0}
     .detail-grid .allocation-card .alloc-line{display:flex;flex-wrap:wrap;align-content:start;gap:2px 5px;height:auto;min-height:0;font-size:10px}
     .detail-grid .allocation-card .alloc-line .capital-yen{flex-basis:100%;text-align:left}
-    #rowNewCapitalPnl .value{font-size:13px;line-height:1.25}
+    .detail-grid .contributions{grid-column:1/-1;min-width:0}
+    .contribution-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}
+    .contribution-tile{display:grid;gap:4px;min-width:0;padding:7px;border:1px solid #ffffff30;border-radius:7px;background:#0d141d;overflow-wrap:anywhere}
+    .contribution-tile h3{margin:0;color:var(--text);font-size:11px}
+    .contribution-tile .contribution-line{display:grid;gap:1px;font-size:10px;color:var(--muted)}
+    .contribution-tile strong{font-size:12px;color:var(--text)}
+    .contribution-tile .contribution-pnl strong{font-size:15px}
+    .contribution-tile.positive .contribution-pnl strong,.contribution-tile.positive .contribution-return{color:var(--green)}
+    .contribution-tile.negative .contribution-pnl strong,.contribution-tile.negative .contribution-return{color:var(--red)}
+    .contribution-tile .capital-yen{font-size:10px}
+    .contributions #ledgerDetailsBtn{margin-top:5px}
+    
     @media(orientation:portrait),(max-width:700px){
       .dashboard{height:auto;grid-template-columns:minmax(0,1fr);grid-template-rows:auto}
       .dashboard .stage{height:clamp(245px,43dvh,620px)}
@@ -648,7 +658,7 @@
         </div>
         <div class="detail-grid active-position">
           <section class="subcard capital-card"><h2>CAPITAL</h2><div class="metric-row no-btn" id="rowCapital"><span class="label">Capital inicial</span><span class="value" id="metricCapital">--</span><span class="capital-yen" id="initialCapitalYen">¥ —</span><button class="fee-add" type="button">+</button></div><div class="metric-row no-btn" id="rowTotalCapital"><span class="label">Taxas geradas nesta posição</span><span class="value" id="metricTotalCapital">--</span><span class="capital-yen" id="totalCapitalYen">—</span></div></section>
-          <section class="subcard contribution-card"><h2>DADOS DA ENTRADA</h2><div class="metric-row no-btn"><span class="label">Compra de 69,141 SOL</span><span class="value">4.763,16 USDT</span><span class="capital-yen" id="migrationYen">¥ —</span><span class="label" id="averageSolPurchase">—</span></div><div class="metric-row" id="rowNewCapital"><span class="label">Aporte 1 · estimado</span><span class="value" id="metricNewCapital">--</span><span class="capital-yen" id="newCapitalYen">¥ —</span><span class="fee-actions"><button class="capital-add" type="button" id="ledgerDetailsBtn">Detalhes</button></span></div><div class="metric-row no-btn" id="rowNewCapitalPnl"><span class="label">PnL do Aporte 1</span><span class="value" id="newCapitalPnl">—</span><span class="hero-percent" id="newCapitalPnlPct">—</span><span class="capital-yen" id="newCapitalPnlYen">¥ —</span><span class="label" id="newCapitalPoolValue">—</span></div><div id="externalLots" style="display:contents"></div><div class="metric-row no-btn"><span class="label">Taxas coletadas</span><span class="value" id="ledgerCollected">—</span><span class="capital-yen" id="ledgerCollectedYen">¥ —</span></div><div class="metric-row no-btn"><span class="label" title="A coleta anterior tem valor estimado em USD e já integra a liquidez da nova faixa.">Taxas reaplicadas no ciclo</span><span class="value" id="ledgerReinvested">—</span><span class="capital-yen" id="solEntryYen">¥ —</span></div><div class="metric-row no-btn"><span class="label">PnL realizado anterior · +5,86%</span><span class="value">+$240.12</span><span class="capital-yen" id="withdrawalYen">¥ —</span></div><div class="metric-row no-btn" id="rowAge"><span class="label">Tempo da pool</span><span class="value" id="metricAge">--</span><button class="fee-add" type="button">+</button></div></section>
+          <section class="subcard contribution-card"><h2>DADOS DA ENTRADA</h2><div class="metric-row no-btn"><span class="label">Compra de 69,141 SOL</span><span class="value">4.763,16 USDT</span><span class="capital-yen" id="migrationYen">¥ —</span><span class="label" id="averageSolPurchase">—</span></div><section class="contributions" aria-label="Aportes e PnL"><div class="contribution-grid" id="externalLots"></div><button class="capital-add" type="button" id="ledgerDetailsBtn">Detalhes</button></section><div class="metric-row no-btn"><span class="label">Taxas coletadas</span><span class="value" id="ledgerCollected">—</span><span class="capital-yen" id="ledgerCollectedYen">¥ —</span></div><div class="metric-row no-btn"><span class="label" title="A coleta anterior tem valor estimado em USD e já integra a liquidez da nova faixa.">Taxas reaplicadas no ciclo</span><span class="value" id="ledgerReinvested">—</span><span class="capital-yen" id="solEntryYen">¥ —</span></div><div class="metric-row no-btn"><span class="label">PnL realizado anterior · +5,86%</span><span class="value">+$240.12</span><span class="capital-yen" id="withdrawalYen">¥ —</span></div><div class="metric-row no-btn" id="rowAge"><span class="label">Tempo da pool</span><span class="value" id="metricAge">--</span><button class="fee-add" type="button">+</button></div></section>
                   <div class="allocation-card subcard" id="allocationCard" aria-label="Composição da pool">
         <div class="card-title">Composição</div>
         <div class="alloc-bar" aria-hidden="true">
@@ -1614,29 +1624,33 @@
       const container = $("externalLots");
       if (!container.childElementCount) {
         for (const {lot} of lots) {
-          const row = document.createElement("div");
-          row.className = "metric-row no-btn";
-          row.title = "PnL estimado pela parcela da liquidez e pela sobra de SOL. Taxas pendentes entram no consolidado.";
-          const label = document.createElement("span");
-          label.className = "label";
-          label.textContent = "Aporte " + lot.number + " · " + usd(lot.costUsd);
-          const value = document.createElement("span");
-          value.className = "value";
-          const detail = document.createElement("a");
-          detail.className = "label";
-          detail.href = "https://solscan.io/tx/" + lot.signature;
-          detail.target = "_blank";
-          detail.rel = "noopener";
-          row.append(label, value, detail);
-          container.append(row);
+          const tile = document.createElement("article");
+          tile.className = "contribution-tile";
+          tile.innerHTML = '<h3></h3><div class="contribution-line contribution-pnl">PnL<strong data-field="pnl"></strong><span class="contribution-return" data-field="percent"></span><span class="capital-yen" data-field="pnlYen"></span></div>' +
+            '<div class="contribution-line">Custo<strong data-field="cost"></strong><span class="capital-yen" data-field="costYen"></span></div>' +
+            '<div class="contribution-line">Valor atual<strong data-field="value"></strong><span class="capital-yen" data-field="valueYen"></span></div>' +
+            '<div class="contribution-line" data-field="poolLabel">Na liquidez</div><strong data-field="poolValue"></strong>';
+          tile.querySelector("h3").textContent = "Aporte " + lot.number;
+          container.append(tile);
         }
       }
-      lots.forEach(({lot, value}, index) => {
-        const row = container.children[index];
+      const yen = amount => state.usdJpy ? jpy(amount * state.usdJpy) : "¥ —";
+      lots.forEach(({lot, value, poolValue, closed}, index) => {
+        const tile = container.children[index];
         const pnl = value - lot.costUsd;
-        row.className = "metric-row no-btn " + (pnl >= 0 ? "positive" : "negative");
-        row.children[1].textContent = (pnl > 0 ? "+" : "") + usd(pnl) + " · " + pct(pnl / lot.costUsd);
-        row.children[2].textContent = "Valor: " + usd(value) + " · transação";
+        tile.className = "contribution-tile " + (pnl >= 0 ? "positive" : "negative");
+        const fields = {
+          pnl: (pnl > 0 ? "+" : "") + usd(pnl),
+          percent: pct(pnl / lot.costUsd),
+          pnlYen: yen(pnl),
+          cost: (lot.estimated ? "≈ " : "") + usd(lot.costUsd),
+          costYen: yen(lot.costUsd),
+          value: usd(value),
+          valueYen: yen(value),
+          poolLabel: closed ? "Parte da saída" : "Na liquidez",
+          poolValue: usd(poolValue)
+        };
+        for (const field of tile.querySelectorAll("[data-field]")) field.textContent = fields[field.dataset.field];
       });
     }
 
@@ -1840,22 +1854,19 @@
       $("ledgerCollectedYen").textContent=ledgerState && state.usdJpy ? jpy(ledgerState.summary.collectedUsd*state.usdJpy) : "¥ —";
       $("ledgerReinvested").textContent=ledgerState ? usd(priorReinvestedUsd + ledgerState.summary.reinvestmentCompatibleUsd) : "—";
 
-      setMetric("rowNewCapital", "metricNewCapital", "≈ " + usd(salaryCapital));
       const lots = externalLots.map(lot => {
         const poolValue = externalLotPoolValue(lot, closed ? positionValue : liq);
         return {lot, poolValue, value: poolValue + (closed ? 0 : externalLotReserve(lot))};
       });
       const lotsValue = lots.reduce((sum, entry) => sum + entry.value, 0);
       const lotsPoolValue = lots.reduce((sum, entry) => sum + entry.poolValue, 0);
-      const salaryPnl = (positionValue - lotsValue - POOL.currentCostBasis) * salaryShare;
-      renderExternalLots(lots);
-      setMetric("rowNewCapitalPnl", "newCapitalPnl", (salaryPnl > 0 ? "+" : "") + usd(salaryPnl), salaryPnl >= 0 ? "positive" : "negative");
-      $("newCapitalPnlPct").textContent = pct(salaryPnl / salaryCapital);
-      $("newCapitalPnlYen").textContent = state.usdJpy ? jpy(salaryPnl * state.usdJpy) : "¥ —";
-      $("newCapitalPoolValue").textContent = closed
-        ? "Parte da saída: " + usd((positionValue - lotsValue) * salaryShare)
-        : "Na liquidez: " + usd((liq - lotsPoolValue) * salaryShare);
-      $("rowNewCapitalPnl").title = (salaryShare * 100).toFixed(2).replace(".", ",") + "% do ciclo. O PnL atribui a mesma proporção da liquidez, das taxas e do saldo do ciclo fora da pool.";
+      const firstValue = (positionValue - lotsValue) * salaryShare;
+      renderExternalLots([{
+        lot: {number: 1, costUsd: salaryCapital, estimated: true},
+        value: firstValue,
+        poolValue: closed ? firstValue : (liq - lotsPoolValue) * salaryShare,
+        closed
+      }, ...lots.map(entry => ({...entry, closed}))]);
       $("averageSolPurchase").textContent = "Média: " + averageSolPurchase.toFixed(2).replace(".", ",") + " USDT/SOL";
 
       setMetric("rowUncollected", "metricUncollected", pendingLabel, "positive");
@@ -1869,7 +1880,6 @@
       $("btcValue").textContent = usd(comp.btcValue);
       for(const [id,value] of [
         ["initialCapitalYen",POOL.capital],
-        ["newCapitalYen",salaryCapital],
         
         ["solEntryYen",priorReinvestedUsd + (ledgerState?.summary?.reinvestmentCompatibleUsd || 0)],
         ["withdrawalYen",REPORTED_EXIT.pnlUsd],
