@@ -544,7 +544,7 @@
     .detail-grid .allocation-card .alloc-line{display:flex;flex-wrap:wrap;align-content:start;gap:2px 5px;height:auto;min-height:0;font-size:10px}
     .detail-grid .allocation-card .alloc-line .capital-yen{flex-basis:100%;text-align:left}
     .detail-grid .contributions{grid-column:1/-1;min-width:0}
-    .contribution-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}
+    .contribution-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(112px,1fr));gap:6px}
     .contribution-tile{display:grid;align-content:start;gap:3px;min-width:0;padding:5px 6px;border:1px solid #ffffff30;border-radius:7px;background:#0d141d}
     .contribution-tile .contribution-line{display:flex;align-items:baseline;flex-wrap:wrap;gap:0 4px;font-size:10px;line-height:1.25;color:var(--muted)}
     .contribution-tile .contribution-line strong,.contribution-tile .contribution-return,.contribution-tile .capital-yen{white-space:nowrap}
@@ -739,7 +739,7 @@
     const REPORTED_EXIT={"id":"user-reported-net-exit-8dqY7JSP-20261126","time":1795624654,"timeSource":"Horário do crédito concluído na corretora, conforme comprovante","baseUsd":4100,"proceedsUsd":4340.123273,"pnlUsd":240.123273,"pnlPercent":5.856665195121952,"stageCostUsd":4319.06,"stagePnlUsd":21.063273,"unpriced":0,"source":"exchange-deposit-confirmed","valuation":"Crédito confirmado de 4.340,123273 USDC na BingX, conciliado com transferência Solana. Referência contábil USDC≈USD; não descontar taxas novamente.","asset":"USDC","signature":"64cAXeWNZYAi3FUpNMhHqMvETHxhk7bo5NLWZh2jBBPLb5PX2Xxo9XPQun8RCKMpiVZYBb5cMB9ndYVQDHB2XD6w"};
     const salaryCapital = POOL.currentBuyUsd - REPORTED_EXIT.proceedsUsd;
     const salaryShare = salaryCapital / POOL.currentBuyUsd;
-    const externalLots = [{"number":2,"costUsd":45.505571,"liquidityRaw":152305268,"reserveSol":0.016508283,"signature":"5hWmLsCzEMUVypU5ZeXQd5VEWXwHm9jTw59aGgNAGCwFxXRhwgSXZmY6t72TQ3M9e5MsgoCDEofHMgTsELPsPwkd","purchaseSignature":"UfyYZv4NNd21CVWwy3SFUAu4xDJzfXHLhjRCVbSYiQ6mBCxUmERg7xBX7WNGmVrVoxRSqmertsMciti7Dap32Y2","solBought":0.676036617,"sol":0.420778825,"btc":0.00030948,"time":1796373339}];
+    const externalLots = [{"number":3,"costUsd":45.505571,"liquidityRaw":152305268,"reserveSol":0.016508283,"signature":"5hWmLsCzEMUVypU5ZeXQd5VEWXwHm9jTw59aGgNAGCwFxXRhwgSXZmY6t72TQ3M9e5MsgoCDEofHMgTsELPsPwkd","purchaseSignature":"UfyYZv4NNd21CVWwy3SFUAu4xDJzfXHLhjRCVbSYiQ6mBCxUmERg7xBX7WNGmVrVoxRSqmertsMciti7Dap32Y2","solBought":0.676036617,"sol":0.420778825,"btc":0.00030948,"time":1796373339}];
     const externalLotsCost = externalLots.reduce((sum, lot) => sum + lot.costUsd, 0);
     const externalDepositSignatures = new Set(externalLots.map(lot => lot.signature));
     const averageSolPurchase = POOL.currentBuyUsd / POOL.currentBuySol;
@@ -1641,18 +1641,19 @@
       const yen = amount => state.usdJpy ? jpy(amount * state.usdJpy) : "¥ —";
       lots.forEach(({lot, value, poolValue, closed}, index) => {
         const tile = container.children[index];
-        const pnl = value - lot.costUsd;
-        tile.className = "contribution-tile " + (pnl >= 0 ? "positive" : "negative");
+        const tracked = Number.isFinite(value);
+        const pnl = tracked ? value - lot.costUsd : null;
+        tile.className = "contribution-tile" + (tracked ? (pnl >= 0 ? " positive" : " negative") : "");
         const fields = {
-          pnl: (pnl > 0 ? "+" : "") + usd(pnl),
-          percent: pct(pnl / lot.costUsd),
-          pnlYen: yen(pnl),
+          pnl: tracked ? (pnl > 0 ? "+" : "") + usd(pnl) : "PnL a confirmar",
+          percent: tracked ? pct(pnl / lot.costUsd) : "",
+          pnlYen: tracked ? yen(pnl) : "",
           cost: (lot.estimated ? "≈ " : "") + usd(lot.costUsd),
-          costYen: yen(lot.costUsd),
-          value: usd(value),
-          valueYen: yen(value),
+          costYen: tracked ? yen(lot.costUsd) : "",
+          value: tracked ? usd(value) : "—",
+          valueYen: tracked ? yen(value) : "",
           poolLabel: closed ? "Parte da saída" : "Na liquidez",
-          poolValue: usd(poolValue)
+          poolValue: tracked ? usd(poolValue) : "—"
         };
         for (const field of tile.querySelectorAll("[data-field]")) field.textContent = fields[field.dataset.field];
       });
@@ -1853,7 +1854,7 @@
       $("totalPnlYen").textContent = state.usdJpy ? jpy(pnl * state.usdJpy) : "¥ —";
       const ledgerComplete=closed || (state.lastOnchainUpdate && (ledgerState?.summary?.unpriced ?? 0)===0);
       $("rowPnl").querySelector(".label").textContent=(closed ? "PnL encerrado" : "PnL acumulado")+(ledgerComplete ? "" : " (parcial)");
-      $("metricPnl").title = "Base: " + usd(POOL.capital) + " + Aporte 1 estimado de " + usd(salaryCapital) + " + aportes posteriores de " + usd(externalLotsCost) + ". Inclui liquidez, taxas e saldo de SOL do ciclo fora da posição.";
+      $("metricPnl").title = "Base: " + usd(POOL.capital) + " + Aporte 2 estimado de " + usd(salaryCapital) + " + aportes posteriores de " + usd(externalLotsCost) + ". Inclui liquidez, taxas e saldo de SOL do ciclo fora da posição.";
       $("ledgerCollected").textContent=ledgerState ? usd(ledgerState.summary.collectedUsd) : "—";
       $("ledgerCollectedYen").textContent=ledgerState && state.usdJpy ? jpy(ledgerState.summary.collectedUsd*state.usdJpy) : "¥ —";
       $("ledgerReinvested").textContent=ledgerState ? usd(priorReinvestedUsd + ledgerState.summary.reinvestmentCompatibleUsd) : "—";
@@ -1866,7 +1867,9 @@
       const lotsPoolValue = lots.reduce((sum, entry) => sum + entry.poolValue, 0);
       const firstValue = (positionValue - lotsValue) * salaryShare;
       renderExternalLots([{
-        lot: {number: 1, costUsd: salaryCapital, estimated: true},
+        lot: {number: 1, costUsd: 172, estimated: true}
+      }, {
+        lot: {number: 2, costUsd: salaryCapital, estimated: true},
         value: firstValue,
         poolValue: closed ? firstValue : (liq - lotsPoolValue) * salaryShare,
         closed
