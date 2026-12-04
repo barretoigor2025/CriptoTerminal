@@ -663,7 +663,7 @@
         </div>
         <div class="detail-grid active-position">
           <section class="subcard capital-card"><h2>CAPITAL</h2><div class="metric-row no-btn" id="rowCapital"><span class="label">Capital inicial</span><span class="value" id="metricCapital">--</span><span class="capital-yen" id="initialCapitalYen">¥ —</span><button class="fee-add" type="button">+</button></div><div class="metric-row no-btn" id="rowTotalCapital"><span class="label">Taxas geradas nesta posição</span><span class="value" id="metricTotalCapital">--</span><span class="capital-yen" id="totalCapitalYen">—</span></div></section>
-          <section class="subcard contribution-card"><h2>DADOS DA ENTRADA</h2><div class="metric-row no-btn"><span class="label">Compra de 69,141 SOL</span><span class="value">4.763,16 USDT</span><span class="capital-yen" id="migrationYen">¥ —</span><span class="label" id="averageSolPurchase">—</span></div><section class="contributions" aria-label="Aportes e PnL"><div class="contribution-grid" id="externalLots"></div><button class="capital-add" type="button" id="ledgerDetailsBtn">Detalhes</button></section><div class="metric-row no-btn"><span class="label">Taxas coletadas</span><span class="value" id="ledgerCollected">—</span><span class="capital-yen" id="ledgerCollectedYen">¥ —</span></div><div class="metric-row no-btn"><span class="label" title="A coleta anterior tem valor estimado em USD e já integra a liquidez da nova faixa.">Taxas reaplicadas no ciclo</span><span class="value" id="ledgerReinvested">—</span><span class="capital-yen" id="solEntryYen">¥ —</span></div><div class="metric-row no-btn"><span class="label">PnL realizado anterior · +5,86%</span><span class="value">+$240.12</span><span class="capital-yen" id="withdrawalYen">¥ —</span></div><div class="metric-row no-btn" id="rowAge"><span class="label">Tempo da pool</span><span class="value" id="metricAge">--</span><button class="fee-add" type="button">+</button></div></section>
+          <section class="subcard contribution-card"><h2>DADOS DA ENTRADA</h2><div class="metric-row no-btn"><span class="label">Compra de 69,141 SOL</span><span class="value">4.763,16 USDT</span><span class="capital-yen" id="migrationYen">¥ —</span><span class="label" id="averageSolPurchase">—</span></div><section class="contributions" aria-label="Aportes e PnL"><div class="contribution-grid" id="externalLots"></div><button class="capital-add" type="button" id="ledgerDetailsBtn">Detalhes</button></section><div class="metric-row no-btn"><span class="label">Taxas coletadas · acumulado registrado</span><span class="value" id="ledgerCollected">—</span><span class="capital-yen" id="ledgerCollectedYen">¥ —</span></div><div class="metric-row no-btn"><span class="label" title="A coleta anterior tem valor estimado em USD e já integra a liquidez da nova faixa.">Taxas reaplicadas no ciclo</span><span class="value" id="ledgerReinvested">—</span><span class="capital-yen" id="solEntryYen">¥ —</span></div><div class="metric-row no-btn"><span class="label">PnL realizado anterior · +5,86%</span><span class="value">+$240.12</span><span class="capital-yen" id="withdrawalYen">¥ —</span></div><div class="metric-row no-btn" id="rowAge"><span class="label">Tempo da pool</span><span class="value" id="metricAge">--</span><button class="fee-add" type="button">+</button></div></section>
                   <div class="allocation-card subcard" id="allocationCard" aria-label="Composição da pool">
         <div class="card-title">Composição</div>
         <div class="alloc-bar" aria-hidden="true">
@@ -744,7 +744,9 @@
     const externalLotsCost = externalLots.reduce((sum, lot) => sum + lot.costUsd, 0);
     const externalDepositSignatures = new Set(externalLots.map(lot => lot.signature));
     const averageSolPurchase = POOL.currentBuyUsd / POOL.currentBuySol;
-    const priorReinvestments = [{"position":"78Mx8Gq5tNfzYVUGUpxJSdWF7eRwVVv6hsHdJArgwtw2","signature":"3w9Twj2FJXQWcaULcfKe87eCG21CvS9Bw4LFunE1VfxqC6GwB812HT88C1K7qWtJV1pV94W7xPCFMN3d77e8Br7p","feeSol":0.201081821,"feeWbtc":0.00026908,"feeUsd":27.97},{"position":"Cpm1tBQftghkhNA2FpEh4MB7fLensxgxoM4qopVAhugx","signature":"3Kjp3aqemPkUsXPMbHawu2TY5AX8mag4Ncbm5tYYB6oTHMrDMgRYDCdVDz1P7tri3Lmcgf6qt1dzckS2zPuUxLCJ","feeSol":0.136918044,"feeWbtc":0.00018552,"feeUsd":19.67,"kind":"fee-reinvestment"},{"position":"Cpm1tBQftghkhNA2FpEh4MB7fLensxgxoM4qopVAhugx","signature":"3VFuSDvNH42wcGcFaiWU1spStaLGfZRcta4NrY2QSusSzs97MBM6i6QBSqhHKfhkZxXB7CzbL4pFVH4rgeKjHnCR","feeSol":0.091396578,"feeWbtc":0.0001241,"feeUsd":12.38,"kind":"range-migration"}];
+    const priorReinvestments = [{"position":"78Mx8Gq5tNfzYVUGUpxJSdWF7eRwVVv6hsHdJArgwtw2","signature":"3w9Twj2FJXQWcaULcfKe87eCG21CvS9Bw4LFunE1VfxqC6GwB812HT88C1K7qWtJV1pV94W7xPCFMN3d77e8Br7p","feeSol":0.201081821,"feeWbtc":0.00026908,"feeUsd":27.97,"time":1796319440},{"position":"Cpm1tBQftghkhNA2FpEh4MB7fLensxgxoM4qopVAhugx","signature":"3Kjp3aqemPkUsXPMbHawu2TY5AX8mag4Ncbm5tYYB6oTHMrDMgRYDCdVDz1P7tri3Lmcgf6qt1dzckS2zPuUxLCJ","feeSol":0.136918044,"feeWbtc":0.00018552,"feeUsd":19.67,"kind":"fee-reinvestment","time":1796337350},{"position":"Cpm1tBQftghkhNA2FpEh4MB7fLensxgxoM4qopVAhugx","signature":"3VFuSDvNH42wcGcFaiWU1spStaLGfZRcta4NrY2QSusSzs97MBM6i6QBSqhHKfhkZxXB7CzbL4pFVH4rgeKjHnCR","feeSol":0.091396578,"feeWbtc":0.0001241,"feeUsd":12.38,"kind":"range-migration","time":1796371401}];
+    const archivedFeeCollections = [{"signature":"2ubpRAUo4ypJo3Hw5eyzdyZ8WwKn9McZ3iF1VzmXoaHfB6bSpvcwQoWAig22pSEFNndaZ9HpqDeei2zHyUrmNHZT","feeSol":0.032612544,"feeWbtc":0.00003627,"feeUsd":4.4800148682,"time":1795268507}];
+    const archivedCollectedUsd = archivedFeeCollections.reduce((sum, entry) => sum + entry.feeUsd, 0);
     const priorReinvestedUsd = priorReinvestments.reduce((sum, entry) => sum + entry.feeUsd, 0);
     let ledgerState={version:3,position:POOL.position,pool:POOL.whirlpool,status:"open",closure:null,prices:{},summary:{collectedUsd:0,depositedUsd:0,reinvestmentCompatibleUsd:0},...{"events":[{"id":"32K17Pp1xWtTdT9Mahj3g1hwdYMyYYESqBsZfjYtPy4TiN2mc43EM6pLiYmmcikPfShdCBNRCdALbBE2W1X7EQEs:9:0","signature":"32K17Pp1xWtTdT9Mahj3g1hwdYMyYYESqBsZfjYtPy4TiN2mc43EM6pLiYmmcikPfShdCBNRCdALbBE2W1X7EQEs","slot":477299843,"time":1796371445,"order":90000,"kind":"deposit","sol":32.29898588,"btc":0.04114132},{"id":"2QdfiRmzu73a2DrT15vzRu4xT8rSSYPYVw516JAhYkT3GQ5PBgbFYKMNMqrzt5eYt2hxsYTFJqWAL7bUbCusKMv4:4:0","signature":"2QdfiRmzu73a2DrT15vzRu4xT8rSSYPYVw516JAhYkT3GQ5PBgbFYKMNMqrzt5eYt2hxsYTFJqWAL7bUbCusKMv4","slot":477299950,"time":1796371468,"order":40000,"kind":"deposit","sol":0.061825465,"btc":0.00007839},{"id":"fPF6K12tjsLmkUEh68psZSj51pkVoNcpZtWGNN2xA1bH5WxeU8HPg1UDn3uXrTvDSSGpRva2TNUj54GrTV7hA3x:8:0","signature":"fPF6K12tjsLmkUEh68psZSj51pkVoNcpZtWGNN2xA1bH5WxeU8HPg1UDn3uXrTvDSSGpRva2TNUj54GrTV7hA3x","slot":477300052,"time":1796371490,"order":80000,"kind":"deposit","sol":0.504651534,"btc":0.00063463},{"id":"4prL6rgxLLGnCpLcjX9iLragZX696NDcv5tAx4LtTW8sSJicwxZrLuKgDcyZSdcVTDD1RzmoG4yhjxsYMmg4zVCh:4:0","signature":"4prL6rgxLLGnCpLcjX9iLragZX696NDcv5tAx4LtTW8sSJicwxZrLuKgDcyZSdcVTDD1RzmoG4yhjxsYMmg4zVCh","slot":477300172,"time":1796371515,"order":40000,"kind":"deposit","sol":0.001844873,"btc":0.00000228}],"signatures":["32K17Pp1xWtTdT9Mahj3g1hwdYMyYYESqBsZfjYtPy4TiN2mc43EM6pLiYmmcikPfShdCBNRCdALbBE2W1X7EQEs","2QdfiRmzu73a2DrT15vzRu4xT8rSSYPYVw516JAhYkT3GQ5PBgbFYKMNMqrzt5eYt2hxsYTFJqWAL7bUbCusKMv4","fPF6K12tjsLmkUEh68psZSj51pkVoNcpZtWGNN2xA1bH5WxeU8HPg1UDn3uXrTvDSSGpRva2TNUj54GrTV7hA3x","4prL6rgxLLGnCpLcjX9iLragZX696NDcv5tAx4LtTW8sSJicwxZrLuKgDcyZSdcVTDD1RzmoG4yhjxsYMmg4zVCh"],"opening":{"count":4,"sol":32.867307752,"btc":0.04185662,"signatures":["32K17Pp1xWtTdT9Mahj3g1hwdYMyYYESqBsZfjYtPy4TiN2mc43EM6pLiYmmcikPfShdCBNRCdALbBE2W1X7EQEs","2QdfiRmzu73a2DrT15vzRu4xT8rSSYPYVw516JAhYkT3GQ5PBgbFYKMNMqrzt5eYt2hxsYTFJqWAL7bUbCusKMv4","fPF6K12tjsLmkUEh68psZSj51pkVoNcpZtWGNN2xA1bH5WxeU8HPg1UDn3uXrTvDSSGpRva2TNUj54GrTV7hA3x","4prL6rgxLLGnCpLcjX9iLragZX696NDcv5tAx4LtTW8sSJicwxZrLuKgDcyZSdcVTDD1RzmoG4yhjxsYMmg4zVCh"],"time":1796371445,"completedAt":1796371515}}},ledgerModule=null,ledgerBusy=false,ledgerMessage="Nova faixa confirmada na Solana";
     try{
@@ -1528,11 +1530,12 @@
       const previous=document.createElement("div");
       previous.textContent="HISTÓRICO · Saída anterior: 4.340,123273 USDC · PnL realizado: +US$ 240,12 (+5,86%).";
       totals.append(previous);
-      for (const entry of priorReinvestments) {
+      for (const entry of [...priorReinvestments, ...archivedFeeCollections].sort((a,b) => b.time - a.time)) {
         const reinvested = document.createElement("div");
         const format = amount => amount.toLocaleString("pt-BR", {maximumFractionDigits: 9});
-        const label = entry.kind === "fee-reinvestment" ? "REAPLICAÇÃO" : "REAJUSTE";
-        reinvested.textContent = label + " · " + format(entry.feeSol) + " SOL + " + format(entry.feeWbtc) + " WBTC em taxas (" + usd(entry.feeUsd) + " estimados). Reaplicação no mesmo ciclo.";
+        const when = new Date(entry.time * 1000).toLocaleString("pt-BR", {timeZone:"Asia/Tokyo"});
+        const label = archivedFeeCollections.includes(entry) ? "COLETA ARQUIVADA" : "COLETA REAPLICADA";
+        reinvested.textContent = label + " · " + when + " JST · " + format(entry.feeSol) + " SOL + " + format(entry.feeWbtc) + " WBTC (" + usd(entry.feeUsd) + " estimados).";
         const receipt = document.createElement("a");
         receipt.href = "https://solscan.io/tx/" + entry.signature;
         receipt.textContent = " Ver coleta";
@@ -1551,7 +1554,7 @@
         totals.append(record);
       }
       if(summary.unpriced)$("ledgerStatus").textContent+=" · "+summary.unpriced+" movimentações com USD pendente";
-      for(const [label,value] of [["Taxas coletadas",summary.collectedUsd],["Depósitos posteriores",summary.depositedUsd],["Reaplicação compatível*",summary.reinvestmentCompatibleUsd],["Retiradas de liquidez",summary.withdrawnUsd]]){
+      for(const [label,value] of [["Taxas coletadas · acumulado registrado",totalCollectedFees()],["Coletas do ciclo atual",priorReinvestedUsd + summary.collectedUsd],["Coletas nesta faixa",summary.collectedUsd],["Depósitos posteriores",summary.depositedUsd],["Reaplicação compatível*",summary.reinvestmentCompatibleUsd],["Retiradas de liquidez",summary.withdrawnUsd]]){
         const item=document.createElement("span");
         item.textContent=label+" "+usd(value);
         totals.append(item);
@@ -1584,6 +1587,10 @@
     function displayedUncollectedFees() {
       if(ledgerState?.status==="closed")return 0;
       return state.positionValuation && Number.isFinite(state.positionValuation.feesUsd) ? state.positionValuation.feesUsd : state.uncollectedFees;
+    }
+
+    function totalCollectedFees() {
+      return archivedCollectedUsd + priorReinvestedUsd + (ledgerState?.summary?.collectedUsd || 0);
     }
 
     function generatedFees() {
@@ -1855,8 +1862,9 @@
       const ledgerComplete=closed || (state.lastOnchainUpdate && (ledgerState?.summary?.unpriced ?? 0)===0);
       $("rowPnl").querySelector(".label").textContent=(closed ? "PnL encerrado" : "PnL acumulado")+(ledgerComplete ? "" : " (parcial)");
       $("metricPnl").title = "Base: " + usd(POOL.capital) + " + Aporte 1 estimado de " + usd(salaryCapital) + " + aportes posteriores de " + usd(externalLotsCost) + ". Inclui liquidez, taxas e saldo de SOL do ciclo fora da posição.";
-      $("ledgerCollected").textContent=ledgerState ? usd(ledgerState.summary.collectedUsd) : "—";
-      $("ledgerCollectedYen").textContent=ledgerState && state.usdJpy ? jpy(ledgerState.summary.collectedUsd*state.usdJpy) : "¥ —";
+      const collectedTotal = totalCollectedFees();
+      $("ledgerCollected").textContent = usd(collectedTotal);
+      $("ledgerCollectedYen").textContent = state.usdJpy ? jpy(collectedTotal * state.usdJpy) : "¥ —";
       $("ledgerReinvested").textContent=ledgerState ? usd(priorReinvestedUsd + ledgerState.summary.reinvestmentCompatibleUsd) : "—";
 
       const lots = externalLots.map(lot => {
