@@ -626,18 +626,25 @@
       .dashboard{grid-template-columns:minmax(0,1fr) minmax(260px,340px)}
       .dashboard .stage{min-height:0}
     }
-    .dashboard{grid-template-columns:minmax(0,1fr) minmax(320px,410px);grid-template-rows:auto;align-items:start;gap:8px}
-    .dashboard .stage{height:clamp(220px,calc(100dvh - 60px),780px);min-height:0}
-    .dashboard .side-panel{overflow:visible}
-    #poolCard{grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;padding:8px}
+    .dashboard{
+      height:auto;min-height:100%;grid-template-columns:minmax(0,1fr);
+      grid-template-rows:auto minmax(min-content,1fr);gap:8px
+    }
+    .dashboard .stage{height:clamp(110px,calc(50dvh - 30px),390px);min-height:0}
+    .dashboard .side-panel{overflow:visible;align-content:stretch}
+    .side-panel .side-content{align-content:stretch}
+    #poolCard{
+      grid-template-columns:repeat(3,minmax(0,1fr));grid-template-rows:auto repeat(2,minmax(min-content,1fr)) auto auto;
+      align-content:stretch;gap:clamp(6px,1.2vw,14px);padding:clamp(8px,1.4vw,18px)
+    }
     #poolCard #rowLiquidity,#poolCard #rowPoolPnl,#poolCard #rowPnl,#poolCard #rowUncollected,#poolCard #rowFeeApr,#poolCard #rowAge{
       grid-column:auto;grid-row:auto;display:grid;grid-template-columns:minmax(0,1fr);gap:2px;
-      align-content:start;min-width:0;height:auto;min-height:0;margin:0;padding:6px;border:1px solid var(--line);
+      align-content:center;min-width:0;height:auto;min-height:0;margin:0;padding:clamp(6px,1.2vw,16px);border:1px solid var(--line);
       border-radius:7px;background:#0e141d
     }
     #poolCard .pnl-stack,#poolCard .pool-summary-actions{display:contents}
     #poolCard #metricLiquidity,#poolCard #currentPoolPnl,#poolCard #metricPnl,#poolCard #metricUncollected,#poolCard #metricFeeApr,#poolCard #metricAge{
-      font-size:clamp(13px,3.6vw,20px);line-height:1.2
+      font-size:clamp(13px,3.5vw,28px);line-height:1.2
     }
     #poolCard .position-basis,#poolCard #solEquivalent{grid-column:auto;grid-row:auto;align-self:center}
     #poolCard .position-basis span{display:inline}
@@ -646,11 +653,14 @@
     #poolCard #solEquivalent{grid-column:1;grid-row:4}
     #poolCard .fee-value-with-ring{gap:3px;white-space:normal!important}
     @media(max-width:700px){
-      .dashboard{height:auto;min-height:100%;grid-template-columns:minmax(0,1fr);grid-template-rows:auto auto;align-content:start;gap:6px}
-      .dashboard .stage{height:clamp(200px,40dvh,430px)}
+      .dashboard .stage{height:clamp(100px,20dvh,215px)}
     }
-    @media(min-width:701px) and (max-height:400px){
-      .dashboard{grid-template-columns:minmax(0,1fr) minmax(300px,360px)}
+    @media(min-width:1000px){
+      #poolCard{grid-template-columns:repeat(6,minmax(0,1fr));grid-template-rows:auto minmax(min-content,1fr) auto}
+      #poolCard #solEquivalent{grid-column:1;grid-row:3}
+      #poolCard .position-basis{grid-column:2/4;grid-row:3}
+      #poolCard #poolRangeBadge{grid-column:4;grid-row:3;justify-self:start}
+      #poolCard .pool-controls{grid-column:5/7;grid-row:3;align-self:center}
     }
     @media(max-width:350px){
       #poolCard{padding:5px;gap:4px}
