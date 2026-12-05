@@ -524,7 +524,7 @@
     #poolCard .position-basis{grid-column:1;font-size:9px;line-height:1.3;color:var(--muted)}
     #poolCard .position-basis span{display:block}
     #poolCard #solEquivalent{grid-column:2;padding:0!important}
-    .side-content .detail-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;padding:8px;background:#121923;border:1px solid #ffffff18;border-radius:9px}
+    .pool-dialog .detail-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;padding:8px;background:#121923;border:1px solid #ffffff18;border-radius:9px}
     .detail-grid .capital-card,.detail-grid .contribution-card{display:contents}
     .detail-grid .capital-card h2,.detail-grid .contribution-card h2{display:none}
     .detail-grid .metric-row,.detail-grid #rowTotalCapital{
@@ -566,7 +566,7 @@
       .dashboard .side-panel{overflow:visible}
     }
     @media(orientation:portrait) and (min-width:600px){
-      .side-content .detail-grid{grid-template-columns:repeat(4,minmax(0,1fr))}
+      .pool-dialog .detail-grid{grid-template-columns:repeat(4,minmax(0,1fr))}
     }
     .fee-value-with-ring{display:inline-flex;align-items:center;gap:.35em;justify-self:start;white-space:nowrap!important}
     .fee-refresh-ring{display:inline-flex;flex:none;width:.85em;height:.85em;margin:0;color:#34c6a1}
@@ -606,6 +606,26 @@
     .ledger-event{border-top:1px solid #ffffff18;padding:9px 0;font-size:12px;line-height:1.6}
     .ledger-event a{color:#7bb5ff}
     .ledger-event small,.ledger-note{color:var(--muted)}
+    .pool-dialog{width:min(640px,94vw);max-height:85dvh;overflow:auto;background:#111923;color:var(--text);border:1px solid var(--line);border-radius:12px;padding:12px}
+    .pool-dialog::backdrop{background:#000a}
+    .pool-dialog .ledger-heading button{background:#1b2636;border:1px solid #ffffff30;color:var(--text);padding:6px 10px;border-radius:6px}
+    .pool-dialog p,.pool-dialog summary{font-size:12px;line-height:1.5}
+    .pool-dialog .detail-grid{margin-top:8px}
+    .fee-period{border-top:1px solid var(--line);padding:7px 0}
+    .fee-period summary{cursor:pointer}
+    .pool-summary-actions{grid-column:1/-1;display:flex;align-items:center;justify-content:space-between;gap:8px}
+    #poolCard #rowAge{display:flex;flex-wrap:wrap;gap:3px 7px;margin:0;padding:0;height:auto;border:0}
+    #poolCard #rowAge .value{font-size:12px;font-variant-numeric:tabular-nums}
+    @media(orientation:portrait),(max-width:700px){
+      .dashboard{height:100%;grid-template-rows:minmax(120px,1fr) auto;align-content:stretch}
+      .dashboard .stage{height:100%;min-height:0}
+      #poolCard{gap:5px 9px;padding:6px}
+      #poolCard .pnl-stack{gap:5px}
+    }
+    @media(orientation:landscape) and (min-width:701px) and (max-height:560px){
+      .dashboard{grid-template-columns:minmax(0,1fr) minmax(260px,340px)}
+      .dashboard .stage{min-height:0}
+    }
 </style>
 </head>
 <body>
@@ -657,13 +677,23 @@
         <div class="pool-card active-position" id="poolCard" aria-label="Resumo da pool">
           <div class="card-title">MINHA POOL <span class="estimate-tag" id="positionStatus">Última leitura · consultando Orca</span></div>
           <div class="primary-pair"><div class="metric-row no-btn" id="rowLiquidity"><span class="label">Liquidez da pool</span><span class="value" id="metricLiquidity">--</span><span class="yen-value" id="liquidityYen">—</span></div><div class="pnl-stack"><div class="metric-row no-btn hero-pnl" id="rowPoolPnl"><span class="label">PnL desde as compras</span><span class="value" id="currentPoolPnl">—</span><span class="hero-percent" id="poolPnlPct">—</span><span class="yen-value" id="poolPnlYen">—</span></div><div class="metric-row no-btn hero-pnl" id="rowPnl"><span class="label">PnL do investimento</span><span class="value" id="metricPnl">—</span><span class="hero-percent" id="investmentPnlPct">—</span><span class="yen-value" id="totalPnlYen">¥ —</span></div></div></div>
-          <div class="metric-row" id="rowUncollected"><span class="label">Taxas pendentes</span><span class="value fee-value-with-ring"><span id="metricUncollected">--</span><span id="feeRefreshRing" class="fee-refresh-ring" role="img" aria-label="Aguardando consulta das taxas" title="Próxima consulta em 5 segundos"><svg viewBox="0 0 20 20" aria-hidden="true"><circle class="ring-track" cx="10" cy="10" r="7.5"/><circle class="ring-progress" cx="10" cy="10" r="7.5" pathLength="100"/></svg></span></span><span class="yen-value" id="pendingYen">—</span><span class="fee-actions"><button class="fee-withdraw" id="collectFeesBtn" type="button">Histórico</button></span></div>
+          <div class="metric-row" id="rowUncollected"><span class="label">Taxas pendentes</span><span class="value fee-value-with-ring"><span id="metricUncollected">--</span><span id="feeRefreshRing" class="fee-refresh-ring" role="img" aria-label="Aguardando consulta das taxas" title="Próxima consulta em 5 segundos"><svg viewBox="0 0 20 20" aria-hidden="true"><circle class="ring-track" cx="10" cy="10" r="7.5"/><circle class="ring-progress" cx="10" cy="10" r="7.5" pathLength="100"/></svg></span></span><span class="yen-value" id="pendingYen">—</span><span class="fee-actions"><button class="fee-withdraw" id="collectFeesBtn" type="button" aria-haspopup="dialog">Taxas 24h</button></span></div>
           <div class="metric-row no-btn" id="rowFeeApr"><span class="label">APR taxas</span><span class="value" id="metricFeeApr">--</span></div>
+          <div class="pool-summary-actions">
+            <div class="metric-row no-btn" id="rowAge" title="Compra na BingX em 03/12/2026 às 14:36 JST"><span class="label">Desde a compra de SOL</span><span class="value" id="metricAge">—</span></div>
+            <button class="fee-withdraw" id="poolDetailsBtn" type="button" aria-haspopup="dialog">Detalhes</button>
+          </div>
           <div id="solEquivalent"></div><div class="position-basis" title="Custo executado das compras de SOL em 03/12/2026: 4.763,16 USDT."><span id="positionBasisLabel">Custo das compras SOL</span> <span id="poolCostBasis">4.763,16 USDT</span><span class="capital-yen" id="poolBasisYen">¥ —</span></div>
         </div>
-        <div class="detail-grid active-position">
+      </div></aside>
+    </div>
+  </main>
+
+  <dialog id="poolDetailsDialog" class="pool-dialog" aria-labelledby="poolDetailsTitle">
+    <div class="ledger-heading"><h2 id="poolDetailsTitle">Detalhes da pool</h2><form method="dialog"><button>Fechar</button></form></div>
+    <div class="detail-grid active-position">
           <section class="subcard capital-card"><h2>CAPITAL</h2><div class="metric-row no-btn" id="rowCapital"><span class="label">Capital inicial</span><span class="value" id="metricCapital">--</span><span class="capital-yen" id="initialCapitalYen">¥ —</span><button class="fee-add" type="button">+</button></div><div class="metric-row no-btn" id="rowTotalCapital"><span class="label">Taxas geradas nesta posição</span><span class="value" id="metricTotalCapital">--</span><span class="capital-yen" id="totalCapitalYen">—</span></div></section>
-          <section class="subcard contribution-card"><h2>DADOS DA ENTRADA</h2><div class="metric-row no-btn"><span class="label">Compra de 69,141 SOL</span><span class="value">4.763,16 USDT</span><span class="capital-yen" id="migrationYen">¥ —</span><span class="label" id="averageSolPurchase">—</span></div><section class="contributions" aria-label="Aportes e PnL"><div class="contribution-grid" id="externalLots"></div><button class="capital-add" type="button" id="ledgerDetailsBtn">Detalhes</button></section><div class="metric-row no-btn"><span class="label">Taxas coletadas · acumulado registrado</span><span class="value" id="ledgerCollected">—</span><span class="capital-yen" id="ledgerCollectedYen">¥ —</span></div><div class="metric-row no-btn"><span class="label" title="A coleta anterior tem valor estimado em USD e já integra a liquidez da nova faixa.">Taxas reaplicadas no ciclo</span><span class="value" id="ledgerReinvested">—</span><span class="capital-yen" id="solEntryYen">¥ —</span></div><div class="metric-row no-btn"><span class="label">PnL realizado anterior · +5,86%</span><span class="value">+$240.12</span><span class="capital-yen" id="withdrawalYen">¥ —</span></div><div class="metric-row no-btn" id="rowAge"><span class="label">Tempo da pool</span><span class="value" id="metricAge">--</span><button class="fee-add" type="button">+</button></div></section>
+          <section class="subcard contribution-card"><h2>DADOS DA ENTRADA</h2><div class="metric-row no-btn"><span class="label">Compra de 69,141 SOL</span><span class="value">4.763,16 USDT</span><span class="capital-yen" id="migrationYen">¥ —</span><span class="label" id="averageSolPurchase">—</span></div><section class="contributions" aria-label="Aportes e PnL"><div class="contribution-grid" id="externalLots"></div><button class="capital-add" type="button" id="ledgerDetailsBtn">Movimentações</button></section><div class="metric-row no-btn"><span class="label">Taxas coletadas · acumulado registrado</span><span class="value" id="ledgerCollected">—</span><span class="capital-yen" id="ledgerCollectedYen">¥ —</span></div><div class="metric-row no-btn"><span class="label" title="A coleta anterior tem valor estimado em USD e já integra a liquidez da nova faixa.">Taxas reaplicadas no ciclo</span><span class="value" id="ledgerReinvested">—</span><span class="capital-yen" id="solEntryYen">¥ —</span></div><div class="metric-row no-btn"><span class="label">PnL realizado anterior · +5,86%</span><span class="value">+$240.12</span><span class="capital-yen" id="withdrawalYen">¥ —</span></div></section>
                   <div class="allocation-card subcard" id="allocationCard" aria-label="Composição da pool">
         <div class="card-title">Composição</div>
         <div class="alloc-bar" aria-hidden="true">
@@ -674,10 +704,16 @@
         <div class="alloc-line"><span>WBTC</span><b id="btcShare">--</b><em id="btcValue">--</em><span class="capital-yen" id="btcCompositionYen">¥ —</span></div>
         </div>
 
-        </div>
-      </div></aside>
     </div>
-  </main>
+  </dialog>
+
+  <dialog id="feeHistoryDialog" class="pool-dialog" aria-labelledby="feeHistoryTitle">
+    <div class="ledger-heading"><h2 id="feeHistoryTitle">Taxas coletadas por 24h</h2><form method="dialog"><button>Fechar</button></form></div>
+    <p>Períodos a partir da compra de SOL, no horário do Japão. Cada coleta entra pela hora da transação. As taxas podem ter rendido em períodos anteriores.</p>
+    <p id="feeHistoryStatus"></p>
+    <div id="feePeriods"></div>
+    <details><summary>Coletas de ciclos anteriores</summary><div id="archivedFeeEvents"></div></details>
+  </dialog>
 
   <dialog id="ledgerDialog">
     <div class="ledger-heading"><h2>Movimentações da posição</h2><button type="button" id="ledgerClose">Fechar</button></div>
@@ -756,6 +792,8 @@
 
 
     const PREVIOUS_STORAGE_KEY = "wbtc_sol_pool_20261121_afternoon_v1";
+    const SOL_PURCHASE_AT = Date.parse("2026-12-03T14:36:30+09:00");
+    const FEE_PERIOD_SECONDS = 86400;
     const POOL_STARTED_AT = new Date("2026-12-04T22:34:18+09:00").getTime();
     const perMs = { "1h": 3600000, "4h": 14400000, "1d": 86400000 };
     const state = {
@@ -927,13 +965,12 @@
     }
 
     function poolAge() {
-      const diff = Math.max(0, Date.now() - POOL_STARTED_AT);
+      const diff = Math.max(0, Date.now() - SOL_PURCHASE_AT);
       const totalSeconds = Math.floor(diff / 1000);
-      const days = Math.floor(totalSeconds / 86400);
-      const hours = Math.floor(totalSeconds % 86400 / 3600);
+      const hours = Math.floor(totalSeconds / 3600);
       const minutes = Math.floor(totalSeconds % 3600 / 60);
       const seconds = totalSeconds % 60;
-      return days + "d " + String(hours).padStart(2, "0") + "h " + String(minutes).padStart(2, "0") + "m " + String(seconds).padStart(2, "0") + "s";
+      return hours + "h " + String(minutes).padStart(2, "0") + "m " + String(seconds).padStart(2, "0") + "s";
     }
 
     function poolAgeDays() {
@@ -1510,8 +1547,84 @@
       finally{
         ledgerBusy=false;
         renderLedger();
+        if ($("feeHistoryDialog").open) renderFeeHistory();
         if(state.candles.length)drawOverlay();
       }
+    }
+
+    function collectedFeeEvents() {
+      const live = (ledgerState?.events || []).filter(event => event.kind === "fees");
+      const signatures = new Set(live.map(event => event.signature));
+      const recorded = [...priorReinvestments, ...archivedFeeCollections]
+        .filter(entry => !signatures.has(entry.signature))
+        .map(entry => ({...entry, sol: entry.feeSol, btc: entry.feeWbtc, usd: entry.feeUsd}));
+      return [...recorded, ...live].sort((a, b) => b.time - a.time);
+    }
+
+    function feePeriods(events, now) {
+      const start = SOL_PURCHASE_AT / 1000;
+      const count = Math.max(0, Math.floor((now - start) / FEE_PERIOD_SECONDS) + 1);
+      const periods = Array.from({length: count}, (_, index) => ({
+        start: start + index * FEE_PERIOD_SECONDS,
+        end: start + (index + 1) * FEE_PERIOD_SECONDS,
+        events: []
+      }));
+      for (const event of events) {
+        if (event.time < start || event.time > now) continue;
+        periods[Math.floor((event.time - start) / FEE_PERIOD_SECONDS)].events.push(event);
+      }
+      return periods.reverse();
+    }
+
+    const feeDate = new Intl.DateTimeFormat("pt-BR", {
+      timeZone: "Asia/Tokyo", day: "2-digit", month: "2-digit", hour: "2-digit", minute: "2-digit"
+    });
+
+    function feeReceipt(event) {
+      const row = document.createElement("div");
+      row.className = "ledger-event";
+      const amount = value => value.toLocaleString("pt-BR", {maximumFractionDigits: 9});
+      const valuation = Number.isFinite(event.usd) ? "≈ " + usd(event.usd) : "USD pendente";
+      row.textContent = feeDate.format(event.time * 1000) + " · " + amount(event.sol) +
+        " SOL + " + amount(event.btc) + " WBTC · " + valuation + " · ";
+      const link = document.createElement("a");
+      link.href = "https://solscan.io/tx/" + event.signature;
+      link.target = "_blank";
+      link.rel = "noopener noreferrer";
+      link.textContent = "Transação";
+      row.append(link);
+      return row;
+    }
+
+    function renderFeeHistory() {
+      const events = collectedFeeEvents();
+      const now = Date.now() / 1000;
+      const container = $("feePeriods");
+      const expanded = new Set(Array.from(container.querySelectorAll("details[open]"), item => item.dataset.start));
+      $("feeHistoryStatus").textContent = ledgerMessage;
+      $("archivedFeeEvents").replaceChildren(...events
+        .filter(event => event.time < SOL_PURCHASE_AT / 1000).map(feeReceipt));
+      container.replaceChildren(...feePeriods(events, now).map(period => {
+        const details = document.createElement("details");
+        details.className = "fee-period";
+        details.dataset.start = String(period.start);
+        details.open = expanded.has(details.dataset.start);
+        const summary = document.createElement("summary");
+        const priced = period.events.filter(event => Number.isFinite(event.usd));
+        const total = priced.reduce((sum, event) => sum + event.usd, 0);
+        const unpriced = period.events.length - priced.length;
+        const value = priced.length ? "≈ " + usd(total) : unpriced ? "USD pendente" : "Sem coleta registrada";
+        summary.textContent = feeDate.format(period.start * 1000) + " → " + feeDate.format(period.end * 1000) +
+          (now < period.end ? " (em curso)" : "") + " · " + value +
+          (priced.length && unpriced ? " + " + unpriced + " sem cotação" : "");
+        details.append(summary, ...period.events.map(feeReceipt));
+        if (!period.events.length) {
+          const note = document.createElement("p");
+          note.textContent = "Nenhuma transação de coleta encontrada nesse período.";
+          details.append(note);
+        }
+        return details;
+      }));
     }
 
     function openLedger(){
@@ -2008,7 +2121,12 @@
       if (event.target === $("feeModal")) closeFeeModal();
     });
 
-    $("collectFeesBtn").addEventListener("click",openLedger);
+    $("collectFeesBtn").addEventListener("click", () => {
+      renderFeeHistory();
+      $("feeHistoryDialog").showModal();
+      refreshLedger();
+    });
+    $("poolDetailsBtn").addEventListener("click", () => $("poolDetailsDialog").showModal());
     $("ledgerDetailsBtn").addEventListener("click",openLedger);
     if ($("snapshotBtn")) {
       $("snapshotBtn").addEventListener("click", () => {
@@ -2041,7 +2159,7 @@
     window.addEventListener("resize", resize);
     if (!state.history.length) {
       state.history=[
-        {kind:"trade",ts:"2026-12-03T14:36:30+09:00",text:"BingX: 69,141 SOL por 4.763,16 USDT. Média: 68,89 USDT/SOL."},
+        {kind:"trade",ts:new Date(SOL_PURCHASE_AT).toISOString(),text:"BingX: 69,141 SOL por 4.763,16 USDT. Média: 68,89 USDT/SOL."},
         {kind:"closed",ts:"2026-11-21T22:45:16+09:00",text:"Saída líquida anterior confirmada pelo usuário: US$ 4.320. Lucro acumulado US$ 220 (+5,37%) sobre US$ 4.100. Capital reinvestido, não aporte novo."}
       ];
       saveState();
@@ -2067,6 +2185,7 @@
     }
     load();
     setInterval(tick, 1000);
+    setInterval(() => setMetric("rowAge", "metricAge", poolAge()), 1000);
     setInterval(load, 30000);
     setInterval(loadFx, 300000);
     requestAnimationFrame(function loop() {
