@@ -626,48 +626,75 @@
       .dashboard{grid-template-columns:minmax(0,1fr) minmax(260px,340px)}
       .dashboard .stage{min-height:0}
     }
+    body{background:#0b1016}
+    body>header{
+      background:#0f161f;border-color:#253140;padding:7px clamp(10px,2vw,26px);gap:8px;
+      min-height:42px
+    }
+    body>header .pair{font-size:13px;font-weight:700}
+    body>header .price{font-size:16px;font-variant-numeric:tabular-nums}
+    body>header .badge{font-size:10px;padding:3px 6px}
+    body>header .tf button,body>header .back{font-size:11px}
+    main{padding:clamp(8px,1.6vw,24px)}
     .dashboard{
-      height:auto;min-height:100%;grid-template-columns:minmax(0,1fr);
-      grid-template-rows:auto minmax(min-content,1fr);gap:8px
+      min-height:100%;height:auto;align-items:start;gap:clamp(10px,1.5vw,22px);
+      grid-template-columns:minmax(0,1fr) minmax(310px,370px)
     }
-    .dashboard .stage{height:clamp(110px,calc(50dvh - 30px),390px);min-height:0}
-    .dashboard .side-panel{overflow:visible;align-content:stretch}
-    .side-panel .side-content{align-content:stretch}
+    .dashboard .stage{
+      height:clamp(300px,58dvh,670px);min-height:0;border-color:#263343;border-radius:10px
+    }
+    .dashboard .side-panel{overflow:visible}
     #poolCard{
-      grid-template-columns:repeat(3,minmax(0,1fr));grid-template-rows:auto repeat(2,minmax(min-content,1fr)) auto auto;
-      align-content:stretch;gap:clamp(6px,1.2vw,14px);padding:clamp(8px,1.4vw,18px)
+      display:flex;flex-direction:column;gap:0;padding:0 0 0 clamp(12px,1.5vw,22px);
+      border:0;border-left:1px solid #263343;border-radius:0;background:none;box-shadow:none;
+      font-family:inherit;backdrop-filter:none
     }
+    #poolCard>.card-title{
+      display:flex;align-items:center;justify-content:space-between;min-height:36px;
+      border-bottom:1px solid #263343;padding:0 0 10px;font-size:14px;color:#e8edf4;
+      text-transform:none;letter-spacing:0
+    }
+    #poolCard .estimate-tag{color:#99a9ba;font-size:11px}
+    #poolCard .primary-pair,#poolCard .pnl-stack,#poolCard .pool-summary-actions{display:contents}
     #poolCard #rowLiquidity,#poolCard #rowPoolPnl,#poolCard #rowPnl,#poolCard #rowUncollected,#poolCard #rowFeeApr,#poolCard #rowAge{
-      grid-column:auto;grid-row:auto;display:grid;grid-template-columns:minmax(0,1fr);gap:2px;
-      align-content:center;min-width:0;height:auto;min-height:0;margin:0;padding:clamp(6px,1.2vw,16px);border:1px solid var(--line);
-      border-radius:7px;background:#0e141d
+      display:grid;grid-template-columns:minmax(0,1fr) auto;grid-template-rows:auto;
+      align-items:baseline;gap:2px 10px;min-width:0;height:auto;min-height:0;margin:0;
+      padding:9px 0;border:0;border-bottom:1px solid #263343;background:none
     }
-    #poolCard .pnl-stack,#poolCard .pool-summary-actions{display:contents}
-    #poolCard #metricLiquidity,#poolCard #currentPoolPnl,#poolCard #metricPnl,#poolCard #metricUncollected,#poolCard #metricFeeApr,#poolCard #metricAge{
-      font-size:clamp(13px,3.5vw,28px);line-height:1.2
+    #poolCard .metric-row>.label{
+      grid-column:1;grid-row:1;color:#aab8c7;font-size:12px;line-height:1.3;
+      white-space:normal;text-align:left;letter-spacing:0
     }
-    #poolCard .position-basis,#poolCard #solEquivalent{grid-column:auto;grid-row:auto;align-self:center}
+    #poolCard .metric-row>.value{
+      grid-column:2;grid-row:1;width:auto;height:auto;min-height:0;font-size:15px;
+      line-height:1.2;text-align:right;justify-self:end;font-weight:650;font-variant-numeric:tabular-nums
+    }
+    #poolCard #currentPoolPnl,#poolCard #metricPnl,#poolCard #rowUncollected .value{font-size:16px}
+    #poolCard #metricLiquidity{font-size:26px}
+    #poolCard .hero-percent{grid-column:1;grid-row:2;font-size:11px;line-height:1.25}
+    #poolCard .yen-value{
+      grid-column:2;grid-row:2;justify-self:end;text-align:right;color:#9dabbc!important
+    }
+    #poolCard .position-basis,#poolCard #solEquivalent{
+      font-size:11px;line-height:1.45;color:#aab8c7;min-width:0
+    }
+    #poolCard .position-basis{display:flex;align-items:baseline;flex-wrap:wrap;gap:2px 6px;padding:7px 0 0}
     #poolCard .position-basis span{display:inline}
-    #poolCard #poolRangeBadge{grid-column:3;grid-row:4;justify-self:end;align-self:center}
-    #poolCard .position-basis{grid-column:2;grid-row:4}
-    #poolCard #solEquivalent{grid-column:1;grid-row:4}
-    #poolCard .fee-value-with-ring{gap:3px;white-space:normal!important}
-    @media(max-width:700px){
-      .dashboard .stage{height:clamp(100px,20dvh,215px)}
+    #poolCard .position-basis .capital-yen{color:#9dabbc!important}
+    #poolCard #solEquivalent{padding:8px 0 0!important}
+    #poolCard #poolRangeBadge{align-self:flex-start;margin:9px 0 0}
+    .pool-controls{display:flex;gap:8px;margin-top:12px}
+    .pool-controls button{
+      flex:0 1 auto;min-height:34px;padding:5px 12px;color:#e0eaf3;
+      background:#151f2a;border:1px solid #314155;border-radius:6px;font-family:inherit;font-size:12px
     }
-    @media(min-width:1000px){
-      #poolCard{grid-template-columns:repeat(6,minmax(0,1fr));grid-template-rows:auto minmax(min-content,1fr) auto}
-      #poolCard #solEquivalent{grid-column:1;grid-row:3}
-      #poolCard .position-basis{grid-column:2/4;grid-row:3}
-      #poolCard #poolRangeBadge{grid-column:4;grid-row:3;justify-self:start}
-      #poolCard .pool-controls{grid-column:5/7;grid-row:3;align-self:center}
+    .pool-controls button:hover{background:#202e3d;border-color:#6482a0}
+    @media(max-width:740px){
+      .dashboard{grid-template-columns:minmax(0,1fr);grid-template-rows:auto auto;align-content:start}
+      .dashboard .stage{height:clamp(180px,34dvh,380px)}
+      #poolCard{padding:0;border-left:0}
+      #poolCard #rowLiquidity,#poolCard #rowPoolPnl,#poolCard #rowPnl,#poolCard #rowUncollected,#poolCard #rowFeeApr,#poolCard #rowAge{padding:6px 0}
     }
-    @media(max-width:350px){
-      #poolCard{padding:5px;gap:4px}
-      #poolCard #rowLiquidity,#poolCard #rowPoolPnl,#poolCard #rowPnl,#poolCard #rowUncollected,#poolCard #rowFeeApr,#poolCard #rowAge{padding:4px}
-    }
-    .pool-controls{grid-column:1/-1;display:flex;gap:6px}
-    .pool-controls button{flex:1;min-height:30px}
     #poolDetailsDialog .detail-grid .allocation-card{padding-top:6px;border-top:1px solid var(--line)}
     .fee-average{display:grid;gap:5px;padding:9px;margin-top:8px;background:#0e141d;border:1px solid var(--line);border-radius:8px}
     .fee-average span,.fee-average small{font-size:11px;color:#aab3c3}
@@ -721,7 +748,7 @@
           </section>
         </div>
         <div class="pool-card active-position" id="poolCard" aria-label="Resumo da pool">
-          <div class="card-title">MINHA POOL <span class="estimate-tag" id="positionStatus">Última leitura · consultando Orca</span></div>
+          <div class="card-title">Minha pool <span class="estimate-tag" id="positionStatus">Última leitura · consultando Orca</span></div>
           <div class="primary-pair"><div class="metric-row no-btn" id="rowLiquidity"><span class="label">Liquidez da pool</span><span class="value" id="metricLiquidity">--</span><span class="yen-value" id="liquidityYen">—</span></div><div class="pnl-stack"><div class="metric-row no-btn hero-pnl" id="rowPoolPnl"><span class="label">PnL desde as compras</span><span class="value" id="currentPoolPnl">—</span><span class="hero-percent" id="poolPnlPct">—</span><span class="yen-value" id="poolPnlYen">—</span></div><div class="metric-row no-btn hero-pnl" id="rowPnl"><span class="label">PnL do investimento</span><span class="value" id="metricPnl">—</span><span class="hero-percent" id="investmentPnlPct">—</span><span class="yen-value" id="totalPnlYen">¥ —</span></div></div></div>
           <div class="metric-row" id="rowUncollected"><span class="label">Taxas pendentes</span><span class="value fee-value-with-ring"><span id="metricUncollected">--</span><span id="feeRefreshRing" class="fee-refresh-ring" role="img" aria-label="Aguardando consulta das taxas" title="Próxima consulta em 5 segundos"><svg viewBox="0 0 20 20" aria-hidden="true"><circle class="ring-track" cx="10" cy="10" r="7.5"/><circle class="ring-progress" cx="10" cy="10" r="7.5" pathLength="100"/></svg></span></span><span class="yen-value" id="pendingYen">—</span></div>
           <div class="metric-row no-btn" id="rowFeeApr"><span class="label">APR taxas</span><span class="value" id="metricFeeApr">--</span></div>
@@ -729,11 +756,11 @@
             <div class="metric-row no-btn" id="rowAge" title="Compra na BingX em 03/12/2026 às 14:36 JST"><span class="label">Idade da pool</span><span class="value" id="metricAge">—</span></div>
             <div class="badge" id="poolRangeBadge">Consultando faixa…</div>
           </div>
+          <div id="solEquivalent"></div><div class="position-basis" title="Custo executado das compras de SOL em 03/12/2026: 4.763,16 USDT."><span id="positionBasisLabel">Custo das compras SOL</span> <span id="poolCostBasis">4.763,16 USDT</span><span class="capital-yen" id="poolBasisYen">¥ —</span></div>
           <div class="pool-controls">
             <button class="fee-withdraw" id="collectFeesBtn" type="button" aria-haspopup="dialog" aria-controls="feeHistoryDialog">Log 24h</button>
             <button class="fee-withdraw" id="poolDetailsBtn" type="button" aria-haspopup="dialog" aria-controls="poolDetailsDialog">Aportes</button>
           </div>
-          <div id="solEquivalent"></div><div class="position-basis" title="Custo executado das compras de SOL em 03/12/2026: 4.763,16 USDT."><span id="positionBasisLabel">Custo das compras SOL</span> <span id="poolCostBasis">4.763,16 USDT</span><span class="capital-yen" id="poolBasisYen">¥ —</span></div>
         </div>
       </div></aside>
     </div>
