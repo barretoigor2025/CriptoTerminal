@@ -626,8 +626,8 @@
       .dashboard{grid-template-columns:minmax(0,1fr) minmax(260px,340px)}
       .dashboard .stage{min-height:0}
     }
-    .dashboard{grid-template-columns:minmax(0,2fr) minmax(240px,1fr);grid-template-rows:auto;align-items:start;gap:8px}
-    .dashboard .stage{height:clamp(155px,32dvh,300px);min-height:0}
+    .dashboard{grid-template-columns:minmax(0,1fr) minmax(320px,410px);grid-template-rows:auto;align-items:start;gap:8px}
+    .dashboard .stage{height:clamp(220px,calc(100dvh - 60px),780px);min-height:0}
     .dashboard .side-panel{overflow:visible}
     #poolCard{grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;padding:8px}
     #poolCard #rowLiquidity,#poolCard #rowPoolPnl,#poolCard #rowPnl,#poolCard #rowUncollected,#poolCard #rowFeeApr,#poolCard #rowAge{
@@ -645,31 +645,24 @@
     #poolCard .position-basis{grid-column:2;grid-row:4}
     #poolCard #solEquivalent{grid-column:1;grid-row:4}
     #poolCard .fee-value-with-ring{gap:3px;white-space:normal!important}
-    .fee-overview{padding:8px;border:1px solid var(--line);border-radius:9px;background:#141922}
-    .fee-overview h2{font-size:13px}
-    .fee-preview{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:5px;margin-top:6px}
-    .fee-preview-card{display:grid;align-content:start;gap:3px;padding:5px 6px;border-radius:6px;background:#0e141d;min-width:0}
-    .fee-preview-card span{font-size:10px;line-height:1.2;color:#aab3c3}
-    .fee-preview-card strong{font-size:clamp(10px,3vw,15px);overflow-wrap:anywhere}
-    .pool-closed .fee-overview{display:none}
     @media(max-width:700px){
       .dashboard{height:auto;min-height:100%;grid-template-columns:minmax(0,1fr);grid-template-rows:auto auto;align-content:start;gap:6px}
-      .dashboard .stage{height:clamp(100px,17dvh,165px)}
+      .dashboard .stage{height:clamp(200px,40dvh,430px)}
+    }
+    @media(min-width:701px) and (max-height:400px){
+      .dashboard{grid-template-columns:minmax(0,1fr) minmax(300px,360px)}
     }
     @media(max-width:350px){
       #poolCard{padding:5px;gap:4px}
       #poolCard #rowLiquidity,#poolCard #rowPoolPnl,#poolCard #rowPnl,#poolCard #rowUncollected,#poolCard #rowFeeApr,#poolCard #rowAge{padding:4px}
     }
-    .pool-details{background:#141922;border:1px solid var(--line);border-radius:9px;padding:8px}
-    .pool-details>.ledger-heading{margin-bottom:6px}
-    .pool-details h2{font-size:13px}
-    .pool-details .detail-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px}
-    .pool-details .detail-grid .allocation-card{padding-top:6px;border-top:1px solid var(--line)}
+    .pool-controls{grid-column:1/-1;display:flex;gap:6px}
+    .pool-controls button{flex:1;min-height:30px}
+    #poolDetailsDialog .detail-grid .allocation-card{padding-top:6px;border-top:1px solid var(--line)}
     .fee-average{display:grid;gap:5px;padding:9px;margin-top:8px;background:#0e141d;border:1px solid var(--line);border-radius:8px}
     .fee-average span,.fee-average small{font-size:11px;color:#aab3c3}
     .fee-average strong{font-size:20px}
     #poolCard #poolRangeBadge{white-space:normal;text-align:center;font-size:10px}
-    .pool-closed .pool-details{display:none}
 </style>
 </head>
 <body>
@@ -691,6 +684,11 @@
 
   <main>
     <div class="dashboard">
+      <section class="stage" id="stage" aria-label="Grafico limpo da pool WBTC/SOL">
+        <div id="chart"></div>
+        <canvas id="overlay"></canvas>
+        <div class="loading" id="loading">carregando WBTC/SOL...</div>
+      </section>
       <aside class="side-panel" aria-label="Dados da pool"><div class="side-content" id="sideContent">
         <div id="closedSummary" hidden>
           <section class="pool-card">
@@ -721,18 +719,19 @@
             <div class="metric-row no-btn" id="rowAge" title="Compra na BingX em 03/12/2026 às 14:36 JST"><span class="label">Idade da pool</span><span class="value" id="metricAge">—</span></div>
             <div class="badge" id="poolRangeBadge">Consultando faixa…</div>
           </div>
+          <div class="pool-controls">
+            <button class="fee-withdraw" id="collectFeesBtn" type="button" aria-haspopup="dialog" aria-controls="feeHistoryDialog">Log 24h</button>
+            <button class="fee-withdraw" id="poolDetailsBtn" type="button" aria-haspopup="dialog" aria-controls="poolDetailsDialog">Aportes</button>
+          </div>
           <div id="solEquivalent"></div><div class="position-basis" title="Custo executado das compras de SOL em 03/12/2026: 4.763,16 USDT."><span id="positionBasisLabel">Custo das compras SOL</span> <span id="poolCostBasis">4.763,16 USDT</span><span class="capital-yen" id="poolBasisYen">¥ —</span></div>
         </div>
-        <section class="fee-overview active-position" aria-labelledby="feeOverviewTitle">
-          <div class="ledger-heading">
-            <h2 id="feeOverviewTitle">Taxas coletadas por 24h</h2>
-            <button class="fee-withdraw" id="collectFeesBtn" type="button" aria-haspopup="dialog">Média e histórico</button>
-          </div>
-          <div id="feePreview" class="fee-preview">Carregando coletas…</div>
-        </section>
-        <section class="pool-details active-position" aria-labelledby="poolDetailsTitle">
-          <div class="ledger-heading"><h2 id="poolDetailsTitle">Capital, aportes e composição</h2></div>
-          <div class="detail-grid active-position">
+      </div></aside>
+    </div>
+  </main>
+
+  <dialog id="poolDetailsDialog" class="pool-dialog" aria-labelledby="poolDetailsTitle">
+    <div class="ledger-heading"><h2 id="poolDetailsTitle">Capital, aportes e composição</h2><form method="dialog"><button>Fechar</button></form></div>
+    <div class="detail-grid active-position">
           <section class="subcard capital-card"><h2>CAPITAL</h2><div class="metric-row no-btn" id="rowCapital"><span class="label">Capital inicial</span><span class="value" id="metricCapital">--</span><span class="capital-yen" id="initialCapitalYen">¥ —</span><button class="fee-add" type="button">+</button></div><div class="metric-row no-btn" id="rowTotalCapital"><span class="label">Taxas geradas nesta posição</span><span class="value" id="metricTotalCapital">--</span><span class="capital-yen" id="totalCapitalYen">—</span></div></section>
           <section class="subcard contribution-card"><h2>DADOS DA ENTRADA</h2><div class="metric-row no-btn"><span class="label">Compra de 69,141 SOL</span><span class="value">4.763,16 USDT</span><span class="capital-yen" id="migrationYen">¥ —</span><span class="label" id="averageSolPurchase">—</span></div><section class="contributions" aria-label="Aportes e PnL"><div class="contribution-grid" id="externalLots"></div><button class="capital-add" type="button" id="ledgerDetailsBtn">Movimentações</button></section><div class="metric-row no-btn"><span class="label">Taxas coletadas · acumulado registrado</span><span class="value" id="ledgerCollected">—</span><span class="capital-yen" id="ledgerCollectedYen">¥ —</span></div><div class="metric-row no-btn"><span class="label" title="A coleta anterior tem valor estimado em USD e já integra a liquidez da nova faixa.">Taxas reaplicadas no ciclo</span><span class="value" id="ledgerReinvested">—</span><span class="capital-yen" id="solEntryYen">¥ —</span></div><div class="metric-row no-btn"><span class="label">PnL realizado anterior · +5,86%</span><span class="value">+$240.12</span><span class="capital-yen" id="withdrawalYen">¥ —</span></div></section>
                   <div class="allocation-card subcard" id="allocationCard" aria-label="Composição da pool">
@@ -746,15 +745,7 @@
         </div>
 
     </div>
-        </section>
-      </div></aside>
-      <section class="stage" id="stage" aria-label="Grafico limpo da pool WBTC/SOL">
-        <div id="chart"></div>
-        <canvas id="overlay"></canvas>
-        <div class="loading" id="loading">carregando WBTC/SOL...</div>
-      </section>
-    </div>
-  </main>
+  </dialog>
 
   <dialog id="feeHistoryDialog" class="pool-dialog" aria-labelledby="feeHistoryTitle">
     <div class="ledger-heading"><h2 id="feeHistoryTitle">Taxas da pool</h2><form method="dialog"><button>Fechar</button></form></div>
@@ -1607,7 +1598,6 @@
       finally{
         ledgerBusy=false;
         renderLedger();
-        renderFeePreview();
         if ($("feeHistoryDialog").open) renderFeeHistory();
         if(state.candles.length)drawOverlay();
       }
@@ -1663,23 +1653,6 @@
       if (!priced.length) return missing ? "USD pendente" : "Sem coleta";
       const total = priced.reduce((sum, event) => sum + event.usd, 0);
       return "≈ " + usd(total) + (missing ? " + " + missing + " sem cotação" : "");
-    }
-
-    function renderFeePreview() {
-      const now = Date.now() / 1000;
-      const periods = feePeriods(collectedFeeEvents(), now);
-      // Keep recent collections visible when the latest windows are empty.
-      const recent = [periods[0], ...periods.slice(1).filter(period => period.events.length)].filter(Boolean).slice(0, 3);
-      $("feePreview").replaceChildren(...recent.map(period => {
-        const card = document.createElement("div");
-        card.className = "fee-preview-card";
-        const label = document.createElement("span");
-        label.textContent = now < period.end ? "Período atual" : feeDate.format(period.start * 1000) + " → " + feeDate.format(period.end * 1000);
-        const total = document.createElement("strong");
-        total.textContent = feePeriodTotal(period);
-        card.append(label, total);
-        return card;
-      }));
     }
 
     function renderFeeAverage(events, now) {
@@ -2232,6 +2205,7 @@
       $("feeHistoryDialog").showModal();
       refreshLedger();
     });
+    $("poolDetailsBtn").addEventListener("click", () => $("poolDetailsDialog").showModal());
     $("ledgerDetailsBtn").addEventListener("click",openLedger);
     if ($("snapshotBtn")) {
       $("snapshotBtn").addEventListener("click", () => {
@@ -2270,7 +2244,6 @@
       saveState();
     }
     $("ledgerClose").addEventListener("click",()=>$("ledgerDialog").close());
-    renderFeePreview();
     refreshLedger();
     setInterval(refreshLedger,30000);
     document.addEventListener("visibilitychange",()=>{if(!document.hidden)refreshLedger();});
