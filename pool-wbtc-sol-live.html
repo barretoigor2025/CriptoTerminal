@@ -1221,11 +1221,16 @@
         state.candles = buildRatioCandles(btc, sol);
         state.lastUpdate = new Date();
         series?.setData(state.candles);
-        if (state.firstLoad) {
-          chart?.timeScale().fitContent();
+        if (state.firstLoad && state.candles.length) {
+          const lastCandle = state.candles.length - 1;
+          const visibleCandles = 38;
+          const roomForRangeLabels = 23;
+          chart.timeScale().setVisibleLogicalRange({
+            from: Math.max(-0.5, lastCandle - visibleCandles + 0.5),
+            to: lastCandle + roomForRangeLabels
+          });
           state.firstLoad = false;
         }
-        chart?.timeScale().applyOptions({ rightOffset: 24 });
         renderHeader();
         if (POOL.close) renderClosedPosition();
         drawOverlay();
