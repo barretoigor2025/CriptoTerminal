@@ -834,53 +834,53 @@
     const POOL = {
       close: null,
       withdrawnUsd: 0,
-      referenceLiquidity: "10813633678",
-      tickLower: -90432,
-      tickUpper: -89032,
+      referenceLiquidity: "6376126508",
+      tickLower: -90192,
+      tickUpper: -88184,
       capital: 4100,
       previousContributions: 0,
-      lower: 735.2200018575822,
-      upper: 845.6983850177435,
-      solAmount: 35.036543076,
-      btcAmount: 0.03933732,
+      lower: 675.4465423679763,
+      upper: 825.6442387646131,
+      solAmount: 28.606667079,
+      btcAmount: 0.03466942,
       uncollectedFees: 0,
       collectedFees: 0,
       reinvestedFees: 0,
       newExternalCapital: 0,
       whirlpool: "B5EwJVDuAauzUEEdwvbuXzbFFgEYnUqqS37TUM1c4PQA",
-      position: "9c3AdwdVuuYao853L5dy3P3kpRQNdgWgUR7LuQ4BRYG4",
-      positionMint: "7wamoebG5deCpcDrWXYJycxFrioWmiYQxvv5Qhf5oKcw",
-      snapshotBalance: 4389.29689328964,
+      position: "3eqeZtxh8XYKWmQTTfN3Jr1A7DLmktoVbrVhcsrrXVNM",
+      positionMint: "HjFa1cY38G2dwf75pfSGVqfQM68RsPHZKbEeTUHnmFDW",
+      snapshotBalance: 3291.0795836869893,
       snapshotPoolPnl: 0,
       snapshotPoolPnlPct: 0,
-      snapshotRatio: 791.833111817744,
-      snapshotSolUsd: 66.39,
+      snapshotRatio: 750.4325267360836,
+      snapshotSolUsd: 60.25,
       // Stage cost from the two filled BingX SOL purchase totals.
       currentCostBasis: 4763.16,
       currentBuyUsd: 4763.16,
       currentBuySol: 69.141,
-      reserveSol: 0.032895089,
-      reserveWbtc: 0.00000303,
+      reserveSol: 0,
+      reserveWbtc: 0,
       feeTier: 0.05,
-      snapshotAt: "2026-12-04T22:34:18+09:00",
+      snapshotAt: "2026-12-06T20:50:31+09:00",
       rpc: ["https://api.mainnet-beta.solana.com", "https://solana-rpc.publicnode.com"]
     };
 
-    const STORAGE_KEY = "wbtc_sol_pool_20261204_v2";
+    const STORAGE_KEY = "wbtc_sol_pool_20261206_v1";
     const LEDGER_KEY="pool_confirmed_ledger_"+POOL.position;
     const LEDGER_URL="https://raw.githubusercontent.com/barretoigor2025/CriptoTerminal/market-data/pool-ledger.json";
     const REPORTED_EXIT={"id":"user-reported-net-exit-8dqY7JSP-20261126","time":1795624654,"timeSource":"Horário do crédito concluído na corretora, conforme comprovante","baseUsd":4100,"proceedsUsd":4340.123273,"pnlUsd":240.123273,"pnlPercent":5.856665195121952,"stageCostUsd":4319.06,"stagePnlUsd":21.063273,"unpriced":0,"source":"exchange-deposit-confirmed","valuation":"Crédito confirmado de 4.340,123273 USDC na BingX, conciliado com transferência Solana. Referência contábil USDC≈USD; não descontar taxas novamente.","asset":"USDC","signature":"64cAXeWNZYAi3FUpNMhHqMvETHxhk7bo5NLWZh2jBBPLb5PX2Xxo9XPQun8RCKMpiVZYBb5cMB9ndYVQDHB2XD6w"};
     const salaryCapital = POOL.currentBuyUsd - REPORTED_EXIT.proceedsUsd;
     const salaryShare = salaryCapital / POOL.currentBuyUsd;
-    const externalLots = [{"number":2,"costUsd":45.505571,"liquidityRaw":108511482,"reserveSol":0.016508283,"signature":"5hWmLsCzEMUVypU5ZeXQd5VEWXwHm9jTw59aGgNAGCwFxXRhwgSXZmY6t72TQ3M9e5MsgoCDEofHMgTsELPsPwkd","purchaseSignature":"UfyYZv4NNd21CVWwy3SFUAu4xDJzfXHLhjRCVbSYiQ6mBCxUmERg7xBX7WNGmVrVoxRSqmertsMciti7Dap32Y2","solBought":0.676036617,"sol":0.420778825,"btc":0.00030948,"time":1796373339}];
+    const externalLots = [{"number":2,"costUsd":45.505571,"liquidityRaw":63982465,"reserveSol":0.016508283,"signature":"5hWmLsCzEMUVypU5ZeXQd5VEWXwHm9jTw59aGgNAGCwFxXRhwgSXZmY6t72TQ3M9e5MsgoCDEofHMgTsELPsPwkd","purchaseSignature":"UfyYZv4NNd21CVWwy3SFUAu4xDJzfXHLhjRCVbSYiQ6mBCxUmERg7xBX7WNGmVrVoxRSqmertsMciti7Dap32Y2","solBought":0.676036617,"sol":0.420778825,"btc":0.00030948,"time":1796373339}];
     const externalLotsCost = externalLots.reduce((sum, lot) => sum + lot.costUsd, 0);
     const externalDepositSignatures = new Set(externalLots.map(lot => lot.signature));
     const averageSolPurchase = POOL.currentBuyUsd / POOL.currentBuySol;
-    const priorReinvestments = [{"position":"7Qfm87VYruLmnnFQ6xUn7M6Ba7r31paBABaPbX3wpUEj","signature":"5RzFdANPzpBZ8eCz7EifwDEEXQ4mRXzzvRBUEPYUwQGVJN4iWuctW19i8ShizgjZRyAMkq1JmDrRR4PCFFek1FpY","feeSol":0.068717779,"feeWbtc":0.00007491,"feeUsd":8.491161647310001,"kind":"range-migration","time":1796391200},{"position":"78Mx8Gq5tNfzYVUGUpxJSdWF7eRwVVv6hsHdJArgwtw2","signature":"3w9Twj2FJXQWcaULcfKe87eCG21CvS9Bw4LFunE1VfxqC6GwB812HT88C1K7qWtJV1pV94W7xPCFMN3d77e8Br7p","feeSol":0.201081821,"feeWbtc":0.00026908,"feeUsd":27.97,"time":1796319440},{"position":"Cpm1tBQftghkhNA2FpEh4MB7fLensxgxoM4qopVAhugx","signature":"3Kjp3aqemPkUsXPMbHawu2TY5AX8mag4Ncbm5tYYB6oTHMrDMgRYDCdVDz1P7tri3Lmcgf6qt1dzckS2zPuUxLCJ","feeSol":0.136918044,"feeWbtc":0.00018552,"feeUsd":19.67,"kind":"fee-reinvestment","time":1796337350},{"position":"Cpm1tBQftghkhNA2FpEh4MB7fLensxgxoM4qopVAhugx","signature":"3VFuSDvNH42wcGcFaiWU1spStaLGfZRcta4NrY2QSusSzs97MBM6i6QBSqhHKfhkZxXB7CzbL4pFVH4rgeKjHnCR","feeSol":0.091396578,"feeWbtc":0.0001241,"feeUsd":12.38,"kind":"range-migration","time":1796371401}];
+    const priorReinvestments = [...[{"position":"9c3AdwdVuuYao853L5dy3P3kpRQNdgWgUR7LuQ4BRYG4","signature":"2Uj1ZQQE8XvkBWRSzQURVmVHNYfGktE842LxcPNz2fnH2wypB5ojfK2DpHATrDyvKq1Y4fLHK4wUbmr2aJpbtkWo","time":1796470003,"feeSol":0.460328175,"feeWbtc":0.000585,"feeUsd":51.764645776500004,"kind":"fee-reinvestment"},{"position":"9c3AdwdVuuYao853L5dy3P3kpRQNdgWgUR7LuQ4BRYG4","signature":"5momJAyAmrUriWda6Ri43yUsDVftdpfhpRdHQvwgHkA51s81VGxfh5S5vb1nXU6kvQStWirCRK6UZDnXNaJDS5Bk","time":1796509372,"feeSol":0.138567049,"feeWbtc":0.00018443,"feeUsd":15.944693492519999,"kind":"fee-reinvestment"},{"position":"9c3AdwdVuuYao853L5dy3P3kpRQNdgWgUR7LuQ4BRYG4","signature":"wbh3Cgaxq7qkCbuNyycihevgG3Pf3e1RWEmgUuavhT9sLbfxtBWZ1YSdTjN92bJUhDdbz9GzgWo1cDsH8MhJPeb","time":1796549331,"feeSol":0.073684511,"feeWbtc":0.00010649,"feeUsd":9.01408495479,"kind":"fee-reinvestment"},{"position":"9c3AdwdVuuYao853L5dy3P3kpRQNdgWgUR7LuQ4BRYG4","signature":"5pqhn1oQx8bfBpbk6w3rivHgXeUjJu1UF4KJqMHe1v6brXRBm3n53KuZT2UPMQLYdBnPr5W4ZGuq6XbFCLojF5H","time":1796557759,"feeSol":0.01037473,"feeWbtc":0.00001275,"feeUsd":1.1975,"kind":"range-migration"}],{"position":"7Qfm87VYruLmnnFQ6xUn7M6Ba7r31paBABaPbX3wpUEj","signature":"5RzFdANPzpBZ8eCz7EifwDEEXQ4mRXzzvRBUEPYUwQGVJN4iWuctW19i8ShizgjZRyAMkq1JmDrRR4PCFFek1FpY","feeSol":0.068717779,"feeWbtc":0.00007491,"feeUsd":8.491161647310001,"kind":"range-migration","time":1796391200},{"position":"78Mx8Gq5tNfzYVUGUpxJSdWF7eRwVVv6hsHdJArgwtw2","signature":"3w9Twj2FJXQWcaULcfKe87eCG21CvS9Bw4LFunE1VfxqC6GwB812HT88C1K7qWtJV1pV94W7xPCFMN3d77e8Br7p","feeSol":0.201081821,"feeWbtc":0.00026908,"feeUsd":27.97,"time":1796319440},{"position":"Cpm1tBQftghkhNA2FpEh4MB7fLensxgxoM4qopVAhugx","signature":"3Kjp3aqemPkUsXPMbHawu2TY5AX8mag4Ncbm5tYYB6oTHMrDMgRYDCdVDz1P7tri3Lmcgf6qt1dzckS2zPuUxLCJ","feeSol":0.136918044,"feeWbtc":0.00018552,"feeUsd":19.67,"kind":"fee-reinvestment","time":1796337350},{"position":"Cpm1tBQftghkhNA2FpEh4MB7fLensxgxoM4qopVAhugx","signature":"3VFuSDvNH42wcGcFaiWU1spStaLGfZRcta4NrY2QSusSzs97MBM6i6QBSqhHKfhkZxXB7CzbL4pFVH4rgeKjHnCR","feeSol":0.091396578,"feeWbtc":0.0001241,"feeUsd":12.38,"kind":"range-migration","time":1796371401}];
     const archivedFeeCollections = [{"signature":"2ubpRAUo4ypJo3Hw5eyzdyZ8WwKn9McZ3iF1VzmXoaHfB6bSpvcwQoWAig22pSEFNndaZ9HpqDeei2zHyUrmNHZT","feeSol":0.032612544,"feeWbtc":0.00003627,"feeUsd":4.4800148682,"time":1795268507}];
     const archivedCollectedUsd = archivedFeeCollections.reduce((sum, entry) => sum + entry.feeUsd, 0);
     const priorReinvestedUsd = priorReinvestments.reduce((sum, entry) => sum + entry.feeUsd, 0);
-    let ledgerState={"version":3,"position":"9c3AdwdVuuYao853L5dy3P3kpRQNdgWgUR7LuQ4BRYG4","pool":"B5EwJVDuAauzUEEdwvbuXzbFFgEYnUqqS37TUM1c4PQA","updatedAt":"2026-12-05T11:31:01.996Z","events":[{"id":"3cKZzdRQeznzEgAZNfZYRXurEp4QuSGTs6cQPsjDqRaJcSectWuEb6KPTRDo4mMwgLLT3NbGyi7jntTP7mxVthZB:9:0","signature":"3cKZzdRQeznzEgAZNfZYRXurEp4QuSGTs6cQPsjDqRaJcSectWuEb6KPTRDo4mMwgLLT3NbGyi7jntTP7mxVthZB","slot":477392343,"time":1796391258,"order":90000,"kind":"deposit","sol":34.687832213,"btc":0.03901855,"transactionFeeSol":0.000027115},{"id":"WVDUHHuv2sPVPjbFwKhEXdhUKkEZgdMtXciYMQz4RVb25gt5JATdyvR5jrfqMmNrPAiTz83eqgooeLMKwGi7U9G:8:0","signature":"WVDUHHuv2sPVPjbFwKhEXdhUKkEZgdMtXciYMQz4RVb25gt5JATdyvR5jrfqMmNrPAiTz83eqgooeLMKwGi7U9G","slot":477392461,"time":1796391283,"order":80000,"kind":"deposit","sol":0.3161922,"btc":0.0003586,"transactionFeeSol":0.000026277},{"id":"kr6bVsa14HatQxUnTFTpT3d4AZA3WC4Jh2zd8adDTT12aseVaJk6KeDCTkDEW9F3RKXaycyWxJbQpL5DceHPypt:4:0","signature":"kr6bVsa14HatQxUnTFTpT3d4AZA3WC4Jh2zd8adDTT12aseVaJk6KeDCTkDEW9F3RKXaycyWxJbQpL5DceHPypt","slot":477392673,"time":1796391329,"order":40000,"kind":"deposit","sol":0.00053442,"btc":5.9e-7,"transactionFeeSol":0.000011},{"id":"2Uj1ZQQE8XvkBWRSzQURVmVHNYfGktE842LxcPNz2fnH2wypB5ojfK2DpHATrDyvKq1Y4fLHK4wUbmr2aJpbtkWo:6:0","signature":"2Uj1ZQQE8XvkBWRSzQURVmVHNYfGktE842LxcPNz2fnH2wypB5ojfK2DpHATrDyvKq1Y4fLHK4wUbmr2aJpbtkWo","slot":477759739,"time":1796470003,"order":60000,"kind":"fees","sol":0.460328175,"btc":0.000585,"transactionFeeSol":0.000011,"usd":51.764645776500004,"valuation":"Kraken SOL/USD e BTC/USD, abertura da vela de 20:27 JST; estimativa."},{"id":"5vw8QaAkcQsjVGj5tuVbwgLQ4je9ofojyRfSTyCMZzzyQkn4tPdAhnvmo5cvxBb1NWgQeBT9JK7Gva5iimdxKMTE:4:0","signature":"5vw8QaAkcQsjVGj5tuVbwgLQ4je9ofojyRfSTyCMZzzyQkn4tPdAhnvmo5cvxBb1NWgQeBT9JK7Gva5iimdxKMTE","slot":477759824,"time":1796470021,"order":40000,"kind":"deposit","sol":0.429965543,"btc":0.00058728,"transactionFeeSol":0.000011,"usd":50.14053594754,"valuation":"Kraken SOL/USD e BTC/USD, abertura da vela de 20:27 JST; estimativa."},{"id":"eSsq5iSrbSc8iDAqyqMqZZJMjTEDM2gKJeBDMi5ArxkhDWUatEHjL4kzA1BfR325kC6RFV9xV4FEz9ZXq669mvc:8:0","signature":"eSsq5iSrbSc8iDAqyqMqZZJMjTEDM2gKJeBDMi5ArxkhDWUatEHjL4kzA1BfR325kC6RFV9xV4FEz9ZXq669mvc","slot":477759883,"time":1796470033,"order":80000,"kind":"deposit","sol":0.014858164,"btc":0.00002024,"transactionFeeSol":0.000016378,"usd":1.73030427992,"valuation":"Kraken SOL/USD e BTC/USD, abertura da vela de 20:27 JST; estimativa."}],"signatures":["3cKZzdRQeznzEgAZNfZYRXurEp4QuSGTs6cQPsjDqRaJcSectWuEb6KPTRDo4mMwgLLT3NbGyi7jntTP7mxVthZB","WVDUHHuv2sPVPjbFwKhEXdhUKkEZgdMtXciYMQz4RVb25gt5JATdyvR5jrfqMmNrPAiTz83eqgooeLMKwGi7U9G","kr6bVsa14HatQxUnTFTpT3d4AZA3WC4Jh2zd8adDTT12aseVaJk6KeDCTkDEW9F3RKXaycyWxJbQpL5DceHPypt","2Uj1ZQQE8XvkBWRSzQURVmVHNYfGktE842LxcPNz2fnH2wypB5ojfK2DpHATrDyvKq1Y4fLHK4wUbmr2aJpbtkWo","5vw8QaAkcQsjVGj5tuVbwgLQ4je9ofojyRfSTyCMZzzyQkn4tPdAhnvmo5cvxBb1NWgQeBT9JK7Gva5iimdxKMTE","eSsq5iSrbSc8iDAqyqMqZZJMjTEDM2gKJeBDMi5ArxkhDWUatEHjL4kzA1BfR325kC6RFV9xV4FEz9ZXq669mvc"],"prices":{},"summary":{"collectedSol":0.460328175,"collectedBtc":0.000585,"collectedUsd":51.764645776500004,"depositedSol":0.444823707,"depositedBtc":0.0006075200000000001,"depositedUsd":51.87084022746,"externalCapitalUsd":0,"withdrawnUsd":0,"netFlowUsd":-0.10619445095999813,"reinvestmentCompatibleUsd":51.764645776500004,"unpriced":0},"opening":{"count":3,"sol":35.004558833000004,"btc":0.03937774,"signatures":["3cKZzdRQeznzEgAZNfZYRXurEp4QuSGTs6cQPsjDqRaJcSectWuEb6KPTRDo4mMwgLLT3NbGyi7jntTP7mxVthZB","WVDUHHuv2sPVPjbFwKhEXdhUKkEZgdMtXciYMQz4RVb25gt5JATdyvR5jrfqMmNrPAiTz83eqgooeLMKwGi7U9G","kr6bVsa14HatQxUnTFTpT3d4AZA3WC4Jh2zd8adDTT12aseVaJk6KeDCTkDEW9F3RKXaycyWxJbQpL5DceHPypt"],"time":1796391258,"completedAt":1796391329},"pastPositions":[{"position":"7Qfm87VYruLmnnFQ6xUn7M6Ba7r31paBABaPbX3wpUEj","signature":"5RzFdANPzpBZ8eCz7EifwDEEXQ4mRXzzvRBUEPYUwQGVJN4iWuctW19i8ShizgjZRyAMkq1JmDrRR4PCFFek1FpY","feeSol":0.068717779,"feeWbtc":0.00007491,"feeUsd":8.491161647310001,"kind":"range-migration","time":1796391200},{"position":"Cpm1tBQftghkhNA2FpEh4MB7fLensxgxoM4qopVAhugx","signature":"3Kjp3aqemPkUsXPMbHawu2TY5AX8mag4Ncbm5tYYB6oTHMrDMgRYDCdVDz1P7tri3Lmcgf6qt1dzckS2zPuUxLCJ","feeSol":0.136918044,"feeWbtc":0.00018552,"feeUsd":19.67,"kind":"fee-reinvestment"},{"position":"Cpm1tBQftghkhNA2FpEh4MB7fLensxgxoM4qopVAhugx","signature":"3VFuSDvNH42wcGcFaiWU1spStaLGfZRcta4NrY2QSusSzs97MBM6i6QBSqhHKfhkZxXB7CzbL4pFVH4rgeKjHnCR","feeSol":0.091396578,"feeWbtc":0.0001241,"feeUsd":12.38,"kind":"range-migration"},{"position":"78Mx8Gq5tNfzYVUGUpxJSdWF7eRwVVv6hsHdJArgwtw2","signature":"3w9Twj2FJXQWcaULcfKe87eCG21CvS9Bw4LFunE1VfxqC6GwB812HT88C1K7qWtJV1pV94W7xPCFMN3d77e8Br7p","feeSol":0.201081821,"feeWbtc":0.00026908,"feeUsd":27.97,"kind":"range-migration"},{"id":"user-reported-net-exit-8dqY7JSP-20261126","time":1795624654,"timeSource":"Horário do crédito concluído na corretora, conforme comprovante","baseUsd":4100,"proceedsUsd":4340.123273,"pnlUsd":240.123273,"pnlPercent":5.856665195121952,"stageCostUsd":4319.06,"stagePnlUsd":21.063273,"unpriced":0,"source":"exchange-deposit-confirmed","valuation":"Crédito confirmado de 4.340,123273 USDC na BingX, conciliado com transferência Solana. Referência contábil USDC≈USD; não descontar taxas novamente.","asset":"USDC","signature":"64cAXeWNZYAi3FUpNMhHqMvETHxhk7bo5NLWZh2jBBPLb5PX2Xxo9XPQun8RCKMpiVZYBb5cMB9ndYVQDHB2XD6w","position":"8dqY7JSPJxMcH7qQ5CYohXJHMR382igki1FDcJLbV325","netExitUsd":4340.123273},{"position":"FtWGNzUnykfnNKfVrLvu9k9BCNBQTv66rKgGXwGCm33M","netExitUsd":4320,"baseUsd":4100,"pnlUsd":220,"pnlPercent":5.365853658536586,"source":"user-reported-net","archive":"data/pool-history/FtWGNzUnykfnNKfVrLvu9k9BCNBQTv66rKgGXwGCm33M.json"}],"status":"open","closure":null,"closures":[]},ledgerModule=null,ledgerBusy=false,ledgerMessage="Último histórico confirmado · consultando novas coletas";
+    let ledgerState={"version":3,"position":"3eqeZtxh8XYKWmQTTfN3Jr1A7DLmktoVbrVhcsrrXVNM","pool":"B5EwJVDuAauzUEEdwvbuXzbFFgEYnUqqS37TUM1c4PQA","updatedAt":"2026-12-06T11:51:55.000Z","events":[],"signatures":[],"prices":{},"summary":{"collectedSol":0,"collectedBtc":0,"collectedUsd":0,"depositedSol":0,"depositedBtc":0,"depositedUsd":0,"externalCapitalUsd":0,"withdrawnUsd":0,"netFlowUsd":0,"reinvestmentCompatibleUsd":0,"unpriced":0},"opening":{"count":3,"sol":28.606667079,"btc":0.03466942,"signatures":["5zQ92bPDM5RqQSZxLuHAJQBoCi5GMZMdhL6KFdpVxKwMSCJo9HtNemL7BYmPZPtFfxuamNYP7xTxUxuFugv5YuD2","Refu6Zxp9tCDbijZoUGEH5ru86z7R2WcS9cxrXVpEuc731wu8x8Bxaq1Dp39oZW5B8o3BUiKNSX8foSTG1iivuH","YswFedpEkhP9PfEqvaGV91wwfLLUs5V4wAaX3UMU7QnYeWJjJnSjP3r9auzSLosXbTxPa13ENZxGj6GwG1MyBXS"],"time":1796557831,"completedAt":1796557915},"status":"open","closure":null,"closures":[]};
     try{
       const cached=JSON.parse(localStorage.getItem(LEDGER_KEY)||"null");
       if(cached?.position===POOL.position && Array.isArray(cached.events) && cached.summary && cached.events.length>=ledgerState.events.length)ledgerState=cached;
@@ -890,7 +890,7 @@
     const PREVIOUS_STORAGE_KEY = "wbtc_sol_pool_20261121_afternoon_v1";
     const SOL_PURCHASE_AT = Date.parse("2026-12-03T14:36:30+09:00");
     const FEE_PERIOD_SECONDS = 86400;
-    const POOL_STARTED_AT = new Date("2026-12-04T22:34:18+09:00").getTime();
+    const POOL_STARTED_AT = new Date("2026-12-06T20:50:31+09:00").getTime();
     const perMs = { "1h": 3600000, "4h": 14400000, "1d": 86400000 };
     const state = {
       tf: "1h",
@@ -905,7 +905,7 @@
       onchainLoading: false,
       lastOnchainUpdate: null,
       onchainError: "",
-      positionValuation: {solUsd:66.39,btcUsd:52449.45,feesUsd:0},
+      positionValuation: {solUsd:60.25,btcUsd:45213.559735849034,feesUsd:0},
       onchain: {
         solAmount: POOL.solAmount,
         btcAmount: POOL.btcAmount,
@@ -1094,7 +1094,7 @@
     function renderHistory() {
       const list = $("historyList");
       if (!list) return;
-      const opening = { kind: "start", dateLabel: "04/12", text: "Reajuste de faixa confirmado on-chain · taxas da faixa anterior reaplicadas no mesmo ciclo." };
+      const opening = { kind: "start", dateLabel: "06/12", text: "Reajuste de faixa confirmado on-chain · taxas da faixa anterior reaplicadas no mesmo ciclo." };
       const history = [opening, ...state.history].slice(0, 10);
       list.innerHTML = history.map(item => {
         const date = item.dateLabel || new Date(item.ts).toLocaleString("pt-BR", {
@@ -1529,7 +1529,7 @@
         state.positionValuation = {solUsd:solToken,btcUsd:btcToken,feesUsd:Number(feesRaw.a)/1e9*solToken+Number(feesRaw.b)/1e8*btcToken};
         state.lastOnchainUpdate = new Date();
         $("positionStatus").textContent = "on-chain · "+state.lastOnchainUpdate.toLocaleTimeString("pt-BR",{timeZone:"Asia/Tokyo",hour:"2-digit",minute:"2-digit"});
-        $("positionStatus").title = "Saldos e taxas on-chain; preços USD da Orca. Nova faixa confirmada na Solana em 04/12.";
+        $("positionStatus").title = "Saldos e taxas on-chain; preços USD da Orca. Nova faixa confirmada na Solana em 06/12.";
         state.onchainError = "";
         if ($("feeHistoryDialog").open) renderFeeAverage(collectedFeeEvents(), Date.now() / 1000);
         rangeTop?.applyOptions({ price: state.onchain.upper });
@@ -1635,7 +1635,7 @@
       if(ledgerBusy)return;
       ledgerBusy=true;
       try{
-        ledgerModule=await import("./tools/pool-ledger.mjs?v=range20261204-2234");
+        ledgerModule=await import("./tools/pool-ledger.mjs?v=range20261206-2050");
         try{
           const response=await fetch(LEDGER_URL+"?v="+Math.floor(Date.now()/30000),{signal:AbortSignal.timeout(9000)});
           if(response.ok)ledgerState=mergeLedgers(ledgerState,await response.json());
@@ -1813,7 +1813,7 @@
       for(const event of [...ledgerState.events].reverse()){
         const item=document.createElement("div"),description=document.createElement("div"),detail=document.createElement("small"),link=document.createElement("a");
         item.className="ledger-event";
-        const opening=event.kind==="deposit"&&event.time<=(ledgerModule?.OPENING_END || 1796391329);
+        const opening=event.kind==="deposit"&&event.time<=(ledgerModule?.OPENING_END || 1796557915);
         description.textContent=(opening ? "Montagem inicial" : externalDepositSignatures.has(event.signature) && event.kind === "deposit" ? "Aporte externo" : names[event.kind])+" · "+new Date(event.time*1000).toLocaleString("pt-BR",{timeZone:"Asia/Tokyo"})+" JST";
         detail.textContent=event.sol.toLocaleString("pt-BR",{maximumFractionDigits:9})+" SOL + "+event.btc.toLocaleString("pt-BR",{maximumFractionDigits:8})+" WBTC"+
           (Number.isFinite(event.usd)?" · ≈ "+usd(event.usd):opening?"":" · USD pendente")+" · rede "+event.transactionFeeSol+" SOL/tx";
