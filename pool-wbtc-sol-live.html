@@ -647,6 +647,7 @@
     .fee-average{display:grid;gap:5px;padding:9px;margin-top:8px;background:#0e141d;border:1px solid var(--line);border-radius:8px}
     .fee-average span,.fee-average small{font-size:11px;color:#aab3c3}
     .fee-average strong{font-size:20px}
+    .fee-average .fee-average-return{font-size:13px;color:inherit}
     #poolCard #poolRangeBadge{white-space:normal;text-align:center;font-size:10px}
     @media(orientation:portrait),(min-width:640px){
       #poolCard{
@@ -801,6 +802,7 @@
     <div class="fee-average">
       <span>Média gerada por 24h</span>
       <strong id="feeDailyAverage">—</strong>
+      <span class="fee-average-return" id="feeDailyReturn">— sobre o capital investido</span>
       <small id="feeAverageBasis"></small>
     </div>
     <p>Histórico de coletas em períodos a partir da compra de SOL, no horário do Japão. Cada coleta entra pela hora da transação. As taxas podem ter rendido em períodos anteriores.</p>
@@ -1718,7 +1720,18 @@
       const hasPending = Boolean(state.lastOnchainUpdate) || ledgerState?.status === "closed";
       const pending = hasPending ? displayedUncollectedFees() : 0;
       const partial = !hasPending || cycle.some(event => !Number.isFinite(event.usd));
-      $("feeDailyAverage").textContent = elapsedDays > 0 ? "≈ " + usd((collected + pending) / elapsedDays) + " / 24h" : "—";
+      const dailyAverage = elapsedDays > 0 ? (collected + pending) / elapsedDays : NaN;
+      const capital = investedCapital();
+      const hasAverage = Number.isFinite(dailyAverage);
+      const hasCapital = Number.isFinite(capital) && capital > 0;
+      $("feeDailyAverage").textContent = hasAverage ? "≈ " + usd(dailyAverage) + " / 24h" : "—";
+      const dailyReturn = hasAverage && hasCapital
+        ? "≈ " + (dailyAverage / capital).toLocaleString("pt-BR", {
+          style: "percent", minimumFractionDigits: 2, maximumFractionDigits: 2
+        })
+        : "—";
+      $("feeDailyReturn").textContent = dailyReturn + " sobre o capital investido" +
+        (hasCapital ? " (" + usd(capital) + ")" : "");
       $("feeAverageBasis").textContent = (partial ? "Estimativa parcial · " : "") +
         usd(collected) + " coletadas" + (hasPending ? " + " + usd(pending) + " pendentes" : " · pendentes aguardando leitura") +
         " · Tempo desde a compra de SOL: " + Math.max(0, elapsedDays).toLocaleString("pt-BR", {maximumFractionDigits: 2}) + " dias.";
@@ -2150,7 +2163,7 @@
         $(id).textContent=state.usdJpy ? jpy(value*state.usdJpy) : "¥ —";
       }
 
-
+      if ($("feeHistoryDialog").open) renderFeeAverage(collectedFeeEvents(), Date.now() / 1000);
     }
 
     new ResizeObserver(resize).observe($("stage"));
