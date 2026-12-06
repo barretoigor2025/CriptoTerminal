@@ -1440,7 +1440,7 @@
       if(!(p>0))throw new Error("preço Orca indisponível"); return p;
     }
     async function positionFees(position,pool){
-      const addresses={"-90816":"3NXBidgBpoca1qGNCktVHGq1XnjRwmqSWf2gKcRM3hhz","-89408":"CV5hg42XUPT6akAqVrBAAnZVuDSJNeGun4P8L8CaAU3X"};
+      const addresses={"-90816":"3NXBidgBpoca1qGNCktVHGq1XnjRwmqSWf2gKcRM3hhz","-88704":"AG7HhuRKHgfg1zCR3Pjpf1ah8kFpZewje3BNURrbjYp6"};
       const starts=[position.tickLower,position.tickUpper].map(t=>Math.floor(t/(88*pool.tickSpacing))*88*pool.tickSpacing);
       if(starts.some(t=>!addresses[t]))throw new Error("range alterado: reconectar tick arrays");
       const result=await solanaRpc("getMultipleAccounts",[starts.map(t=>addresses[t]),{encoding:"base64"}]);
