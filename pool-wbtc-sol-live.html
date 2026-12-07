@@ -887,6 +887,10 @@
     }catch(error){}
 
 
+    let ledgerBusy = false;
+    let ledgerModule = null;
+    let ledgerMessage = "Consultando transações confirmadas…";
+
     const PREVIOUS_STORAGE_KEY = "wbtc_sol_pool_20261121_afternoon_v1";
     const SOL_PURCHASE_AT = Date.parse("2026-12-03T14:36:30+09:00");
     const FEE_PERIOD_SECONDS = 86400;
@@ -1985,16 +1989,6 @@
         : priceText + " · posição estimada · taxas manuais";
     }
 
-    function roundedRect(x, y, w, h, r) {
-      ctx.beginPath();
-      ctx.moveTo(x + r, y);
-      ctx.arcTo(x + w, y, x + w, y + h, r);
-      ctx.arcTo(x + w, y + h, x, y + h, r);
-      ctx.arcTo(x, y + h, x, y, r);
-      ctx.arcTo(x, y, x + w, y, r);
-      ctx.closePath();
-    }
-
     function drawOverlay() {
       const w = overlay.clientWidth || 0;
       const h = overlay.clientHeight || 0;
@@ -2006,12 +2000,6 @@
       const yLow = series.priceToCoordinate(state.onchain.lower || POOL.lower);
       const ratio = currentRatio();
       const yNow = series.priceToCoordinate(ratio);
-      const last = state.candles[state.candles.length - 1];
-      const xLast = chart?.timeScale().timeToCoordinate(last.time);
-      const spacing = chart?.timeScale().options().barSpacing || 9;
-      const anchorX = (xLast == null ? w - 190 : xLast + spacing * 3);
-      const anchorY = yNow == null ? h * .36 : yNow;
-
       const plotWidth = Math.max(0, w - chart.priceScale("right").width());
       if (yHigh != null && yLow != null) {
         ctx.save();
@@ -2021,29 +2009,55 @@
       }
       // Ratio is SOL per WBTC: at the upper bound the position is all SOL;
       // at the lower bound it is all WBTC (token A SOL / token B WBTC).
-      function drawExit(y, text, color) {
-        if (y == null || y < 0 || y > h - 24) return;
+      function drawExit(y, token, color) {
+        const radius = 12;
+        const bottom = h - 24;
+        if (y == null || y < 0 || y > bottom || bottom < radius * 2) return;
+        const x = plotWidth - radius - 8;
+        const centerY = Math.max(radius + 2, Math.min(bottom - radius, y));
+
         ctx.save();
-        const fontSize = w < 500 ? 11 : 12;
-        ctx.font = "600 " + fontSize + "px IBM Plex Mono, monospace";
-        ctx.textBaseline = "middle";
-        const labelWidth = Math.ceil(ctx.measureText(text).width) + 16;
-        const labelHeight = fontSize + 10;
-        const x = Math.max(6, plotWidth - labelWidth - 8);
-        const labelY = Math.max(labelHeight/2 + 2, Math.min(h - 26 - labelHeight/2, y));
         ctx.strokeStyle = color;
         ctx.lineWidth = 1.5;
-        ctx.beginPath(); ctx.moveTo(0,y); ctx.lineTo(Math.max(0,x-6),y); ctx.stroke();
-        ctx.fillStyle = color;
         ctx.beginPath();
-        ctx.roundRect(x, labelY-labelHeight/2, labelWidth, labelHeight, labelHeight/2);
+        ctx.moveTo(0, y);
+        ctx.lineTo(x - radius, y);
+        ctx.lineTo(x, centerY);
+        ctx.stroke();
+
+        ctx.translate(x, centerY);
+        ctx.beginPath();
+        ctx.arc(0, 0, radius, 0, 2 * Math.PI);
+        ctx.fillStyle = token === "SOL" ? "#101820" : "#c46a18";
         ctx.fill();
-        ctx.fillStyle = "#ffffff";
-        ctx.fillText(text,x+8,labelY);
+        ctx.stroke();
+
+        if (token === "SOL") {
+          const gradient = ctx.createLinearGradient(-7, 7, 7, -7);
+          gradient.addColorStop(0, "#9945ff");
+          gradient.addColorStop(1, "#14f195");
+          ctx.fillStyle = gradient;
+          for (const [top, slant] of [[-6, 3], [-1.5, -3], [3, 3]]) {
+            const left = slant > 0 ? -7 : -4;
+            ctx.beginPath();
+            ctx.moveTo(left + slant, top);
+            ctx.lineTo(left + slant + 11, top);
+            ctx.lineTo(left + 11, top + 3);
+            ctx.lineTo(left, top + 3);
+            ctx.closePath();
+            ctx.fill();
+          }
+        } else {
+          ctx.fillStyle = "#fff";
+          ctx.font = "bold 17px system-ui, sans-serif";
+          ctx.textAlign = "center";
+          ctx.textBaseline = "middle";
+          ctx.fillText("₿", 0, 1);
+        }
         ctx.restore();
       }
-      drawExit(yHigh, "Saída em Solana", "#54a9ff");
-      drawExit(yLow, "Saída em BTC", "#f5a33b");
+      drawExit(yHigh, "SOL", "#54a9ff");
+      drawExit(yLow, "WBTC", "#f5a33b");
 
       if (yNow != null) {
         ctx.save();
