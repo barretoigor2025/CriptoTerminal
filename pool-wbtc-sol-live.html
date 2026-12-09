@@ -728,56 +728,69 @@
     .chart-pair {
       display: grid;
       grid-template-columns: repeat(2, minmax(0, 1fr));
-      grid-template-rows: minmax(0, 1fr);
-    }
-
-    .pool-chart { position: relative; min-width: 0; overflow: hidden; }
-
-    .liquidation-panel {
-      display: grid;
-      grid-template-rows: auto minmax(0, 1fr);
+      gap: 8px;
       min-width: 0;
       min-height: 0;
-      border-left: 1px solid var(--line);
+    }
+
+    .chart-pair > .stage { min-width: 0; min-height: 0; }
+
+    .liquidation-panel {
+      display: flex;
+      flex-direction: column;
+      min-width: 0;
+      min-height: 0;
+      overflow: hidden;
+      border: 1px solid var(--line);
+      border-radius: 10px;
       background: #0d100b;
     }
 
     .liquidation-tools {
       display: flex;
       align-items: center;
-      gap: 4px;
-      padding: 3px 4px;
-      container-type: inline-size;
-    }
-
-    .liquidation-tools strong {
-      flex: 1;
-      overflow: hidden;
-      text-overflow: ellipsis;
+      flex-wrap: wrap;
+      gap: 6px;
+      padding: 6px 8px;
       color: var(--amber);
-      font-size: .72rem;
     }
 
-    .liquidation-tools .back { min-height: 24px; padding: 2px 4px; font-size: .7rem; }
+    .liquidation-tools strong { margin-right: auto; font-size: .76rem; }
+    .liquidation-tools .back { min-height: 28px; padding: 3px 6px; }
     .liquidation-tools select { background: #11160e; color: #f0d9a1; }
-    .liquidation-viewport { position: relative; overflow: hidden; }
-    .liquidation-viewport iframe {
-      display: block;
-      position: absolute;
-      top: 0;
-      left: 0;
-      width: 100%;
+    .liquidation-panel iframe { display: block; width: 100%; flex: 1; min-height: 0; border: 0; }
+
+
+    .dashboard .chart-pair {
+      height: clamp(350px, 72dvh, 760px);
+      align-self: stretch;
+    }
+
+    .dashboard .chart-pair > .stage {
+      grid-area: auto;
       height: 100%;
-      border: 0;
-      transform-origin: top left;
+      min-height: 0;
     }
 
-    @container (max-width: 245px) {
-      .liquidation-tools strong { display: none; }
+    @media (orientation: landscape) and (min-width: 640px) {
+      .dashboard { grid-template-columns: minmax(0, 1fr) minmax(290px, 380px); }
+      .dashboard .chart-pair { grid-area: 1 / 1; }
     }
 
-    @container (max-width: 150px) {
-      #liquidationReload { display: none; }
+    @media (orientation: landscape) and (min-width: 640px) and (max-width: 1050px) {
+      .dashboard { grid-template-columns: minmax(0, 1fr); grid-template-rows: auto; }
+      .dashboard .chart-pair { grid-area: 1 / 1; }
+      #poolCard, #closedSummary { grid-area: 2 / 1; }
+      .side-content > .detail-grid { grid-area: 3 / 1; }
+    }
+
+    @media (orientation: portrait) and (max-width: 740px), (max-width: 639px) {
+      .dashboard { grid-template-rows: auto auto; }
+      .dashboard .chart-pair {
+        height: auto;
+        grid-template-columns: minmax(0, 1fr);
+        grid-template-rows: clamp(175px, 32dvh, 380px) minmax(390px, 54dvh);
+      }
     }
 </style>
 </head>
@@ -800,8 +813,8 @@
 
   <main>
     <div class="dashboard">
-      <div class="stage chart-pair">
-        <section class="pool-chart" id="stage" aria-label="Grafico limpo da pool WBTC/SOL">
+      <div class="chart-pair">
+        <section class="stage" id="stage" aria-label="Grafico limpo da pool WBTC/SOL">
           <div id="chart"></div>
           <canvas id="overlay"></canvas>
           <div class="loading" id="loading">carregando WBTC/SOL...</div>
@@ -818,12 +831,10 @@
               <option value="10">±10%</option>
               <option value="15" selected>±15%</option>
             </select>
-            <button class="back action-btn" id="liquidationReload" type="button" title="Reconectar mapa" aria-label="Reconectar mapa">↻</button>
-            <a class="back" id="liquidationLink" href="https://liquidate.fun/?overlay=1&amp;view=horizontal&amp;z=15" target="_blank" rel="noopener noreferrer" title="Abrir no Liquidate.fun" aria-label="Abrir no Liquidate.fun">↗</a>
+            <button class="back action-btn" id="liquidationReload" type="button" aria-label="Reconectar mapa">Reconectar</button>
+            <a class="back" id="liquidationLink" href="https://liquidate.fun/?overlay=1&amp;view=horizontal&amp;z=15" target="_blank" rel="noopener noreferrer">Abrir ↗</a>
           </div>
-          <div class="liquidation-viewport" id="liquidationViewport">
-            <iframe id="liquidationFrame" title="Mapa ao vivo do Liquidate.fun" src="https://liquidate.fun/?overlay=1&amp;view=horizontal&amp;z=15"></iframe>
-          </div>
+          <iframe id="liquidationFrame" title="Mapa ao vivo do Liquidate.fun" src="https://liquidate.fun/?overlay=1&amp;view=horizontal&amp;z=15"></iframe>
         </section>
       </div>
       <aside class="side-panel" aria-label="Dados da pool"><div class="side-content" id="sideContent">
@@ -2438,18 +2449,6 @@
     const liquidationZoom = document.getElementById("liquidationZoom");
     const liquidationFrame = document.getElementById("liquidationFrame");
     const liquidationLink = document.getElementById("liquidationLink");
-    const liquidationViewport = document.getElementById("liquidationViewport");
-
-    new ResizeObserver(([entry]) => {
-      const { width, height } = entry.contentRect;
-      if (width <= 0 || height <= 0) return;
-
-      const scale = Math.min(1, width / 420, height / 300);
-      liquidationFrame.style.width = `${width / scale}px`;
-      liquidationFrame.style.height = `${height / scale}px`;
-      liquidationFrame.style.transform = `scale(${scale})`;
-    }).observe(liquidationViewport);
-
 
     function updateLiquidationMap() {
       const url = new URL(liquidationCoin.value, "https://liquidate.fun/");
