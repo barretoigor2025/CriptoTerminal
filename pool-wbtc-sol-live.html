@@ -746,12 +746,12 @@
       grid-column:1/-1;margin:0;padding:5px 7px;border:1px solid #34c6a144;
       border-radius:6px;background:#34c6a110;color:#a9e8d9;font-size:10px;line-height:1.35
     }
-    .allocation-equivalents{
-      grid-column:1/-1;display:flex;flex-wrap:wrap;align-items:baseline;
-      gap:3px 10px;margin:2px 0 0;padding-top:4px;border-top:1px solid var(--line);
-      font-size:10px;color:var(--muted)
+    .allocation-equivalents{display:grid;gap:2px;margin-top:2px;font-size:10px;line-height:1.15}
+    .allocation-equivalents>span{
+      display:grid;grid-template-columns:12px minmax(0,1fr);align-items:center;
+      gap:4px;overflow-wrap:anywhere
     }
-    .allocation-equivalents span{white-space:nowrap}
+    .allocation-equivalents canvas{display:block;width:12px;height:12px}
     .allocation-equivalents .equivalent-btc{color:#ffd166}
     .allocation-equivalents .equivalent-eth{color:#f5f7ff}
     .allocation-equivalents .equivalent-sol{color:#7dbdff}
@@ -806,7 +806,14 @@
           <div class="card-title">MINHA POOL <span class="pool-status"><span class="badge" id="poolRangeBadge">Consultando faixa…</span><span class="estimate-tag" id="positionStatus">Última leitura · consultando Orca</span></span></div>
           <div class="primary-pair"><div class="metric-row no-btn" id="rowLiquidity"><span class="label">Liquidez da pool</span><span class="value" id="metricLiquidity">--</span><span class="yen-value" id="liquidityYen">—</span></div><div class="pnl-stack"><div class="metric-row no-btn hero-pnl" id="rowPoolPnl"><span class="label" title="Desde as compras e aportes">PnL da posição</span><span class="value" id="currentPoolPnl">—</span><span class="hero-percent" id="poolPnlPct">—</span><span class="yen-value" id="poolPnlYen">—</span></div><div class="metric-row no-btn hero-pnl" id="rowPnl"><span class="label">PnL do investimento</span><span class="value" id="metricPnl">—</span><span class="hero-percent" id="investmentPnlPct">—</span><span class="yen-value" id="totalPnlYen">¥ —</span></div></div></div>
           <div class="metric-row" id="rowUncollected"><span class="label">Taxas pendentes</span><span class="value fee-value-with-ring"><span id="metricUncollected">--</span><span id="feeRefreshRing" class="fee-refresh-ring" role="img" aria-label="Aguardando consulta das taxas" title="Próxima consulta em 5 segundos"><svg viewBox="0 0 20 20" aria-hidden="true"><circle class="ring-track" cx="10" cy="10" r="7.5"/><circle class="ring-progress" cx="10" cy="10" r="7.5" pathLength="100"/></svg></span></span><span class="yen-value" id="pendingYen">—</span><span class="fee-actions"><button class="fee-withdraw" id="collectFeesBtn" type="button" aria-haspopup="dialog" aria-controls="feeHistoryDialog">Log 24h</button></span></div>
-          <div class="metric-row no-btn" id="rowFeeApr"><span class="label">APR das taxas</span><span class="value" id="metricFeeApr">--</span></div>
+          <div class="metric-row no-btn" id="rowFeeApr">
+            <span class="label">APR das taxas</span><span class="value" id="metricFeeApr">--</span>
+            <div class="allocation-equivalents" role="group" aria-label="Equivalentes da liquidez total" title="Equivalentes da liquidez total aos preços de mercado, antes de taxas e deslizamento.">
+              <span class="equivalent-btc"><canvas id="btcEquivalentIcon" aria-hidden="true"></canvas><span><b id="btcEquivalent">—</b> BTC</span></span>
+              <span class="equivalent-eth"><canvas id="ethEquivalentIcon" aria-hidden="true"></canvas><span><b id="ethEquivalent">—</b> ETH</span></span>
+              <span class="equivalent-sol"><canvas id="solEquivalentIcon" aria-hidden="true"></canvas><span><b id="solEquivalent">—</b> SOL</span></span>
+            </div>
+          </div>
           <div class="position-basis" title="Custo executado das compras de SOL em 03/12/2026: 4.763,16 USDT."><span id="positionBasisLabel">Custo das compras SOL</span> <span id="poolCostBasis">4.763,16 USDT</span><span class="capital-yen" id="poolBasisYen">¥ —</span></div>
           <p id="feeReinvestmentPreview" title="Estimativa ao reinvestir todas as taxas pendentes pelo valor atual, sem descontar custos da transação." hidden></p>
         </div>
@@ -825,12 +832,6 @@
         </div>
         <div class="alloc-line"><span>SOL</span><b id="solShare">--</b><em id="solValue">--</em><span class="capital-yen" id="solCompositionYen">¥ —</span></div>
         <div class="alloc-line"><span>WBTC</span><b id="btcShare">--</b><em id="btcValue">--</em><span class="capital-yen" id="btcCompositionYen">¥ —</span></div>
-        <div class="allocation-equivalents" title="Equivalentes da liquidez total aos preços de mercado, antes de taxas e deslizamento.">
-          <span>Liquidez ≈</span>
-          <span class="equivalent-btc"><b id="btcEquivalent">—</b> BTC</span>
-          <span class="equivalent-eth"><b id="ethEquivalent">—</b> ETH</span>
-          <span class="equivalent-sol"><b id="solEquivalent">—</b> SOL</span>
-        </div>
         </div>
 
     </div>
@@ -2230,11 +2231,11 @@
 
     function drawCoinIcon(ctx, token) {
       const radius = 12;
-      ctx.strokeStyle = token === "SOL" ? "#54a9ff" : "#f5a33b";
+      ctx.strokeStyle = {SOL: "#54a9ff", ETH: "#f5f7ff", WBTC: "#f5a33b"}[token];
       ctx.lineWidth = 1.5;
       ctx.beginPath();
       ctx.arc(0, 0, radius, 0, 2 * Math.PI);
-      ctx.fillStyle = token === "SOL" ? "#101820" : "#c46a18";
+      ctx.fillStyle = token === "WBTC" ? "#c46a18" : "#101820";
       ctx.fill();
       ctx.stroke();
 
@@ -2253,6 +2254,20 @@
           ctx.closePath();
           ctx.fill();
         }
+      } else if (token === "ETH") {
+        ctx.fillStyle = "#f5f7ff";
+        ctx.beginPath();
+        ctx.moveTo(0, -9);
+        ctx.lineTo(5, 0);
+        ctx.lineTo(0, 3);
+        ctx.lineTo(-5, 0);
+        ctx.closePath();
+        ctx.moveTo(-5, 2);
+        ctx.lineTo(0, 5);
+        ctx.lineTo(5, 2);
+        ctx.lineTo(0, 9);
+        ctx.closePath();
+        ctx.fill();
       } else {
         ctx.fillStyle = "#fff";
         ctx.font = "bold 17px system-ui, sans-serif";
@@ -2265,7 +2280,10 @@
     function drawAllocationIcons() {
       const size = 26;
       const dpr = window.devicePixelRatio || 1;
-      for (const [id, token] of [["solAllocationIcon", "SOL"], ["btcAllocationIcon", "WBTC"]]) {
+      for (const [id, token] of [
+        ["solAllocationIcon", "SOL"], ["btcAllocationIcon", "WBTC"],
+        ["btcEquivalentIcon", "WBTC"], ["ethEquivalentIcon", "ETH"], ["solEquivalentIcon", "SOL"]
+      ]) {
         const canvas = $(id);
         canvas.width = canvas.height = Math.round(size * dpr);
         const ctx = canvas.getContext("2d");
