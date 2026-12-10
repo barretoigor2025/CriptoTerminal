@@ -559,6 +559,13 @@
     .contribution-tile.negative .contribution-pnl strong,.contribution-tile.negative .contribution-return{color:var(--red)}
     .contribution-tile .capital-yen{font-size:10px}
     .contributions #ledgerDetailsBtn{margin-top:5px}
+    .contribution-menu{border:1px solid var(--line);border-radius:7px;margin-bottom:4px;background:var(--panel)}
+    .contribution-menu summary{cursor:pointer;padding:5px 7px;font-size:11px;font-weight:700}
+    .contribution-menu > div{max-height:clamp(92px,25vh,210px);overflow:auto;padding:0 5px 5px}
+    .fee-lot-grid{display:grid;gap:4px}
+    .fee-lot-grid .contribution-tile{min-width:0;padding:5px}
+    .fee-lot-grid small,.fee-lot-note{font-size:10px;color:var(--muted)}
+    .fee-lot-grid a{color:inherit}
     
     @media(orientation:portrait),(max-width:700px){
       .dashboard{height:auto;grid-template-columns:minmax(0,1fr);grid-template-rows:auto}
@@ -781,7 +788,7 @@
         </div>
     <div class="detail-grid active-position">
           <section class="subcard capital-card"><h2>CAPITAL</h2><div class="metric-row no-btn" id="rowCapital"><span class="label">Capital inicial</span><span class="value" id="metricCapital">--</span><span class="capital-yen" id="initialCapitalYen">¥ —</span><button class="fee-add" type="button">+</button></div><div class="metric-row no-btn" id="rowTotalCapital"><span class="label">Taxas geradas nesta posição</span><span class="value" id="metricTotalCapital">--</span><span class="capital-yen" id="totalCapitalYen">—</span></div></section>
-          <section class="subcard contribution-card"><h2>DADOS DA ENTRADA</h2><div class="metric-row no-btn"><span class="label">Compra de 69,141 SOL</span><span class="value">4.763,16 USDT</span><span class="capital-yen" id="migrationYen">¥ —</span><span class="label" id="averageSolPurchase">—</span></div><section class="contributions" aria-label="Aportes e PnL"><div class="contribution-grid" id="externalLots"></div><button class="capital-add" type="button" id="ledgerDetailsBtn">Detalhes</button></section><div class="metric-row no-btn"><span class="label">Taxas coletadas · acumulado registrado</span><span class="value" id="ledgerCollected">—</span><span class="capital-yen" id="ledgerCollectedYen">¥ —</span></div><div class="metric-row no-btn"><span class="label" title="A coleta anterior tem valor estimado em USD e já integra a liquidez da nova faixa.">Taxas reaplicadas no ciclo</span><span class="value" id="ledgerReinvested">—</span><span class="capital-yen" id="solEntryYen">¥ —</span></div><div class="metric-row no-btn"><span class="label">PnL realizado anterior · +5,86%</span><span class="value">+$240.12</span><span class="capital-yen" id="withdrawalYen">¥ —</span></div><div class="metric-row no-btn" id="rowAge" title="Compra na BingX em 03/12/2026 às 14:36 JST"><span class="label">Idade da pool</span><span class="value" id="metricAge">—</span></div></section>
+          <section class="subcard contribution-card"><h2>DADOS DA ENTRADA</h2><div class="metric-row no-btn"><span class="label">Compra de 69,141 SOL</span><span class="value">4.763,16 USDT</span><span class="capital-yen" id="migrationYen">¥ —</span><span class="label" id="averageSolPurchase">—</span></div><section class="contributions" aria-label="Aportes e taxas reinvestidas"><details class="contribution-menu"><summary>PNL dos aportes</summary><div class="contribution-grid" id="externalLots"></div></details><details class="contribution-menu" id="feeLotMenu"><summary>PNL das taxas reinvestidas</summary><div><p class="fee-lot-note">Estimativa bruta por lote. Nas migrações, a participação na abertura é rateada pelo custo registrado. Lotes da faixa atual usam as quantidades depositadas. Um saque reduz a liquidez da posição inteira.</p><div class="fee-lot-grid" id="feeLots"></div></div></details><button class="capital-add" type="button" id="ledgerDetailsBtn">Detalhes</button></section><div class="metric-row no-btn"><span class="label">Taxas coletadas · acumulado registrado</span><span class="value" id="ledgerCollected">—</span><span class="capital-yen" id="ledgerCollectedYen">¥ —</span></div><div class="metric-row no-btn"><span class="label" title="A coleta anterior tem valor estimado em USD e já integra a liquidez da nova faixa.">Taxas reaplicadas no ciclo</span><span class="value" id="ledgerReinvested">—</span><span class="capital-yen" id="solEntryYen">¥ —</span></div><div class="metric-row no-btn"><span class="label">PnL realizado anterior · +5,86%</span><span class="value">+$240.12</span><span class="capital-yen" id="withdrawalYen">¥ —</span></div><div class="metric-row no-btn" id="rowAge" title="Compra na BingX em 03/12/2026 às 14:36 JST"><span class="label">Idade da pool</span><span class="value" id="metricAge">—</span></div></section>
                   <div class="allocation-card subcard" id="allocationCard" aria-label="Composição da pool">
         <div class="card-title">Composição</div>
         <div class="alloc-bar" aria-hidden="true">
@@ -1658,6 +1665,7 @@
       finally{
         ledgerBusy=false;
         renderLedger();
+        renderFeeLots();
         if ($("feeHistoryDialog").open) renderFeeHistory();
         if(state.candles.length)drawOverlay();
       }
@@ -1891,6 +1899,127 @@
       const referenceRaw = Number(POOL.referenceLiquidity) + externalLots.reduce((sum, entry) => sum + entry.liquidityRaw, 0);
       return value * lot.liquidityRaw / Math.max(currentRaw || referenceRaw, externalLots.reduce((sum, entry) => sum + entry.liquidityRaw, 0));
     }
+
+    const verifiedFeeOperations = [{"kind":"fees","slot":479774026,"time":1796900229,"sol":0.345290043,"btc":0.00043854,"usd":41.53,"signature":"35SyW9fvKMpBUqZ3YQcgBxxv9wBFCQiUSBTsv1uFVjp27gDNnkiHyMVFZPGAW3iq6712Bo4ctXnonJhiPiNMt77w","id":"35SyW9fvKMpBUqZ3YQcgBxxv9wBFCQiUSBTsv1uFVjp27gDNnkiHyMVFZPGAW3iq6712Bo4ctXnonJhiPiNMt77w","order":0},{"kind":"deposit","slot":479774428,"time":1796900314,"sol":0.539408601,"btc":0.00019529,"usd":41.42,"signature":"3LyWwxmBbPVfF8ZDV82csY87Xvn71EeQgVoNWjDSy7i15vyQBTBxjrNG3nJAKp33Uimba1D8igLNjbHBqa9YQDoa","id":"3LyWwxmBbPVfF8ZDV82csY87Xvn71EeQgVoNWjDSy7i15vyQBTBxjrNG3nJAKp33Uimba1D8igLNjbHBqa9YQDoa","order":0},{"kind":"deposit","slot":479774558,"time":1796900342,"sol":0.000810383,"btc":2.9e-7,"usd":0.06206,"signature":"3Fi6zipQqFhgRhj9AGZjHbSMtYmM95xkYdD87ATWu78yKST86je9UHxP9vsPvVcpuZXhkD5V9Fnny7bpWt53m9vY","id":"3Fi6zipQqFhgRhj9AGZjHbSMtYmM95xkYdD87ATWu78yKST86je9UHxP9vsPvVcpuZXhkD5V9Fnny7bpWt53m9vY","order":0}];
+    const archivedFeeDeposits = [{"time":1796470021,"signature":"5vw8QaAkcQsjVGj5tuVbwgLQ4je9ofojyRfSTyCMZzzyQkn4tPdAhnvmo5cvxBb1NWgQeBT9JK7Gva5iimdxKMTE","sol":0.429965543,"btc":0.00058728,"usd":50.14053594754},{"time":1796470033,"signature":"eSsq5iSrbSc8iDAqyqMqZZJMjTEDM2gKJeBDMi5ArxkhDWUatEHjL4kzA1BfR325kC6RFV9xV4FEz9ZXq669mvc","sol":0.014858164,"btc":0.00002024,"usd":1.73030427992},{"time":1796509387,"signature":"3GzVvsQz9syiQiNJCcvAhuZY5kSwH4fpxLoUqdkUv7fWtKSk9V3suG5SXZeEonSVJd9UANczg8NfTzuE36QrJv1y","sol":0.086691984,"btc":0.00025707,"usd":16.159105232819996},{"time":1796549344,"signature":"5VkFpbCNaZzo1V7QGuZP3msycYNKvqE5ZhYkRnuhWBUVXQFp6buihDWGavoktWA9bsXSmGP2bo5XLHHvG2vuqdQf","sol":0.019380905,"btc":0.00017902,"usd":9.01058877875}];
+
+    function feeReinvestmentLots(events) {
+      const confirmed = new Set(verifiedFeeOperations.map(event => event.signature));
+      const live = events.filter(event => !confirmed.has(event.signature));
+      const operations = [...live, ...verifiedFeeOperations]
+        .sort((a,b) => a.slot - b.slot || a.order - b.order);
+      const lots = [];
+      let collection;
+      for (const event of operations) {
+        if (event.kind === "fees") {
+          collection = {time:event.time, signature:event.signature, feeUsd:event.usd,
+            feeSol:event.sol, feeWbtc:event.btc, deposits:[]};
+        } else if (event.kind === "withdrawal") {
+          collection = undefined;
+        } else if (event.kind === "deposit" && collection &&
+          event.time > (ledgerState?.opening?.completedAt || 0) &&
+          event.time - collection.time <= 1800 && !externalDepositSignatures.has(event.signature)) {
+          collection.deposits.push(event);
+          if (collection.deposits.length === 1) lots.push(collection);
+        }
+      }
+      return lots;
+    }
+
+    function depositedLiquidity(sol, btc, lowerTick, upperTick) {
+      const scale = 2 ** 64;
+      const lower = Number(sqrtPriceX64AtTick(lowerTick)) / scale;
+      const upper = Number(sqrtPriceX64AtTick(upperTick)) / scale;
+      const solRaw = sol * 1e9;
+      const btcRaw = btc * 1e8;
+      // Find the entry sqrt price from both token amounts within the tick range.
+      let left = lower, right = upper;
+      for (let step = 0; step < 48; step++) {
+        const price = (left + right) / 2;
+        if (solRaw * price * upper * (price - lower) > btcRaw * (upper - price)) right = price;
+        else left = price;
+      }
+      return (solRaw * (left + right) / 2 * upper + btcRaw) / (upper - lower);
+    }
+
+    function renderFeeLots() {
+      const menu = $("feeLotMenu");
+      if (!menu.open) return;
+      const target = $("feeLots");
+      const events = ledgerState?.events || [];
+      const active = feeReinvestmentLots(events);
+      const archived = priorReinvestments.map(entry => ({...entry, archived:true,
+        deposits:archivedFeeDeposits.filter(deposit => deposit.time >= entry.time &&
+          deposit.time - entry.time <= 120 && entry.position === "9c3AdwdVuuYao853L5dy3P3kpRQNdgWgUR7LuQ4BRYG4")}));
+      const currentRaw = Number(state.onchain.liquidityRaw);
+      const marketValuePerUnit = ledgerState?.status !== "closed" && state.onchain.source === "onchain" &&
+        state.positionValuation && currentRaw > 0 ? liquidity() / currentRaw : null;
+      const openingBasis = POOL.currentCostBasis + externalLotsCost + priorReinvestedUsd;
+      const fragment = document.createDocumentFragment();
+      for (const lot of [...active, ...archived].sort((a,b) => b.time - a.time)) {
+        const priced = lot.deposits.length > 0 && lot.deposits.every(event => Number.isFinite(event.usd));
+        const depositedUsd = priced ? lot.deposits.reduce((sum,event) => sum + event.usd, 0) : null;
+        const base = Number.isFinite(lot.feeUsd) ?
+          (depositedUsd === null ? (lot.archived ? lot.feeUsd : null) : Math.min(lot.feeUsd, depositedUsd)) : null;
+        const raw = base === null ? null : lot.archived ?
+          Number(POOL.referenceLiquidity) * base / openingBasis :
+          lot.deposits.reduce((sum,event) => sum + depositedLiquidity(event.sol,event.btc,POOL.tickLower,POOL.tickUpper),0) *
+          (depositedUsd > 0 ? base / depositedUsd : 0);
+        const withdrawnLater = events.some(event => event.kind === "withdrawal" && event.time >= (lot.archived ? 0 : lot.time));
+        const value = raw === null || marketValuePerUnit === null || withdrawnLater ? null : raw * marketValuePerUnit;
+        const pnl = value === null ? null : value - base;
+        const tile = document.createElement("article");
+        tile.className = "contribution-tile" + (pnl === null || Math.abs(pnl) < 0.005 ? "" : pnl > 0 ? " positive" : " negative");
+        const title = document.createElement("h3");
+        title.textContent = new Date(lot.time * 1000).toLocaleString("pt-BR",{
+          timeZone:"Asia/Tokyo",dateStyle:"short",timeStyle:"short"}) + " JST";
+        tile.append(title);
+        const rows = [
+          ["Coletado", Number.isFinite(lot.feeUsd) ? "≈ " + usd(lot.feeUsd) : "Sem cotação"],
+          ["Depositado na posição", depositedUsd === null ? "—" : "≈ " + usd(depositedUsd)],
+          ["Base reaplicada", base === null ? "Sem cotação" : "≈ " + usd(base)],
+          ["Valor atual", value === null ? "—" : "≈ " + usd(value)],
+          ["PNL estimado", pnl === null ? "—" : (Math.abs(pnl) < 0.005 ? usd(0) : (pnl > 0 ? "+" : "") + usd(pnl)) +
+            (base > 0 ? " (" + pct(pnl / base) + ")" : "")]
+        ];
+        for (const [label, amount] of rows) {
+          const line = document.createElement("div");
+          line.className = "contribution-line";
+          const caption = document.createElement("span");
+          const figure = document.createElement("strong");
+          caption.textContent = label;
+          figure.textContent = amount;
+          line.append(caption,figure);
+          tile.append(line);
+        }
+        const receipts = document.createElement("small");
+        receipts.textContent = lot.archived ? "Histórico migrado · " :
+          lot.signature === verifiedFeeOperations[0].signature ? "Reaplicação confirmada · " : "Reaplicação compatível · ";
+        for (const [index, signature] of [lot.signature,...lot.deposits.map(event => event.signature)].entries()) {
+          if (index) receipts.append(" · ");
+          const link = document.createElement("a");
+          link.href = "https://solscan.io/tx/" + signature;
+          link.target = "_blank";
+          link.rel = "noopener noreferrer";
+          link.textContent = index ? "Depósito " + index : "Coleta";
+          receipts.append(link);
+        }
+        if (withdrawnLater) receipts.append(" · Saque posterior impede estimar o saldo do lote");
+        const tokens = document.createElement("small");
+        const tokenPair = (sol, btc) => sol.toFixed(9) + " SOL + " + btc.toFixed(8) + " WBTC";
+        tokens.textContent = "Coleta: " + tokenPair(lot.feeSol,lot.feeWbtc);
+        if (lot.deposits.length) {
+          const sol = lot.deposits.reduce((sum,event) => sum + event.sol,0);
+          const btc = lot.deposits.reduce((sum,event) => sum + event.btc,0);
+          tokens.textContent += " · Depósito: " + tokenPair(sol,btc);
+        }
+        tile.append(tokens,document.createElement("br"),receipts);
+        fragment.append(tile);
+      }
+      target.replaceChildren(fragment);
+    }
+
+    $("feeLotMenu").addEventListener("toggle", renderFeeLots);
 
     function renderExternalLots(lots) {
       const container = $("externalLots");
@@ -2141,6 +2270,7 @@
       const ledgerComplete=closed || (state.lastOnchainUpdate && (ledgerState?.summary?.unpriced ?? 0)===0);
       $("rowPnl").querySelector(".label").textContent=(closed ? "PnL encerrado" : "PnL acumulado")+(ledgerComplete ? "" : " (parcial)");
       $("metricPnl").title = "Base: " + usd(POOL.capital) + " + Aporte 1 estimado de " + usd(salaryCapital) + " + aportes posteriores de " + usd(externalLotsCost) + ". Inclui liquidez, taxas e saldo de SOL do ciclo fora da posição.";
+      renderFeeLots();
       const collectedTotal = totalCollectedFees();
       $("ledgerCollected").textContent = usd(collectedTotal);
       $("ledgerCollectedYen").textContent = state.usdJpy ? jpy(collectedTotal * state.usdJpy) : "¥ —";
