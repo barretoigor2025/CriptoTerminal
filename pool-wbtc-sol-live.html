@@ -737,6 +737,10 @@
       .contribution-tile .contribution-line,.contribution-tile .capital-yen{font-size:9px}
       .contribution-tile .contribution-cost strong{font-size:12px}
     }
+    #feeReinvestmentPreview{
+      grid-column:1/-1;margin:0;padding:5px 7px;border:1px solid #34c6a144;
+      border-radius:6px;background:#34c6a110;color:#a9e8d9;font-size:10px;line-height:1.35
+    }
 </style>
 </head>
 <body>
@@ -790,6 +794,7 @@
           <div class="metric-row" id="rowUncollected"><span class="label">Taxas pendentes</span><span class="value fee-value-with-ring"><span id="metricUncollected">--</span><span id="feeRefreshRing" class="fee-refresh-ring" role="img" aria-label="Aguardando consulta das taxas" title="Próxima consulta em 5 segundos"><svg viewBox="0 0 20 20" aria-hidden="true"><circle class="ring-track" cx="10" cy="10" r="7.5"/><circle class="ring-progress" cx="10" cy="10" r="7.5" pathLength="100"/></svg></span></span><span class="yen-value" id="pendingYen">—</span><span class="fee-actions"><button class="fee-withdraw" id="collectFeesBtn" type="button" aria-haspopup="dialog" aria-controls="feeHistoryDialog">Log 24h</button></span></div>
           <div class="metric-row no-btn" id="rowFeeApr"><span class="label">APR taxas</span><span class="value" id="metricFeeApr">--</span></div>
           <div id="solEquivalent"></div><div class="position-basis" title="Custo executado das compras de SOL em 03/12/2026: 4.763,16 USDT."><span id="positionBasisLabel">Custo das compras SOL</span> <span id="poolCostBasis">4.763,16 USDT</span><span class="capital-yen" id="poolBasisYen">¥ —</span></div>
+          <p id="feeReinvestmentPreview" title="Estimativa ao reinvestir todas as taxas pendentes pelo valor atual, sem descontar custos da transação." hidden></p>
         </div>
     <div class="detail-grid active-position">
           <section class="subcard capital-card"><h2>CAPITAL</h2><div class="metric-row no-btn" id="rowCapital"><span class="label">Capital inicial</span><span class="value" id="metricCapital">--</span><span class="capital-yen" id="initialCapitalYen">¥ —</span><button class="fee-add" type="button">+</button></div><div class="metric-row no-btn" id="rowTotalCapital"><span class="label">Taxas geradas nesta posição</span><span class="value" id="metricTotalCapital">--</span><span class="capital-yen" id="totalCapitalYen">—</span></div></section>
@@ -2290,9 +2295,9 @@
       const comp = composition();
       const poolCostBasis = POOL.currentCostBasis + externalLotsCost;
       const closed=ledgerState?.status==="closed";
-      // Reinvested fees are valued in liquidity. Net cash flow offsets the deposit.
-      const poolPnl = positionValue - poolCostBasis;
-      $("currentPoolPnl").title = "Inclui as taxas geradas pela pool. Após reinvestir, elas passam a compor a liquidez. A base de custo continua sendo a das compras e dos aportes.";
+      // For an open position, fees affect this PnL once they are part of liquidity.
+      const poolPnl = (closed ? positionValue : liq) - poolCostBasis;
+      $("currentPoolPnl").title = "Liquidez atual menos o custo das compras e aportes. Taxas pendentes ou coletadas fora da posição entram aqui quando forem reinvestidas.";
       $("rowLiquidity").querySelector(".label").textContent=closed ? "Saída líquida · encerrada" : "Liquidez da pool";
       $("rowPoolPnl").querySelector(".label").textContent=closed ? "Resultado da etapa (est.)" : "PnL desde as compras e aportes";
       $("positionBasisLabel").textContent=closed ? "Se tivesse mantido (sim.)" : "Custo das compras SOL";
@@ -2301,8 +2306,23 @@
       $("poolPnlPct").textContent = pct(poolPnl / poolCostBasis);
       $("poolPnlYen").textContent = state.usdJpy ? jpy(poolPnl * state.usdJpy) : "¥ —";
       $("liquidityYen").textContent = state.usdJpy ? jpy((closed ? ledgerState.closure.proceedsUsd : liq) * state.usdJpy) : "¥ —";
-      $("pendingYen").textContent = state.usdJpy ? jpy(displayedUncollectedFees() * state.usdJpy) : "¥ —";
       const pendingFees = displayedUncollectedFees();
+      $("pendingYen").textContent = state.usdJpy ? jpy(pendingFees * state.usdJpy) : "¥ —";
+      const preview = $("feeReinvestmentPreview");
+      preview.hidden = closed || !(pendingFees > 0);
+      if (!preview.hidden) {
+        const projectedPnl = poolPnl + pendingFees;
+        if (poolPnl < 0) {
+          const reduction = Math.min(1, pendingFees / -poolPnl);
+          const reductionLabel = reduction > 0 && reduction < 0.00005
+            ? "menos de 0,01%"
+            : reduction.toLocaleString("pt-BR", {style:"percent", maximumFractionDigits:2});
+          preview.textContent = "Se reinvestir " + usd(pendingFees) + ", o prejuízo da posição cai " +
+            reductionLabel + " · PnL estimado " + usd(projectedPnl);
+        } else {
+          preview.textContent = "Se reinvestir " + usd(pendingFees) + " · PnL estimado " + usd(projectedPnl);
+        }
+      }
       const pendingLabel = usd(pendingFees);
 
       setMetric("rowLiquidity", "metricLiquidity", usd(closed ? ledgerState.closure.proceedsUsd : liq));
@@ -2314,7 +2334,7 @@
       $("totalPnlYen").textContent = state.usdJpy ? jpy(pnl * state.usdJpy) : "¥ —";
       const ledgerComplete=closed || (state.lastOnchainUpdate && (ledgerState?.summary?.unpriced ?? 0)===0);
       $("rowPnl").querySelector(".label").textContent=(closed ? "PnL encerrado" : "PnL acumulado")+(ledgerComplete ? "" : " (parcial)");
-      $("metricPnl").title = "Base: " + usd(POOL.capital) + " + Aporte 1 estimado de " + usd(salaryCapital) + " + aportes posteriores de " + usd(externalLotsCost) + ". Inclui liquidez, taxas e saldo de SOL do ciclo fora da posição.";
+      $("metricPnl").title = "Base: " + usd(POOL.capital) + " + Aporte 1 estimado de " + usd(salaryCapital) + " + aportes posteriores de " + usd(externalLotsCost) + ". Inclui liquidez, saldo do ciclo fora da posição, taxas pendentes e coletas líquidas de reinvestimentos e outros fluxos registrados.";
       renderFeeLots();
       const collectedTotal = totalCollectedFees();
       $("ledgerCollected").textContent = usd(collectedTotal);
