@@ -527,7 +527,6 @@
       align-content:start;gap:2px;min-width:0;font-size:10px;line-height:1.25;
       color:var(--muted);overflow-wrap:anywhere
     }
-    #poolCard #solEquivalent{padding:0;overflow-wrap:anywhere}
     .side-content>.detail-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;padding:8px;background:#121923;border:1px solid #ffffff18;border-radius:9px}
     .detail-grid .capital-card,.detail-grid .contribution-card{display:contents}
     .detail-grid .capital-card h2,.detail-grid .contribution-card h2{display:none}
@@ -647,7 +646,6 @@
     #poolCard>.card-title{align-items:center;flex-wrap:wrap}
     #poolCard .pool-status{display:flex;gap:6px;align-items:center;margin-left:auto}
     #poolCard #poolRangeBadge{font-size:9px;font-weight:500;letter-spacing:0}
-    #poolCard #solEquivalent{font-size:10px;text-align:left;color:var(--muted)}
     #poolCard #rowFeeApr{padding:0;margin:0;min-height:0}
     #poolCard #rowFeeApr .value{font-size:11px}
     #poolCard .metric-row>.label{font-size:11px}
@@ -731,7 +729,7 @@
       #poolCard .metric-row>.label,#poolCard .yen-value,#poolCard .capital-yen,.hero-percent{font-size:9px}
       #poolCard #metricLiquidity,#poolCard #currentPoolPnl,#poolCard #metricPnl{font-size:clamp(13px,3.9vw,17px)}
       #poolCard #rowUncollected .value{font-size:13px}
-      #poolCard #rowFeeApr .value,#poolCard #solEquivalent{font-size:10px}
+      #poolCard #rowFeeApr .value{font-size:10px}
       .side-content>.detail-grid{grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;padding:7px}
       .detail-grid .metric-row .label,.detail-grid .capital-yen,.detail-grid .alloc-line{font-size:9px}
       .detail-grid .metric-row .value,.detail-grid #rowTotalCapital .value{font-size:12px}
@@ -748,6 +746,15 @@
       grid-column:1/-1;margin:0;padding:5px 7px;border:1px solid #34c6a144;
       border-radius:6px;background:#34c6a110;color:#a9e8d9;font-size:10px;line-height:1.35
     }
+    .allocation-equivalents{
+      grid-column:1/-1;display:flex;flex-wrap:wrap;align-items:baseline;
+      gap:3px 10px;margin:2px 0 0;padding-top:4px;border-top:1px solid var(--line);
+      font-size:10px;color:var(--muted)
+    }
+    .allocation-equivalents span{white-space:nowrap}
+    .allocation-equivalents .equivalent-btc{color:#ffd166}
+    .allocation-equivalents .equivalent-eth{color:#f5f7ff}
+    .allocation-equivalents .equivalent-sol{color:#7dbdff}
 </style>
 </head>
 <body>
@@ -799,7 +806,7 @@
           <div class="card-title">MINHA POOL <span class="pool-status"><span class="badge" id="poolRangeBadge">Consultando faixa…</span><span class="estimate-tag" id="positionStatus">Última leitura · consultando Orca</span></span></div>
           <div class="primary-pair"><div class="metric-row no-btn" id="rowLiquidity"><span class="label">Liquidez da pool</span><span class="value" id="metricLiquidity">--</span><span class="yen-value" id="liquidityYen">—</span></div><div class="pnl-stack"><div class="metric-row no-btn hero-pnl" id="rowPoolPnl"><span class="label" title="Desde as compras e aportes">PnL da posição</span><span class="value" id="currentPoolPnl">—</span><span class="hero-percent" id="poolPnlPct">—</span><span class="yen-value" id="poolPnlYen">—</span></div><div class="metric-row no-btn hero-pnl" id="rowPnl"><span class="label">PnL do investimento</span><span class="value" id="metricPnl">—</span><span class="hero-percent" id="investmentPnlPct">—</span><span class="yen-value" id="totalPnlYen">¥ —</span></div></div></div>
           <div class="metric-row" id="rowUncollected"><span class="label">Taxas pendentes</span><span class="value fee-value-with-ring"><span id="metricUncollected">--</span><span id="feeRefreshRing" class="fee-refresh-ring" role="img" aria-label="Aguardando consulta das taxas" title="Próxima consulta em 5 segundos"><svg viewBox="0 0 20 20" aria-hidden="true"><circle class="ring-track" cx="10" cy="10" r="7.5"/><circle class="ring-progress" cx="10" cy="10" r="7.5" pathLength="100"/></svg></span></span><span class="yen-value" id="pendingYen">—</span><span class="fee-actions"><button class="fee-withdraw" id="collectFeesBtn" type="button" aria-haspopup="dialog" aria-controls="feeHistoryDialog">Log 24h</button></span></div>
-          <div class="metric-row no-btn" id="rowFeeApr"><span class="label">APR das taxas</span><span class="value" id="metricFeeApr">--</span><div id="solEquivalent" title="Equivalente da liquidez em SOL"></div></div>
+          <div class="metric-row no-btn" id="rowFeeApr"><span class="label">APR das taxas</span><span class="value" id="metricFeeApr">--</span></div>
           <div class="position-basis" title="Custo executado das compras de SOL em 03/12/2026: 4.763,16 USDT."><span id="positionBasisLabel">Custo das compras SOL</span> <span id="poolCostBasis">4.763,16 USDT</span><span class="capital-yen" id="poolBasisYen">¥ —</span></div>
           <p id="feeReinvestmentPreview" title="Estimativa ao reinvestir todas as taxas pendentes pelo valor atual, sem descontar custos da transação." hidden></p>
         </div>
@@ -818,6 +825,12 @@
         </div>
         <div class="alloc-line"><span>SOL</span><b id="solShare">--</b><em id="solValue">--</em><span class="capital-yen" id="solCompositionYen">¥ —</span></div>
         <div class="alloc-line"><span>WBTC</span><b id="btcShare">--</b><em id="btcValue">--</em><span class="capital-yen" id="btcCompositionYen">¥ —</span></div>
+        <div class="allocation-equivalents" title="Equivalentes da liquidez total aos preços de mercado, antes de taxas e deslizamento.">
+          <span>Liquidez ≈</span>
+          <span class="equivalent-btc"><b id="btcEquivalent">—</b> BTC</span>
+          <span class="equivalent-eth"><b id="ethEquivalent">—</b> ETH</span>
+          <span class="equivalent-sol"><b id="solEquivalent">—</b> SOL</span>
+        </div>
         </div>
 
     </div>
@@ -928,6 +941,7 @@
       tf: "1h",
       candles: [],
       btcUsd: 0,
+      ethUsd: 0,
       solUsd: 0,
       usdJpy: 0,
       lastUpdate: null,
@@ -1287,17 +1301,18 @@
       const data = await res.json();
       return {
         btc: Number(data.BTC),
+        eth: Number(data.ETH),
         sol: Number(data.SOL)
       };
     }
 
     async function binanceSpotPrices() {
-      const symbols = encodeURIComponent(JSON.stringify(["BTCUSDT", "SOLUSDT"]));
+      const symbols = encodeURIComponent(JSON.stringify(["BTCUSDT", "SOLUSDT", "ETHUSDT"]));
       const res = await fetch("https://api.binance.com/api/v3/ticker/price?symbols=" + symbols);
       if (!res.ok) throw new Error("binance ticker " + res.status);
       const data = await res.json();
       const map = Object.fromEntries(data.map(item => [item.symbol, Number(item.price)]));
-      return { btc: map.BTCUSDT, sol: map.SOLUSDT };
+      return { btc: map.BTCUSDT, sol: map.SOLUSDT, eth: map.ETHUSDT };
     }
 
     async function fetchSpotPrices() {
@@ -1307,14 +1322,18 @@
         try {
           return await binanceSpotPrices();
         } catch (err2) {
-          const [btcRes, solRes] = await Promise.all([
+          const [btcRes, solRes, eth] = await Promise.all([
             fetch("https://api.coinbase.com/v2/prices/BTC-USD/spot"),
-            fetch("https://api.coinbase.com/v2/prices/SOL-USD/spot")
+            fetch("https://api.coinbase.com/v2/prices/SOL-USD/spot"),
+            fetch("https://api.coinbase.com/v2/prices/ETH-USD/spot", {signal:AbortSignal.timeout(4000)})
+              .then(async res => res.ok ? Number((await res.json()).data?.amount) : NaN)
+              .catch(() => NaN)
           ]);
           if (!btcRes.ok || !solRes.ok) throw new Error("ticker indisponivel");
           const [btcData, solData] = await Promise.all([btcRes.json(), solRes.json()]);
           return {
             btc: Number(btcData && btcData.data && btcData.data.amount),
+            eth,
             sol: Number(solData && solData.data && solData.data.amount)
           };
         }
@@ -1624,6 +1643,7 @@
       state.ticking = true;
       try {
         const prices = await fetchSpotPrices();
+        state.ethUsd = prices.eth;
         applySpotPrices(prices.btc, prices.sol);
       } catch (err) {
         $("liveText").textContent = "tick falhou";
@@ -2369,7 +2389,13 @@
       $("solFill").style.width = (comp.solPct * 100).toFixed(2) + "%";
       $("solShare").textContent = (comp.solPct * 100).toFixed(1) + "%";
       $("btcShare").textContent = (comp.btcPct * 100).toFixed(1) + "%";
-      $("solEquivalent").textContent = "≈ " + (liq / (state.positionValuation?.solUsd || state.solUsd || POOL.snapshotSolUsd)).toFixed(4) + " SOL";
+      for (const [id, price, digits] of [
+        ["btcEquivalent", state.btcUsd || state.positionValuation?.btcUsd, 5],
+        ["ethEquivalent", state.ethUsd, 4],
+        ["solEquivalent", state.solUsd || state.positionValuation?.solUsd || POOL.snapshotSolUsd, 4]
+      ]) {
+        $(id).textContent = Number.isFinite(price) && price > 0 ? (liq / price).toFixed(digits) : "—";
+      }
       $("solValue").textContent = usd(comp.solValue);
       $("btcValue").textContent = usd(comp.btcValue);
       for(const [id,value] of [
