@@ -555,6 +555,9 @@
     .contribution-tile strong{font-size:11px;color:var(--text)}
     .contribution-tile .contribution-cost strong{font-size:15px;color:var(--text)}
     .contribution-tile .contribution-pnl strong{font-size:11px}
+    .contribution-tile .contribution-return{padding:1px 5px;border-radius:999px;background:#ffffff12;font-weight:700}
+    .contribution-tile.positive .contribution-return{background:#27b38d24}
+    .contribution-tile.negative .contribution-return{background:#e1556124}
     .contribution-tile.positive .contribution-pnl strong,.contribution-tile.positive .contribution-return{color:var(--green)}
     .contribution-tile.negative .contribution-pnl strong,.contribution-tile.negative .contribution-return{color:var(--red)}
     .contribution-tile .capital-yen{font-size:10px}
@@ -1978,9 +1981,7 @@
           ["Coletado", Number.isFinite(lot.feeUsd) ? "≈ " + usd(lot.feeUsd) : "Sem cotação"],
           ["Depositado na posição", depositedUsd === null ? "—" : "≈ " + usd(depositedUsd)],
           ["Base reaplicada", base === null ? "Sem cotação" : "≈ " + usd(base)],
-          ["Valor atual", value === null ? "—" : "≈ " + usd(value)],
-          ["PNL estimado", pnl === null ? "—" : (Math.abs(pnl) < 0.005 ? usd(0) : (pnl > 0 ? "+" : "") + usd(pnl)) +
-            (base > 0 ? " (" + pct(pnl / base) + ")" : "")]
+          ["Valor atual", value === null ? "—" : "≈ " + usd(value)]
         ];
         for (const [label, amount] of rows) {
           const line = document.createElement("div");
@@ -1992,6 +1993,20 @@
           line.append(caption,figure);
           tile.append(line);
         }
+        const pnlLine = document.createElement("div");
+        pnlLine.className = "contribution-line contribution-pnl";
+        const pnlLabel = document.createElement("span");
+        pnlLabel.textContent = "PNL estimado";
+        const pnlAmount = document.createElement("strong");
+        pnlAmount.textContent = pnl === null ? "—" : Math.abs(pnl) < 0.005 ? usd(0) : (pnl > 0 ? "+" : "") + usd(pnl);
+        pnlLine.append(pnlLabel,pnlAmount);
+        if (pnl !== null && base > 0) {
+          const percent = document.createElement("span");
+          percent.className = "contribution-return";
+          percent.textContent = Math.abs(pnl) < 0.005 ? "0,00%" : pct(pnl / base);
+          pnlLine.append(percent);
+        }
+        tile.append(pnlLine);
         const receipts = document.createElement("small");
         receipts.textContent = lot.archived ? "Histórico migrado · " :
           lot.signature === verifiedFeeOperations[0].signature ? "Reaplicação confirmada · " : "Reaplicação compatível · ";
@@ -2247,7 +2262,9 @@
       const comp = composition();
       const poolCostBasis = POOL.currentCostBasis + externalLotsCost;
       const closed=ledgerState?.status==="closed";
+      // Reinvested fees are valued in liquidity. Net cash flow offsets the deposit.
       const poolPnl = positionValue - poolCostBasis;
+      $("currentPoolPnl").title = "Inclui as taxas geradas pela pool. Após reinvestir, elas passam a compor a liquidez. A base de custo continua sendo a das compras e dos aportes.";
       $("rowLiquidity").querySelector(".label").textContent=closed ? "Saída líquida · encerrada" : "Liquidez da pool";
       $("rowPoolPnl").querySelector(".label").textContent=closed ? "Resultado da etapa (est.)" : "PnL desde as compras e aportes";
       $("positionBasisLabel").textContent=closed ? "Se tivesse mantido (sim.)" : "Custo das compras SOL";
