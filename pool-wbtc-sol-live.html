@@ -603,7 +603,6 @@
     .metric-row.negative .hero-percent{color:var(--red)}
     .detail-grid .allocation-card{border:0}
     .detail-grid .allocation-card .card-title{margin-bottom:0}
-    .alloc-scale{display:grid;grid-template-columns:26px minmax(0,1fr) 26px;align-items:center}
     .detail-grid .allocation-card .alloc-bar{height:7px;margin:0}
     .alloc-scale canvas{display:block;width:26px;height:26px}
     .detail-grid .allocation-card .alloc-line:last-child{justify-content:flex-end}
@@ -650,15 +649,15 @@
     .side-content>.detail-grid{gap:10px;padding:10px}
     .contribution-tile .contribution-cost strong{font-size:clamp(14px,3vw,17px)}
     @media(max-width:740px),(orientation:portrait){
-      .dashboard{grid-template-columns:minmax(0,1fr);grid-template-rows:minmax(160px,1fr) auto;align-content:stretch}
-      .dashboard .stage{height:auto;min-height:0;align-self:stretch}
+      .dashboard{grid-template-columns:minmax(0,1fr);grid-template-rows:auto auto;align-content:start}
+      .dashboard .stage{height:clamp(175px,34dvh,380px);min-height:0}
     }
     .fee-average{display:grid;gap:5px;padding:9px;margin-top:8px;background:#0e141d;border:1px solid var(--line);border-radius:8px}
     .fee-average span,.fee-average small{font-size:11px;color:#aab3c3}
     .fee-average strong{font-size:20px}
     .fee-average .fee-average-return{font-size:13px;color:inherit}
     #poolCard #poolRangeBadge{white-space:normal;text-align:center;font-size:10px}
-    @media(orientation:portrait),(min-width:480px){
+    @media(orientation:portrait),(min-width:640px){
       #poolCard{
         grid-template-columns:repeat(3,minmax(0,1fr));grid-template-rows:auto auto auto;
         gap:6px 9px;padding:7px
@@ -675,16 +674,16 @@
       #poolCard .metric-row>.label,#poolCard .yen-value,#poolCard .capital-yen,.hero-percent{font-size:10px}
       #poolCard #collectFeesBtn{min-height:20px;padding:2px 6px;font-size:10px}
     }
-    @media(orientation:landscape) and (min-width:480px){
+    @media(orientation:landscape) and (min-width:640px){
       main{padding:6px}
       .dashboard{
         grid-template-columns:minmax(0,1fr) minmax(0,1.25fr);
-        grid-template-rows:minmax(150px,1fr) auto;
-        align-content:start;gap:6px
+        grid-template-rows:minmax(clamp(132px,42dvh,502px),auto) auto;
+        align-content:start;gap:6px;min-height:0
       }
       .dashboard .side-panel,.dashboard .side-content{display:contents}
       .dashboard .stage{grid-area:1/1;min-height:0;height:auto;align-self:stretch}
-      #poolCard{grid-area:1/2;align-self:stretch;grid-template-rows:auto repeat(2,minmax(min-content,1fr));align-content:stretch}
+      #poolCard{grid-area:1/2;align-self:stretch}
       .side-content>.detail-grid{
         grid-area:2/1/3/-1;grid-template-columns:repeat(2,minmax(0,1fr));
         gap:5px 8px;padding:7px;align-content:start
@@ -693,7 +692,7 @@
       .detail-grid .allocation-card{grid-column:1;grid-row:1;padding-top:0}
       #closedSummary{grid-area:1/2}
     }
-    @media(orientation:landscape) and (min-width:480px) and (max-height:470px){
+    @media(orientation:landscape) and (min-width:640px) and (max-height:470px){
       #poolCard{gap:4px 7px;padding:5px}
       #poolCard>.card-title,#poolCard .estimate-tag,#poolCard #poolRangeBadge{font-size:9px}
       #poolCard .metric-row>.label,#poolCard .yen-value,#poolCard .capital-yen,.hero-percent{font-size:9px}
@@ -706,6 +705,7 @@
     @media(orientation:portrait) and (max-width:740px){
       main{padding:5px}
       .dashboard{gap:5px}
+      .dashboard .stage{height:clamp(132px,22dvh,230px)}
       .side-panel .side-content{gap:5px}
       #poolCard{gap:5px 7px;padding:7px}
       #poolCard>.card-title,#poolCard .estimate-tag{font-size:10px}
@@ -720,27 +720,6 @@
       .contribution-tile{gap:2px;padding:4px}
       .contribution-tile .contribution-line,.contribution-tile .capital-yen{font-size:9px}
       .contribution-tile .contribution-cost strong{font-size:12px}
-    }
-    #poolCard .metric-row{min-width:0}
-    #poolCard #rowLiquidity,#poolCard #rowPoolPnl,#poolCard #rowPnl{
-      padding:clamp(4px,1.25vw,12px);border:1px solid #ffffff14;
-      border-radius:8px;background:#ffffff05
-    }
-    :fullscreen main{padding:clamp(5px,1vw,12px)}
-    :fullscreen #poolCard{gap:8px;padding:clamp(8px,1.3vw,16px)}
-    :fullscreen #poolCard #metricLiquidity,:fullscreen #poolCard #currentPoolPnl,
-    :fullscreen #poolCard #metricPnl{font-size:clamp(14px,4.25vmin,30px)}
-    :fullscreen #poolCard .metric-row>.label,:fullscreen #poolCard .yen-value,
-    :fullscreen #poolCard .capital-yen,:fullscreen #poolCard .hero-percent{
-      font-size:clamp(10px,2.5vmin,14px)
-    }
-    @media(orientation:landscape) and (max-height:470px){
-      :fullscreen main{padding:5px}
-      :fullscreen #poolCard{gap:4px 6px;padding:6px}
-      :fullscreen #poolCard #rowLiquidity,:fullscreen #poolCard #rowPoolPnl,
-      :fullscreen #poolCard #rowPnl{padding:4px}
-      :fullscreen #poolCard .metric-row>.label,:fullscreen #poolCard .yen-value,
-      :fullscreen #poolCard .capital-yen,:fullscreen #poolCard .hero-percent{font-size:9px}
     }
 </style>
 </head>
