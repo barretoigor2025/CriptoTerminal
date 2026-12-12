@@ -861,6 +861,9 @@
 #poolCard{align-content:space-between;row-gap:1px}
 #poolCard:has(#feeReinvestmentPreview:not([hidden])){zoom:.90}
 }
+</style><style>
+.detail-grid #rowAge{container-type:inline-size;align-content:center;gap:4px}
+.detail-grid #rowAge #metricAge{font-size:min(23px,11.25cqw);line-height:1.15;font-weight:700;font-variant-numeric:tabular-nums;white-space:nowrap;letter-spacing:-.025em;color:#79dace}
 </style></head>
 <body>
   <header>
@@ -1220,7 +1223,9 @@
       const totalSeconds = Math.floor(diff / 1000);
       const days = Math.floor(totalSeconds / 86400);
       const hours = Math.floor(totalSeconds % 86400 / 3600);
-      return days + "d " + String(hours).padStart(2, "0") + "h";
+      const minutes = Math.floor(totalSeconds / 60) % 60;
+      const seconds = totalSeconds % 60;
+      return days + "d " + [hours, minutes, seconds].map(n => String(n).padStart(2, "0")).join(":");
     }
 
     function poolAgeDays() {
@@ -2739,7 +2744,7 @@
     }
     load();
     setInterval(tick, 1000);
-    setInterval(() => setMetric("rowAge", "metricAge", poolAge()), 30000);
+    setInterval(() => setMetric("rowAge", "metricAge", poolAge()), 1000);
     setInterval(load, 30000);
     setInterval(loadFx, 300000);
     requestAnimationFrame(function loop() {
