@@ -820,7 +820,48 @@
 #poolCard #poolCostBasis{font-size:clamp(11px,3vw,14px);font-weight:700}
 @media(orientation:landscape) and (max-height:410px){#poolCard .position-basis{font-size:9px;gap:1px}#poolCard #poolCostBasis{font-size:11px}}
 </style>
-</head>
+<style>
+#poolCard{grid-template-columns:1fr 1.28fr 1fr;container-type:inline-size}
+#poolCard #rowLiquidity,#poolCard #rowPoolPnl,#poolCard #rowCapital{grid-template-rows:auto auto auto}
+#poolCard #rowLiquidity #liquidityYen,#poolCard #rowCapital #investedCapitalYen,#poolCard #rowPoolPnl #poolPnlYen{grid-row:3}
+#poolCard .pnl-inline{display:flex;align-items:baseline;gap:3px;white-space:nowrap}
+#poolCard #rowPoolPnl #currentPoolPnl,#poolCard #metricLiquidity,#poolCard #metricCapital{font-size:min(21px,3.65cqw);line-height:1.15;font-variant-numeric:tabular-nums}
+#poolCard #poolPnlPct{font-size:min(12px,2.55cqw)}
+#poolCard .metric-row:has(>#ledgerCollected),#poolCard .metric-row:has(>#ledgerReinvested){
+ grid-area:3/1;display:grid;grid-template-columns:1fr;align-content:start;gap:2px;padding:0;margin:0;border:0;height:auto;min-height:0}
+#poolCard .metric-row:has(>#ledgerReinvested){grid-area:3/2}
+#poolCard #ledgerCollected,#poolCard #ledgerReinvested,#poolCard .position-basis #poolCostBasis,#poolCard #rowUncollected .value{font-size:min(16px,3.6cqw);line-height:1.15}
+#poolCard #rowUncollected{grid-area:4/1;align-content:start}
+#poolCard #rowFeeApr{grid-area:4/2}
+#poolCard>.fee-actions{display:flex;grid-area:4/3;align-self:center;margin:0;justify-self:start}
+#poolCard #impactPct{font-size:min(11px,2.55cqw)}
+.detail-grid .allocation-equivalents{grid-area:2/1/3/3;grid-template-columns:repeat(3,1fr);gap:4px;border-top:1px solid #ffffff16;padding-top:5px;font-variant-numeric:tabular-nums;font-size:clamp(11px,3.3vw,17px)}
+.detail-grid .allocation-equivalents>span{grid-template-columns:auto 1fr;gap:4px}
+.detail-grid .allocation-equivalents canvas{width:1.35em;height:1.35em}
+.detail-grid .allocation-equivalents b{display:block;font-size:1.08em}
+@media(orientation:landscape){
+.side-content>.detail-grid{grid-template-columns:1.2fr 1.2fr 2fr 1.65fr}
+.detail-grid .allocation-equivalents{font-size:clamp(10px,1.43vw,16px)}
+}
+@media(orientation:landscape) and (max-height:410px){
+#poolCard{row-gap:2px}
+#poolCard .metric-row,#poolCard .position-basis{line-height:1.1}
+.detail-grid .allocation-equivalents{padding-top:2px;margin:0}
+}
+</style>
+<style>
+.detail-grid .allocation-card .alloc-line{display:grid;grid-template-columns:auto 1fr;gap:1px 4px}
+.alloc-line em{grid-column:1/-1;grid-row:2;color:var(--text)}
+.alloc-line .capital-yen{grid-area:3/1/4/-1}
+.alloc-line b::before{content:"("}
+.alloc-line b::after{content:")"}
+#poolCard #impactPct{margin:0}
+#poolCard #rowPoolPnl .pnl-inline .value{margin:0;padding:0}
+@media(orientation:landscape) and (max-height:380px){
+#poolCard{align-content:space-between;row-gap:1px}
+#poolCard:has(#feeReinvestmentPreview:not([hidden])){zoom:.90}
+}
+</style></head>
 <body>
   <header>
     <div class="pair"><span class="dot"></span><span>WBTC/SOL</span></div>
@@ -868,22 +909,22 @@
         </div>
         <div class="pool-card active-position" id="poolCard" aria-label="Resumo da pool">
           <div class="card-title">MINHA POOL <span class="pool-status"><span class="badge" id="poolRangeBadge">Consultando faixa…</span><span class="estimate-tag" id="positionStatus">Última leitura · consultando Orca</span></span></div>
-          <div class="primary-pair"><div class="metric-row no-btn" id="rowLiquidity"><span class="label">Liquidez da pool</span><span class="value" id="metricLiquidity">--</span><span class="yen-value" id="liquidityYen">—</span></div><div class="pnl-stack"><div class="metric-row no-btn hero-pnl" id="rowPoolPnl"><span class="label" title="Desde as compras e aportes">PnL da posição</span><span class="value" id="currentPoolPnl">—</span><span class="hero-percent" id="poolPnlPct">—</span><span class="yen-value" id="poolPnlYen">—</span></div><div class="metric-row no-btn" id="rowCapital"><span class="label">Capital investido</span><span class="value" id="metricCapital">--</span><span class="capital-yen" id="investedCapitalYen">¥ —</span><button class="fee-add" type="button">+</button></div></div></div>
-          <div class="metric-row" id="rowUncollected"><span class="label">Taxas pendentes</span><span class="value fee-value-with-ring"><span id="metricUncollected">--</span><span id="feeRefreshRing" class="fee-refresh-ring" role="img" aria-label="Aguardando consulta das taxas" title="Próxima consulta em 5 segundos"><svg viewBox="0 0 20 20" aria-hidden="true"><circle class="ring-track" cx="10" cy="10" r="7.5"/><circle class="ring-progress" cx="10" cy="10" r="7.5" pathLength="100"/></svg></span></span><span class="yen-value" id="pendingYen">—</span><span class="fee-actions"><button class="fee-withdraw" id="collectFeesBtn" type="button" aria-haspopup="dialog" aria-controls="feeHistoryDialog">Log 24h</button></span></div>
+          <div class="primary-pair"><div class="metric-row no-btn" id="rowLiquidity"><span class="label">Liquidez da pool</span><span class="value" id="metricLiquidity">--</span><span class="yen-value" id="liquidityYen">—</span></div><div class="pnl-stack"><div class="metric-row no-btn hero-pnl" id="rowPoolPnl"><span class="label" title="Desde as compras e aportes">PnL da posição</span><span class="pnl-inline"><span class="value" id="currentPoolPnl">—</span><span class="hero-percent" id="poolPnlPct">—</span></span><span class="yen-value" id="poolPnlYen">—</span></div><div class="metric-row no-btn" id="rowCapital"><span class="label">Capital investido</span><span class="value" id="metricCapital">--</span><span class="capital-yen" id="investedCapitalYen">¥ —</span><button class="fee-add" type="button">+</button></div></div></div>
+          <div class="metric-row" id="rowUncollected"><span class="label">Taxas pendentes</span><span class="value fee-value-with-ring"><span id="metricUncollected">--</span><span id="feeRefreshRing" class="fee-refresh-ring" role="img" aria-label="Aguardando consulta das taxas" title="Próxima consulta em 5 segundos"><svg viewBox="0 0 20 20" aria-hidden="true"><circle class="ring-track" cx="10" cy="10" r="7.5"/><circle class="ring-progress" cx="10" cy="10" r="7.5" pathLength="100"/></svg></span></span><span class="yen-value" id="pendingYen">—</span></div>
           <div class="metric-row no-btn" id="rowFeeApr">
             <span class="label">APR das taxas</span><span class="value" id="metricFeeApr">--</span>
-            <div class="allocation-equivalents" role="group" aria-label="Equivalentes da liquidez total" title="Equivalentes da liquidez total aos preços de mercado, antes de taxas e deslizamento.">
-              <span class="equivalent-btc"><canvas id="btcEquivalentIcon" aria-hidden="true"></canvas><span><b id="btcEquivalent">—</b> BTC</span></span>
-              <span class="equivalent-eth"><canvas id="ethEquivalentIcon" aria-hidden="true"></canvas><span><b id="ethEquivalent">—</b> ETH</span></span>
-              <span class="equivalent-sol"><canvas id="solEquivalentIcon" aria-hidden="true"></canvas><span><b id="solEquivalent">—</b> SOL</span></span>
-            </div>
+            
           </div>
-          <div class="position-basis" title="Impacto estimado pelo valor atual das taxas reinvestidas. Veja a comparação em Detalhes."><span id="positionBasisLabel">Impacto das taxas</span> <span id="poolCostBasis">—</span><span class="capital-yen" id="poolBasisYen">¥ —</span><strong id="impactPct"></strong></div>
-          <p id="feeReinvestmentPreview" title="Estimativa ao reinvestir todas as taxas pendentes pelo valor atual, sem descontar custos da transação." hidden></p>
+          <div class="metric-row no-btn"><span class="label">Taxas geradas</span><span class="value" id="ledgerCollected">—</span><span class="capital-yen" id="ledgerCollectedYen">¥ —</span></div><div class="metric-row no-btn"><span class="label" title="Histórico confirmado pelo titular mais reaplicações estimadas na faixa atual.">Reinvestidas</span><span class="value" id="ledgerReinvested">—</span><span class="capital-yen" id="solEntryYen">¥ —</span></div><div class="position-basis" aria-label="Valor atual estimado das taxas reinvestidas e impacto no PNL" title="Impacto estimado pelo valor atual das taxas reinvestidas. Veja a comparação em Detalhes."><span id="positionBasisLabel">Taxas hoje ≈</span> <span id="poolCostBasis">—</span><span class="capital-yen" id="poolBasisYen">¥ —</span><strong id="impactPct"></strong></div>
+          <span class="fee-actions"><button class="fee-withdraw" id="collectFeesBtn" type="button" aria-haspopup="dialog" aria-controls="feeHistoryDialog">Log 24h</button></span><p id="feeReinvestmentPreview" title="Estimativa ao reinvestir todas as taxas pendentes pelo valor atual, sem descontar custos da transação." hidden></p>
         </div>
     <div class="detail-grid active-position">
           
-          <section class="subcard contribution-card"><h2>DADOS DA ENTRADA</h2><div class="metric-row no-btn"><span class="label">Compra de 69,141 SOL</span><span class="value">4.763,16 USDT</span><span class="capital-yen" id="migrationYen">¥ —</span><span class="label" id="averageSolPurchase">—</span></div><section class="contributions" aria-label="Aportes e taxas reinvestidas"><details class="contribution-menu"><summary>PNL dos aportes</summary><div class="contribution-grid" id="externalLots"></div></details><details class="contribution-menu" id="feeLotMenu"><summary>PNL das taxas reinvestidas</summary><div><p class="fee-lot-note">Estimativa bruta por lote. Nas migrações, a participação na abertura é rateada pelo custo registrado. Lotes da faixa atual usam as quantidades depositadas. Um saque reduz a liquidez da posição inteira.</p><div class="fee-lot-grid" id="feeLots"></div></div></details><button class="capital-add" type="button" id="ledgerDetailsBtn">Detalhes</button></section><div class="metric-row no-btn"><span class="label">Taxas coletadas</span><span class="value" id="ledgerCollected">—</span><span class="capital-yen" id="ledgerCollectedYen">¥ —</span></div><div class="metric-row no-btn"><span class="label" title="Histórico confirmado pelo titular mais reaplicações estimadas na faixa atual.">Taxas reinvestidas</span><span class="value" id="ledgerReinvested">—</span><span class="capital-yen" id="solEntryYen">¥ —</span></div><div class="metric-row no-btn" id="rowAge" title="Compra na BingX em 03/12/2026 às 14:36 JST"><span class="label">Idade da pool</span><span class="value" id="metricAge">—</span></div></section>
+          <section class="subcard contribution-card"><h2>DADOS DA ENTRADA</h2><div class="metric-row no-btn"><span class="label">Compra de 69,141 SOL</span><span class="value">4.763,16 USDT</span><span class="capital-yen" id="migrationYen">¥ —</span><span class="label" id="averageSolPurchase">—</span></div><section class="contributions" aria-label="Aportes e taxas reinvestidas"><details class="contribution-menu"><summary>PNL dos aportes</summary><div class="contribution-grid" id="externalLots"></div></details><details class="contribution-menu" id="feeLotMenu"><summary>PNL das taxas reinvestidas</summary><div><p class="fee-lot-note">Estimativa bruta por lote. Nas migrações, a participação na abertura é rateada pelo custo registrado. Lotes da faixa atual usam as quantidades depositadas. Um saque reduz a liquidez da posição inteira.</p><div class="fee-lot-grid" id="feeLots"></div></div></details><button class="capital-add" type="button" id="ledgerDetailsBtn">Detalhes</button></section><div class="allocation-equivalents" role="group" aria-label="Equivalentes da liquidez total" title="Equivalentes da liquidez total aos preços de mercado, antes de taxas e deslizamento.">
+              <span class="equivalent-btc"><canvas id="btcEquivalentIcon" aria-hidden="true"></canvas><span><b id="btcEquivalent">—</b> BTC</span></span>
+              <span class="equivalent-eth"><canvas id="ethEquivalentIcon" aria-hidden="true"></canvas><span><b id="ethEquivalent">—</b> ETH</span></span>
+              <span class="equivalent-sol"><canvas id="solEquivalentIcon" aria-hidden="true"></canvas><span><b id="solEquivalent">—</b> SOL</span></span>
+            </div><div class="metric-row no-btn" id="rowAge" title="Compra na BingX em 03/12/2026 às 14:36 JST"><span class="label">Idade da pool</span><span class="value" id="metricAge">—</span></div></section>
                   <div class="allocation-card subcard" id="allocationCard" aria-label="Composição da pool">
         <div class="card-title">Composição</div>
         <div class="alloc-scale" aria-hidden="true">
@@ -2449,7 +2490,7 @@
       const change = without === null ? "" : without < 0 && poolPnl < 0 ?
         "Perda −" + pct(impact/-without).slice(1) : without > 0 ?
         "Lucro " + pct(impact/without) : pct(impact/poolCostBasis).slice(0,-1) + " p.p.";
-      $("positionBasisLabel").textContent = closed ? "Se tivesse mantido (sim.)" : "Impacto das taxas ≈";
+      $("positionBasisLabel").textContent = closed ? "Se tivesse mantido (sim.)" : "Taxas hoje ≈";
       $("poolCostBasis").textContent = closed ? usd(liq) : impact === null ? "Indisponível" : "+" + usd(impact);
       $("impactPct").textContent = change;
       $("impactDetails").textContent = "Capital investido = " + usd(poolCostBasis) + " em compras e aportes + " + usd(reinvested) +
@@ -2460,7 +2501,7 @@
         " p.p. O impacto compara o resultado com e sem a parcela das taxas na liquidez, pelo câmbio atual. Usamos o custo proporcional nas migrações e as quantidades depositadas na faixa atual. A coleta anterior de " +
         usd(archivedCollectedUsd) + " já integra a compra de SOL e fica fora do impacto desta etapa.");
       setMetric("rowPoolPnl", "currentPoolPnl", usd(poolPnl), poolPnl >= 0 ? "positive" : "negative");
-      $("poolPnlPct").textContent = pct(poolPnl / poolCostBasis);
+      $("poolPnlPct").textContent = "(" + pct(poolPnl / poolCostBasis) + ")";
       $("poolPnlYen").textContent = state.usdJpy ? jpy(poolPnl * state.usdJpy) : "¥ —";
       $("liquidityYen").textContent = state.usdJpy ? jpy((closed ? ledgerState.closure.proceedsUsd : liq) * state.usdJpy) : "¥ —";
       const pendingFees = displayedUncollectedFees();
@@ -2485,7 +2526,7 @@
       setMetric("rowLiquidity", "metricLiquidity", usd(closed ? ledgerState.closure.proceedsUsd : liq));
       setMetric("rowCapital", "metricCapital", usd(invested));
       renderFeeLots();
-      const collectedTotal = totalCollectedFees();
+      const collectedTotal = totalCollectedFees() + pendingFees;
       $("ledgerCollected").textContent = usd(collectedTotal);
       $("ledgerCollectedYen").textContent = state.usdJpy ? jpy(collectedTotal * state.usdJpy) : "¥ —";
       $("ledgerReinvested").textContent=ledgerState ? usd(totalReinvestedFees()) : "—";
