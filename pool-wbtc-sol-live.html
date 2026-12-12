@@ -864,6 +864,26 @@
 </style><style>
 .detail-grid #rowAge{container-type:inline-size;align-content:center;gap:4px}
 .detail-grid #rowAge #metricAge{font-size:min(23px,11.25cqw);line-height:1.15;font-weight:700;font-variant-numeric:tabular-nums;white-space:nowrap;letter-spacing:-.025em;color:#79dace}
+</style><style>
+#poolCard>.fee-actions{width:auto;justify-content:flex-start;align-self:start}
+#poolCard #collectFeesBtn{height:auto;min-height:26px;padding:5px 10px}
+.detail-grid #rowAge #metricAge,.detail-grid .allocation-equivalents b{font-size:var(--lot-size,13px);font-weight:700;letter-spacing:normal}
+.detail-grid .allocation-equivalents{font-size:clamp(10px,2.6vw,12px)}
+.lot-open{background:var(--panel);border:1px solid var(--line);border-radius:7px;color:var(--text);font-family:inherit;font-weight:700;font-size:11px;padding:5px 7px;text-align:left;cursor:pointer}
+.lot-open::before{content:"▸ ";color:var(--muted)}
+.lot-panel{padding:0;overscroll-behavior:contain}
+.lot-panel .ledger-heading{position:sticky;top:0;background:#111923;padding:9px;border-bottom:1px solid var(--line);z-index:1}
+.lot-panel .ledger-heading h2{font-size:13px}
+.lot-panel .ledger-heading button{min-height:32px;cursor:pointer}
+.lot-panel .contribution-grid{margin:8px;grid-template-columns:repeat(auto-fit,minmax(min(145px,100%),1fr))}
+.lot-panel .capital-yen{color:#f4cf55;flex-basis:100%;text-align:right}
+.lot-panel .contribution-pnl strong{margin-inline-start:auto}
+.lot-panel .contribution-line{align-items:baseline}
+.lot-panel .lot-receipt{overflow-wrap:anywhere;font-size:10px;color:var(--muted)}
+.lot-panel .lot-receipt summary{font-size:10px;cursor:pointer}
+.lot-panel a{color:#79dace}
+.lot-panel .fee-lot-note{margin:8px;font-size:10px}
+@media(orientation:landscape) and (max-height:410px){.lot-open{font-size:9px;padding:4px}}
 </style></head>
 <body>
   <header>
@@ -923,7 +943,7 @@
         </div>
     <div class="detail-grid active-position">
           
-          <section class="subcard contribution-card"><h2>DADOS DA ENTRADA</h2><div class="metric-row no-btn"><span class="label">Compra de 69,141 SOL</span><span class="value">4.763,16 USDT</span><span class="capital-yen" id="migrationYen">¥ —</span><span class="label" id="averageSolPurchase">—</span></div><section class="contributions" aria-label="Aportes e taxas reinvestidas"><details class="contribution-menu"><summary>PNL dos aportes</summary><div class="contribution-grid" id="externalLots"></div></details><details class="contribution-menu" id="feeLotMenu"><summary>PNL das taxas reinvestidas</summary><div><p class="fee-lot-note">Estimativa bruta por lote. Nas migrações, a participação na abertura é rateada pelo custo registrado. Lotes da faixa atual usam as quantidades depositadas. Um saque reduz a liquidez da posição inteira.</p><div class="fee-lot-grid" id="feeLots"></div></div></details><button class="capital-add" type="button" id="ledgerDetailsBtn">Detalhes</button></section><div class="allocation-equivalents" role="group" aria-label="Equivalentes da liquidez total" title="Equivalentes da liquidez total aos preços de mercado, antes de taxas e deslizamento.">
+          <section class="subcard contribution-card"><h2>DADOS DA ENTRADA</h2><div class="metric-row no-btn"><span class="label">Compra de 69,141 SOL</span><span class="value">4.763,16 USDT</span><span class="capital-yen" id="migrationYen">¥ —</span><span class="label" id="averageSolPurchase">—</span></div><section class="contributions" aria-label="Aportes e taxas reinvestidas"><button type="button" class="lot-open" aria-haspopup="dialog" aria-controls="depositMenu">PNL dos aportes</button><button type="button" class="lot-open" aria-haspopup="dialog" aria-controls="feeLotMenu">PNL das taxas reinvestidas</button><button class="capital-add" type="button" id="ledgerDetailsBtn">Detalhes</button></section><div class="allocation-equivalents" role="group" aria-label="Equivalentes da liquidez total" title="Equivalentes da liquidez total aos preços de mercado, antes de taxas e deslizamento.">
               <span class="equivalent-btc"><canvas id="btcEquivalentIcon" aria-hidden="true"></canvas><span><b id="btcEquivalent">—</b> BTC</span></span>
               <span class="equivalent-eth"><canvas id="ethEquivalentIcon" aria-hidden="true"></canvas><span><b id="ethEquivalent">—</b> ETH</span></span>
               <span class="equivalent-sol"><canvas id="solEquivalentIcon" aria-hidden="true"></canvas><span><b id="solEquivalent">—</b> SOL</span></span>
@@ -947,6 +967,16 @@
     </div>
   </main>
 
+  <dialog class="pool-dialog lot-panel" id="depositMenu" aria-labelledby="depositMenuTitle">
+    <div class="ledger-heading"><h2 id="depositMenuTitle">PNL dos aportes</h2><form method="dialog"><button>Fechar</button></form></div>
+    <div class="contribution-grid" id="externalLots"></div>
+    
+  </dialog>
+  <dialog class="pool-dialog lot-panel" id="feeLotMenu" aria-labelledby="feeLotMenuTitle">
+    <div class="ledger-heading"><h2 id="feeLotMenuTitle">PNL das taxas reinvestidas</h2><form method="dialog"><button>Fechar</button></form></div>
+    <div class="contribution-grid" id="feeLots"></div>
+    <p class="fee-lot-note">Estimativa bruta por lote. Nas migrações, a participação na abertura é rateada pelo custo registrado. Lotes da faixa atual usam as quantidades depositadas. Um saque reduz a liquidez da posição inteira.</p>
+  </dialog>
   <dialog id="feeHistoryDialog" class="pool-dialog" aria-labelledby="feeHistoryTitle">
     <div class="ledger-heading"><h2 id="feeHistoryTitle">Taxas da pool</h2><form method="dialog"><button>Fechar</button></form></div>
     <div class="fee-average">
@@ -2105,6 +2135,7 @@
       const menu = $("feeLotMenu");
       if (!menu.open) return;
       const target = $("feeLots");
+      const openLots = new Set([...target.querySelectorAll("details[open]")].map(d => d.dataset.signature));
       const events = ledgerState?.events || [];
       const active = feeReinvestmentLots(events);
       const archived = priorReinvestments.map(entry => ({...entry, archived:true,
@@ -2127,42 +2158,19 @@
         const withdrawnLater = events.some(event => event.kind === "withdrawal" && event.time >= (lot.archived ? 0 : lot.time));
         const value = raw === null || marketValuePerUnit === null || withdrawnLater ? null : raw * marketValuePerUnit;
         const pnl = value === null ? null : value - base;
-        const tile = document.createElement("article");
-        tile.className = "contribution-tile" + (pnl === null || Math.abs(pnl) < 0.005 ? "" : pnl > 0 ? " positive" : " negative");
-        const title = document.createElement("h3");
-        title.textContent = new Date(lot.time * 1000).toLocaleString("pt-BR",{
-          timeZone:"Asia/Tokyo",dateStyle:"short",timeStyle:"short"}) + " JST";
-        tile.append(title);
-        const rows = [
-          ["Coletado", Number.isFinite(lot.feeUsd) ? "≈ " + usd(lot.feeUsd) : "Sem cotação"],
-          ["Depositado na posição", depositedUsd === null ? "—" : "≈ " + usd(depositedUsd)],
-          ["Base reaplicada", base === null ? "Sem cotação" : "≈ " + usd(base)],
-          ["Valor atual", value === null ? "—" : "≈ " + usd(value)]
-        ];
-        for (const [label, amount] of rows) {
-          const line = document.createElement("div");
-          line.className = "contribution-line";
-          const caption = document.createElement("span");
-          const figure = document.createElement("strong");
-          caption.textContent = label;
-          figure.textContent = amount;
-          line.append(caption,figure);
-          tile.append(line);
-        }
-        const pnlLine = document.createElement("div");
-        pnlLine.className = "contribution-line contribution-pnl";
-        const pnlLabel = document.createElement("span");
-        pnlLabel.textContent = "PNL estimado";
-        const pnlAmount = document.createElement("strong");
-        pnlAmount.textContent = pnl === null ? "—" : Math.abs(pnl) < 0.005 ? usd(0) : (pnl > 0 ? "+" : "") + usd(pnl);
-        pnlLine.append(pnlLabel,pnlAmount);
-        if (pnl !== null && base > 0) {
-          const percent = document.createElement("span");
-          percent.className = "contribution-return";
-          percent.textContent = Math.abs(pnl) < 0.005 ? "0,00%" : pct(pnl / base);
-          pnlLine.append(percent);
-        }
-        tile.append(pnlLine);
+        const tile = createLotCard("Reinvestido");
+        const stamp = new Date(lot.time * 1000).toLocaleString("pt-BR",{
+          timeZone:"Asia/Tokyo",dateStyle:"short",timeStyle:"short"});
+        fillLotCard(tile, stamp + " JST", base, value, "Coletado", lot.feeUsd, true);
+        const detail = document.createElement("details");
+        detail.className = "lot-receipt";
+        detail.open = openLots.has(lot.signature);
+        detail.dataset.signature = lot.signature;
+        const summary = document.createElement("summary");
+        summary.textContent = "Transações";
+        const amount = document.createElement("div");
+        amount.textContent = "Depósito total ≈ " + (depositedUsd === null ? "—" : usd(depositedUsd));
+        detail.append(summary,amount);
         const receipts = document.createElement("small");
         receipts.textContent = lot.archived ? "Histórico migrado · " :
            "Reaplicação compatível · ";
@@ -2184,45 +2192,67 @@
           const btc = lot.deposits.reduce((sum,event) => sum + event.btc,0);
           tokens.textContent += " · Depósito: " + tokenPair(sol,btc);
         }
-        tile.append(tokens,document.createElement("br"),receipts);
+        detail.append(tokens,document.createElement("br"),receipts);
+        tile.append(detail);
         fragment.append(tile);
       }
       target.replaceChildren(fragment);
     }
 
-    $("feeLotMenu").addEventListener("toggle", renderFeeLots);
+    for (const button of document.querySelectorAll(".lot-open")) {
+      button.addEventListener("click", () => {
+        const panel = $(button.getAttribute("aria-controls"));
+        panel.showModal();
+        if (panel.id === "feeLotMenu") renderFeeLots();
+        panel.scrollTop = 0;
+      });
+    }
+
+    function syncMetricSize() {
+      const size = getComputedStyle($("ledgerReinvested")).fontSize;
+      document.documentElement.style.setProperty("--lot-size", size);
+    }
+    new ResizeObserver(syncMetricSize).observe($("poolCard"));
+    syncMetricSize();
+
+    function createLotCard(label) {
+      const tile = document.createElement("article");
+      tile.className = "contribution-tile";
+      tile.innerHTML = '<h3></h3><div class="contribution-line contribution-cost"><span data-field="costLabel"></span><strong data-field="cost"></strong><span class="capital-yen" data-field="costYen"></span></div>' +
+        '<div class="contribution-line contribution-pnl"><span>PnL</span><strong data-field="pnl"></strong><span class="contribution-return" data-field="percent"></span><span class="capital-yen" data-field="pnlYen"></span></div>' +
+        '<div class="contribution-line"><span>Valor atual</span><strong data-field="value"></strong><span class="capital-yen" data-field="valueYen"></span></div>' +
+        '<div class="contribution-line"><span data-field="poolLabel">Na liquidez</span><strong data-field="poolValue"></strong></div>';
+      tile.querySelector('[data-field="costLabel"]').textContent = label;
+      return tile;
+    }
+
+    function fillLotCard(tile, title, cost, value, poolLabel, poolValue, estimated) {
+      const yen = amount => state.usdJpy && Number.isFinite(amount) ? jpy(amount * state.usdJpy) : "¥ —";
+      const money = n => Number.isFinite(n) ? usd(n) : "—";
+      const diff = Number.isFinite(value) && Number.isFinite(cost) ? value - cost : null;
+      const pnl = diff !== null && Math.abs(diff) < 0.005 ? 0 : diff;
+      tile.className = "contribution-tile" + (pnl === null ? "" : pnl >= 0 ? " positive" : " negative");
+      tile.querySelector("h3").textContent = title;
+      const fields = {
+        pnl: (pnl > 0 ? "+" : "") + money(pnl),
+        percent: pnl !== null && cost > 0 ? "(" + pct(pnl / cost) + ")" : "—",
+        pnlYen: yen(pnl),
+        cost: (estimated && Number.isFinite(cost) ? "≈ " : "") + money(cost),
+        costYen: yen(cost),
+        value: money(value), valueYen: yen(value),
+        poolLabel, poolValue: money(poolValue)
+      };
+      for (const field of tile.querySelectorAll("[data-field]")) {
+        if (field.dataset.field !== "costLabel") field.textContent = fields[field.dataset.field];
+      }
+    }
 
     function renderExternalLots(lots) {
       const container = $("externalLots");
-      if (!container.childElementCount) {
-        for (const {lot} of lots) {
-          const tile = document.createElement("article");
-          tile.className = "contribution-tile";
-          tile.innerHTML = '<h3></h3><div class="contribution-line contribution-cost"><span>Aportado</span><strong data-field="cost"></strong><span class="capital-yen" data-field="costYen"></span></div>' +
-            '<div class="contribution-line contribution-pnl"><span>PnL</span><strong data-field="pnl"></strong><span class="contribution-return" data-field="percent"></span><span class="capital-yen" data-field="pnlYen"></span></div>' +
-            '<div class="contribution-line"><span>Valor atual</span><strong data-field="value"></strong><span class="capital-yen" data-field="valueYen"></span></div>' +
-            '<div class="contribution-line"><span data-field="poolLabel">Na liquidez</span><strong data-field="poolValue"></strong></div>';
-          tile.querySelector("h3").textContent = "Aporte " + lot.number;
-          container.append(tile);
-        }
-      }
-      const yen = amount => state.usdJpy ? jpy(amount * state.usdJpy) : "¥ —";
       lots.forEach(({lot, value, poolValue, closed}, index) => {
-        const tile = container.children[index];
-        const pnl = value - lot.costUsd;
-        tile.className = "contribution-tile " + (pnl >= 0 ? "positive" : "negative");
-        const fields = {
-          pnl: (pnl > 0 ? "+" : "") + usd(pnl),
-          percent: pct(pnl / lot.costUsd),
-          pnlYen: yen(pnl),
-          cost: (lot.estimated ? "≈ " : "") + usd(lot.costUsd),
-          costYen: yen(lot.costUsd),
-          value: usd(value),
-          valueYen: yen(value),
-          poolLabel: closed ? "Parte da saída" : "Na liquidez",
-          poolValue: usd(poolValue)
-        };
-        for (const field of tile.querySelectorAll("[data-field]")) field.textContent = fields[field.dataset.field];
+        if (!container.children[index]) container.append(createLotCard("Aportado"));
+        fillLotCard(container.children[index], "Aporte " + lot.number, lot.costUsd, value,
+          closed ? "Parte da saída" : "Na liquidez", poolValue, lot.estimated);
       });
     }
 
