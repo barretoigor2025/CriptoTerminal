@@ -918,15 +918,6 @@
 .detail-grid .allocation-equivalents canvas{width:14px;height:14px}
 .detail-grid .allocation-equivalents{font-size:9px}
 }
-</style><style>
-#poolCard #rowFeeApr{gap:1px}
-#feeMonthRate{font-size:min(14px,3.15cqw);font-weight:700;color:var(--green);line-height:1.15}
-#feeMonthEstimate{display:flex;flex-wrap:wrap;align-items:baseline;gap:1px 5px;font-size:min(12px,2.8cqw);line-height:1.2;color:#fff}
-#feeMonthYen{color:#f4cf55;font-size:.9em}
-@media(orientation:landscape) and (max-height:410px){
-#feeMonthRate{font-size:11px}
-#feeMonthEstimate{font-size:10px}
-}
 </style></head>
 <body>
   <header>
@@ -979,8 +970,6 @@
           <div class="metric-row" id="rowUncollected"><span class="label">Taxas pendentes</span><span class="value fee-value-with-ring"><span id="metricUncollected">--</span><span id="feeRefreshRing" class="fee-refresh-ring" role="img" aria-label="Aguardando consulta das taxas" title="Próxima consulta em 5 segundos"><svg viewBox="0 0 20 20" aria-hidden="true"><circle class="ring-track" cx="10" cy="10" r="7.5"/><circle class="ring-progress" cx="10" cy="10" r="7.5" pathLength="100"/></svg></span></span><span class="yen-value" id="pendingYen">—</span></div>
           <div class="metric-row no-btn" id="rowFeeApr">
             <span class="label">APR das taxas</span><span class="value" id="metricFeeApr">--</span>
-            <span id="feeMonthRate" title="APR dividido por 12, sem juros compostos">—</span>
-            <span id="feeMonthEstimate" title="Estimativa mensal bruta se a média da faixa atual continuar"><span id="feeMonthUsd">—</span> <span id="feeMonthYen">¥ —</span></span>
             
           </div>
           <div class="metric-row no-btn"><span class="label">Taxas geradas</span><span class="value" id="ledgerCollected">—</span><span class="capital-yen" id="ledgerCollectedYen">¥ —</span></div><div class="metric-row no-btn"><span class="label" title="Histórico confirmado pelo titular mais reaplicações estimadas na faixa atual.">Reinvestidas</span><span class="value" id="ledgerReinvested">—</span><span class="capital-yen" id="solEntryYen">¥ —</span></div><div class="position-basis" aria-label="Valor atual estimado das taxas reinvestidas e impacto no PNL" title="Impacto estimado pelo valor atual das taxas reinvestidas. Veja a comparação em Detalhes."><span id="positionBasisLabel">Taxas hoje ≈</span> <span id="poolCostBasis">—</span><span class="capital-yen" id="poolBasisYen">¥ —</span><strong id="impactPct"></strong></div>
@@ -2642,13 +2631,7 @@
       $("averageSolPurchase").textContent = "Média: " + averageSolPurchase.toFixed(2).replace(".", ",") + " USDT/SOL";
 
       setMetric("rowUncollected", "metricUncollected", pendingLabel, "positive");
-      const annualRate = feeApr();
-      const monthlyRate = annualRate / 12;
-      const monthlyFees = externalCapital() * monthlyRate;
-      setMetric("rowFeeApr", "metricFeeApr", pct(annualRate) + " a.a.", "positive");
-      $("feeMonthRate").textContent = pct(monthlyRate) + " a.m.";
-      $("feeMonthUsd").textContent = "≈ " + usd(monthlyFees);
-      $("feeMonthYen").textContent = state.usdJpy ? jpy(monthlyFees * state.usdJpy) : "¥ —";
+      setMetric("rowFeeApr", "metricFeeApr", pct(feeApr()) + " a.a.", "positive");
       setMetric("rowAge", "metricAge", poolAge());
       $("solFill").style.width = (comp.solPct * 100).toFixed(2) + "%";
       $("solShare").textContent = (comp.solPct * 100).toFixed(1) + "%";
