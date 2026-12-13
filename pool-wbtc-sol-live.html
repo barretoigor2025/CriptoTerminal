@@ -928,13 +928,15 @@ body,button,input,select,textarea,dialog {
   .detail-grid .contributions {grid-template-columns:minmax(0,1fr) auto}
   .lot-open {min-height:38px;padding:3px 6px;line-height:1.15}
 }
-.pnl-panel[open] {
-  display:flex;flex-direction:column;overflow:hidden;max-height:85vh;max-height:85dvh;
-}
+
 .pnl-panel .ledger-heading {position:relative;flex:none;padding:6px 10px}
 .pnl-panel .ledger-heading button {min-width:84px;min-height:46px;font-size:15px;font-weight:600}
 .pnl-scroll {min-height:0;overflow:auto;overscroll-behavior:contain;touch-action:pan-y}
-.pnl-panel.fallback {position:fixed;inset:0;margin:auto;height:fit-content;z-index:1001;box-shadow:0 0 0 100vmax #000a}
+.pnl-layer {position:fixed;inset:0;z-index:10001;display:flex;align-items:center;justify-content:center;background:rgba(0,0,0,.68);cursor:pointer}
+.pnl-layer[hidden]{display:none!important}
+.pnl-layer .pnl-panel{cursor:auto;position:relative;margin:0;width:min(640px,90vw);display:flex;flex-direction:column;max-height:86vh;max-height:86dvh;overflow:hidden}
+.pnl-layer .pnl-scroll{-webkit-overflow-scrolling:touch}
+.pnl-layer .ledger-heading button{position:relative;z-index:2;touch-action:manipulation}
 </style></head>
 <body>
   <header>
@@ -1018,17 +1020,21 @@ body,button,input,select,textarea,dialog {
     </div>
   </main>
 
-  <dialog class="pool-dialog lot-panel pnl-panel" id="depositMenu" aria-labelledby="depositMenuTitle">
+  <div class="pnl-layer" hidden>
+    <div role="dialog" aria-modal="true" class="pool-dialog lot-panel pnl-panel" id="depositMenu" aria-labelledby="depositMenuTitle">
     <div class="ledger-heading"><h2 id="depositMenuTitle">PNL dos aportes</h2><button type="button" data-close-panel>Fechar</button></div>
     <div class="pnl-scroll"><div class="contribution-grid" id="externalLots"></div>
     </div>
-  </dialog>
-  <dialog class="pool-dialog lot-panel pnl-panel" id="feeLotMenu" aria-labelledby="feeLotMenuTitle">
+    </div>
+  </div>
+  <div class="pnl-layer" hidden>
+    <div role="dialog" aria-modal="true" class="pool-dialog lot-panel pnl-panel" id="feeLotMenu" aria-labelledby="feeLotMenuTitle">
     <div class="ledger-heading"><h2 id="feeLotMenuTitle">PNL das taxas reinvestidas</h2><button type="button" data-close-panel>Fechar</button></div>
     <div class="pnl-scroll"><div class="contribution-grid" id="feeLots"></div>
     <p class="fee-lot-note">Estimativa bruta por lote. Cada lote usa a liquidez adicionada na entrada. Nas trocas de faixa, estimamos a parcela transferida pela proporção entre taxas e principal na saída, com preços horários. Um saque reduz a liquidez da posição inteira.</p>
     </div>
-  </dialog>
+    </div>
+  </div>
   <dialog id="networkDialog" class="pool-dialog lot-panel" aria-labelledby="networkTitle">
     <div class="ledger-heading"><h2 id="networkTitle">Gastos com taxas · rede</h2><button type="button" data-close-panel>Fechar</button></div>
     <div class="net-body">
@@ -2237,7 +2243,7 @@ body,button,input,select,textarea,dialog {
 
     function renderFeeLots() {
       const menu = $("feeLotMenu");
-      if (!menu.hasAttribute("open")) return;
+      if (menu.parentElement.hidden) return;
       const target = $("feeLots");
       const openLots = new Set([...target.querySelectorAll("details[open]")].map(d => d.dataset.signature));
       const events = ledgerState?.events || [];
@@ -2300,47 +2306,44 @@ body,button,input,select,textarea,dialog {
       target.replaceChildren(fragment);
     }
 
-    function dismissPanel(panel) {
-      if (panel.classList.contains("fallback")) {
-        panel.removeAttribute("open");
-        panel.classList.remove("fallback");
-        document.querySelector('[aria-controls="'+panel.id+'"]')?.focus({preventScroll:true});
-      } else if (panel.open) panel.close();
+    for (const close of document.querySelectorAll("dialog [data-close-panel]")) {
+      close.addEventListener("click", () => close.closest("dialog").close());
     }
-    for (const close of document.querySelectorAll("[data-close-panel]")) {
-      close.addEventListener("click", () => dismissPanel(close.closest("dialog")));
-    }
+    // Keep PNL panels independent of the browser's native dialog layer.
     for (const button of document.querySelectorAll(".lot-open")) {
       const panel = $(button.getAttribute("aria-controls"));
+      const layer = panel.parentElement;
+      const close = panel.querySelector("[data-close-panel]");
+      const background = document.querySelectorAll("body > main, body > header");
+      function dismiss() {
+        if (layer.hidden) return;
+        layer.hidden = true;
+        button.setAttribute("aria-expanded","false");
+        for (const el of background) el.inert = false;
+        button.focus({preventScroll:true});
+      }
+      function handleDismiss(event) {
+        if (event.target !== layer && !close.contains(event.target)) return;
+        if (event.cancelable) event.preventDefault();
+        event.stopPropagation();
+        dismiss();
+      }
+      layer.addEventListener("touchend", handleDismiss, {capture:true, passive:false});
+      layer.addEventListener("click", handleDismiss, true);
+      layer.addEventListener("keydown", event => {
+        if (event.key==="Escape") dismiss();
+      });
+      button.setAttribute("aria-expanded","false");
       button.addEventListener("click", () => {
-        if (panel.hasAttribute("open")) return;
-        try { panel.showModal(); }
-        catch {
-          panel.classList.add("fallback");
-          panel.setAttribute("open","");
-        }
-        panel.querySelector("[data-close-panel]").focus({preventScroll:true});
+        if (!layer.hidden) return;
+        layer.hidden = false;
+        button.setAttribute("aria-expanded","true");
+        for (const el of background) el.inert = true;
+        close.focus({preventScroll:true});
         panel.querySelector(".pnl-scroll").scrollTop = 0;
         if (panel.id === "feeLotMenu") renderFeeLots();
       });
-      panel.addEventListener("click", event => {
-        if (event.target !== panel) return;
-        const r=panel.getBoundingClientRect();
-        if (event.clientX<r.left || event.clientX>r.right || event.clientY<r.top || event.clientY>r.bottom)
-          dismissPanel(panel);
-      });
     }
-    document.addEventListener("keydown", event => {
-      const panel=document.querySelector(".pnl-panel.fallback[open]");
-      if (panel && event.key==="Escape") dismissPanel(panel);
-    });
-    document.addEventListener("click", event => {
-      const panel=document.querySelector(".pnl-panel.fallback[open]");
-      if (!panel || panel.contains(event.target)) return;
-      event.preventDefault();
-      event.stopPropagation();
-      dismissPanel(panel);
-    },true);
 
     function syncMetricSize() {
       const size = getComputedStyle($("ledgerReinvested")).fontSize;
