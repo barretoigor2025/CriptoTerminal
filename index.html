@@ -160,7 +160,7 @@
   .ind-menu::-webkit-scrollbar{width:8px}
   .ind-menu::-webkit-scrollbar-thumb{background:var(--hair-2);border-radius:5px}
   .ind-menu::-webkit-scrollbar-track{background:transparent}
-  .ind-menu[hidden], #holderRow[hidden]{display:none}
+  .ind-menu[hidden], #rpRow[hidden], #holderRow[hidden]{display:none}
   .ind-menu-title{
     font-family:"IBM Plex Mono",monospace;font-size:10.5px;letter-spacing:.6px;
     text-transform:uppercase;color:var(--muted-2);padding:5px 4px 8px 8px;
@@ -627,6 +627,11 @@
           <span class="ind-params">período <input type="number" id="emaLen" value="21" min="2" max="400"></span>
         </div>
 
+        <div class="ind-row" id="rpRow">
+          <label class="sw"><input type="checkbox" checked id="rpOn" aria-label="Realized Price BTC"><span></span></label>
+          <span class="ind-name"><span class="dotc" style="background:#e99c23"></span>Realized Price</span>
+          <span class="ind-params" id="rpStatus" title="≈ estimativa pelos fechamentos · ≥ histórico parcial">BTC</span>
+        </div>
         <div class="ind-row" id="holderRow">
           <label class="sw"><input type="checkbox" id="holderOn" aria-label="Preço realizado dos holders" aria-describedby="holderStatus"><span></span></label>
           <span class="ind-name"><span class="dotc" style="background:linear-gradient(90deg,#18a58b,#b069e0)"></span>Holders · LTH / STH</span>
@@ -1286,6 +1291,126 @@ const HOLDERS = {
 };
 HOLDERS.init();
 
+// Realized Price agregado do BTC, independente dos grupos LTH/STH.
+const RP = {
+  series:chart.addLineSeries({title:'Realized Price',color:'#e99c23',lineWidth:2,
+    priceLineVisible:true,lastValueVisible:true,crosshairMarkerVisible:false}),
+  rows:[], version:0, side:0, since:0,
+  level(t){
+    let a=0,b=this.rows.length;
+    while(a<b){const m=(a+b)>>1;if(this.rows[m].time<=t)a=m+1;else b=m;}
+    return this.rows[a-1]?.value;
+  },
+  async fetchRows(){
+    const key='ib_realized_btc_v1';
+    let cache;
+    try{cache=JSON.parse(localStorage.getItem(key));}catch{}
+    if(cache?.rows?.length && Date.now()-cache.at<3600000)return cache.rows;
+    try{
+      const r=await fetch('https://api.bitcoin-data.com/v1/realized-price',{signal:AbortSignal.timeout(12000)});
+      if(!r.ok)throw Error(r.status);
+      const rows=(await r.json()).map(x=>({time:Date.parse(x.d.slice(0,10)+'T00:00:00Z')/1000,
+        value:Number(x.realizedPrice??x.realized_price??x.rp??x.realizedPriceUsd??x.realizedPriceUSD??x.value)}))
+        .filter(x=>Number.isFinite(x.time)&&Number.isFinite(x.value)&&x.value>0).sort((a,b)=>a.time-b.time);
+      if(!rows.length)throw Error('Sem Realized Price');
+      try{localStorage.setItem(key,JSON.stringify({at:Date.now(),rows}));}catch{}
+      return rows;
+    }catch(e){if(cache?.rows?.length)return cache.rows;throw e;}
+  },
+  clear(){
+    this.version++;
+    this.active=false;this.fitted=false;
+    this.series.setData([]);
+    $('#rpRow').hidden=S.symbol!=='BTCUSDT';
+  },
+  plot(){
+    const points=[];
+    for(const c of S.candles){
+      const value=this.level(c.time);
+      if(value)points.push({time:c.time,value});
+    }
+    if(points.length)points.at(-1).value=this.value;
+    this.series.setData(points);
+  },
+  async start(){
+    const id=++this.version;
+    if(S.symbol!=='BTCUSDT'||!$('#rpOn').checked)return;
+    const status=$('#rpStatus');
+    status.textContent='Carregando…';
+    let rows;
+    try{ rows=await this.fetchRows(); }
+    catch{if(id===this.version)status.textContent='Dados indisponíveis';return;}
+    if(id!==this.version)return;
+    this.rows=rows;
+    this.value=rows.at(-1).value;
+    this.key='ib_rp_cross_'+S.source;
+    this.active=true;
+    this.side=0;this.since=0;this.pending=true;this.events=[];
+    status.textContent='BGeometrics · '+new Date(rows.at(-1).time*1000).toISOString().slice(0,10);
+    this.plot();this.label();if(!this.fitted){fitPriceOnce(chart);this.fitted=true;}
+    const src=SOURCES[S.source], now=Date.now()/1000;
+    let samples=new Map();
+    this.events.push([S.candles.at(-1).close,now]);
+    // Fechamentos históricos, refinados perto do presente.
+    for(const [tf,step] of [['1d',86400],['1h',3600],['1m',60]]){
+      if(id!==this.version)return;
+      try{
+        const bars=tf===S.tf?S.candles:await Promise.race([src.rest(tf,'BTCUSDT'),new Promise((_,reject)=>setTimeout(reject,8000))]);
+        for(const c of bars){
+          const end=c.time+step;
+          if(end<=now)samples.set(end,c.close);
+        }
+      }catch{}
+    }
+    if(id!==this.version)return;
+    let saved;
+    try{saved=JSON.parse(localStorage.getItem(this.key));}catch{}
+    if(saved?.at<=now)samples.set(saved.at,saved.price);
+    this.side=0;this.since=0;
+    for(const [t,p] of [...samples].sort(([a],[b])=>a-b)){
+      if(t===saved?.at){this.side=saved.side;this.since=saved.since;this.prefix=saved.prefix;}
+      else this.observe(p,this.level(t-1),t,true);
+    }
+    for(const [price,time] of this.events)this.observe(price,this.value,time,false);
+    this.events=[];
+    this.pending=false;
+    this.tick(S.candles.at(-1).close,true);
+  },
+  observe(price,value,time,historical){
+    const side=Math.sign(price-value);
+    if(!side||side===this.side)return;
+    this.prefix=!this.side?'≥ ':historical?'≈ ':'';
+    this.side=side;
+    this.since=side<0?time:0;
+  },
+  tick(price,force=false){
+    if(!this.active)return;
+    if(this.pending){this.events.push([price,Date.now()/1000]);return;}
+    const at=Date.now()/1000, old=this.side;
+    this.observe(price,this.value,at,false);
+    if(force||old!==this.side||at-this.savedAt>30){
+      this.savedAt=at;
+      const {side,since,prefix}=this;
+      try{localStorage.setItem(this.key,JSON.stringify({side,since,prefix,at,price}));}catch{}
+      this.label();
+    }
+  },
+  label(){
+    if(!this.active)return;
+    let title='Realized Price';
+    if(this.since){
+      const s=Math.max(0,Math.floor(Date.now()/1000-this.since));
+      const clock=[Math.floor(s/3600)%24,Math.floor(s/60)%60,s%60].map(x=>String(x).padStart(2,'0')).join(':');
+      title='RP · '+this.prefix+(s>=86400?Math.floor(s/86400)+'d ':'')+clock;
+    }
+    if(title!==this.title){this.series.applyOptions({title});this.title=title;}
+  }
+};
+$('#rpOn').onchange=()=>{RP.clear();RP.start();};
+setInterval(()=>RP.label(),1000);
+setInterval(()=>{if(S.symbol==='BTCUSDT'&&HOLDERS.candleSymbol===S.symbol&&$('#rpOn').checked)RP.start();},3600000);
+
+
 /* =========================================================================
    TEMA CLARO / ESCURO  — o botão sol/lua no topo troca a paleta inteira.
    O shell (CSS) troca via data-theme; o gráfico e a canvas de overlay leem
@@ -1719,6 +1844,7 @@ async function loadData(){
     ? 'liquidacoes-ao-vivo.html?asset=' + liquidationAsset
     : 'liquidacoes-ao-vivo.html';
   pauseSingle();
+  RP.clear();
   HOLDERS.refresh();
   LIQ_PROFILE.loadingChart();
   setStatus('', 'carregando…'); $('#banner').classList.remove('show');
@@ -1735,6 +1861,7 @@ async function loadData(){
     candleSeries.applyOptions({priceFormat:{type:'price', precision, minMove:10 ** -precision}});
     IVR.render();
     HOLDERS.candleSymbol = candleSymbol;
+    RP.start();
     HOLDERS.render();
     volSeries.setData(candles.map(c=>({time:c.time, value:c.volume, color:c.close>=c.open?'#26a69a55':'#ef535055'})));
     renderEMA();
@@ -1777,6 +1904,10 @@ function onLiveCandle(c, closed){
   else { return; }
 
   candleSeries.update(c);
+  if(RP.active && S.symbol==='BTCUSDT'){
+    if(!last||c.time>last.time)RP.plot();
+    RP.tick(c.close);
+  }
   if(IVR.cfg.on && IVR.cfg.thick) IVR.bands[arr.length-1] = IVR.volumeBand(arr, arr.length-1);
   IVR.computeRSI();
   volSeries.update({time:c.time, value:c.volume, color:c.close>=c.open?'#26a69a55':'#ef535055'});
