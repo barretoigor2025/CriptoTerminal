@@ -8,7 +8,7 @@
   <style>
     :root {
       color-scheme: dark;
-      --pool-font: "IBM Plex Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+      --pool-font: Roboto, "Segoe UI", "Helvetica Neue", Arial, sans-serif;
       --bg: #080a0e;
       --panel: #0f141b;
       --line: #232b37;
@@ -918,6 +918,23 @@
 .detail-grid .allocation-equivalents canvas{width:14px;height:14px}
 .detail-grid .allocation-equivalents{font-size:9px}
 }
+
+body,button,input,select,textarea,dialog {
+  font-variant-numeric: lining-nums tabular-nums;
+  font-feature-settings: "zero" 0, "tnum" 1;
+}
+.lot-open {touch-action:manipulation;position:relative;z-index:1}
+@media(min-width:700px) and (min-height:540px) {
+  .detail-grid .contributions {grid-template-columns:minmax(0,1fr) auto}
+  .lot-open {min-height:38px;padding:3px 6px;line-height:1.15}
+}
+.pnl-panel[open] {
+  display:flex;flex-direction:column;overflow:hidden;max-height:85vh;max-height:85dvh;
+}
+.pnl-panel .ledger-heading {position:relative;flex:none;padding:6px 10px}
+.pnl-panel .ledger-heading button {min-width:84px;min-height:46px;font-size:15px;font-weight:600}
+.pnl-scroll {min-height:0;overflow:auto;overscroll-behavior:contain;touch-action:pan-y}
+.pnl-panel.fallback {position:fixed;inset:0;margin:auto;height:fit-content;z-index:1001;box-shadow:0 0 0 100vmax #000a}
 </style></head>
 <body>
   <header>
@@ -1001,15 +1018,16 @@
     </div>
   </main>
 
-  <dialog class="pool-dialog lot-panel" id="depositMenu" aria-labelledby="depositMenuTitle">
+  <dialog class="pool-dialog lot-panel pnl-panel" id="depositMenu" aria-labelledby="depositMenuTitle">
     <div class="ledger-heading"><h2 id="depositMenuTitle">PNL dos aportes</h2><button type="button" data-close-panel>Fechar</button></div>
-    <div class="contribution-grid" id="externalLots"></div>
-    
+    <div class="pnl-scroll"><div class="contribution-grid" id="externalLots"></div>
+    </div>
   </dialog>
-  <dialog class="pool-dialog lot-panel" id="feeLotMenu" aria-labelledby="feeLotMenuTitle">
+  <dialog class="pool-dialog lot-panel pnl-panel" id="feeLotMenu" aria-labelledby="feeLotMenuTitle">
     <div class="ledger-heading"><h2 id="feeLotMenuTitle">PNL das taxas reinvestidas</h2><button type="button" data-close-panel>Fechar</button></div>
-    <div class="contribution-grid" id="feeLots"></div>
+    <div class="pnl-scroll"><div class="contribution-grid" id="feeLots"></div>
     <p class="fee-lot-note">Estimativa bruta por lote. Cada lote usa a liquidez adicionada na entrada. Nas trocas de faixa, estimamos a parcela transferida pela proporção entre taxas e principal na saída, com preços horários. Um saque reduz a liquidez da posição inteira.</p>
+    </div>
   </dialog>
   <dialog id="networkDialog" class="pool-dialog lot-panel" aria-labelledby="networkTitle">
     <div class="ledger-heading"><h2 id="networkTitle">Gastos com taxas · rede</h2><button type="button" data-close-panel>Fechar</button></div>
@@ -2219,7 +2237,7 @@
 
     function renderFeeLots() {
       const menu = $("feeLotMenu");
-      if (!menu.open) return;
+      if (!menu.hasAttribute("open")) return;
       const target = $("feeLots");
       const openLots = new Set([...target.querySelectorAll("details[open]")].map(d => d.dataset.signature));
       const events = ledgerState?.events || [];
@@ -2282,17 +2300,47 @@
       target.replaceChildren(fragment);
     }
 
+    function dismissPanel(panel) {
+      if (panel.classList.contains("fallback")) {
+        panel.removeAttribute("open");
+        panel.classList.remove("fallback");
+        document.querySelector('[aria-controls="'+panel.id+'"]')?.focus({preventScroll:true});
+      } else if (panel.open) panel.close();
+    }
     for (const close of document.querySelectorAll("[data-close-panel]")) {
-      close.addEventListener("click", () => close.closest("dialog").close());
+      close.addEventListener("click", () => dismissPanel(close.closest("dialog")));
     }
     for (const button of document.querySelectorAll(".lot-open")) {
+      const panel = $(button.getAttribute("aria-controls"));
       button.addEventListener("click", () => {
-        const panel = $(button.getAttribute("aria-controls"));
-        panel.showModal();
+        if (panel.hasAttribute("open")) return;
+        try { panel.showModal(); }
+        catch {
+          panel.classList.add("fallback");
+          panel.setAttribute("open","");
+        }
+        panel.querySelector("[data-close-panel]").focus({preventScroll:true});
+        panel.querySelector(".pnl-scroll").scrollTop = 0;
         if (panel.id === "feeLotMenu") renderFeeLots();
-        panel.scrollTop = 0;
+      });
+      panel.addEventListener("click", event => {
+        if (event.target !== panel) return;
+        const r=panel.getBoundingClientRect();
+        if (event.clientX<r.left || event.clientX>r.right || event.clientY<r.top || event.clientY>r.bottom)
+          dismissPanel(panel);
       });
     }
+    document.addEventListener("keydown", event => {
+      const panel=document.querySelector(".pnl-panel.fallback[open]");
+      if (panel && event.key==="Escape") dismissPanel(panel);
+    });
+    document.addEventListener("click", event => {
+      const panel=document.querySelector(".pnl-panel.fallback[open]");
+      if (!panel || panel.contains(event.target)) return;
+      event.preventDefault();
+      event.stopPropagation();
+      dismissPanel(panel);
+    },true);
 
     function syncMetricSize() {
       const size = getComputedStyle($("ledgerReinvested")).fontSize;
