@@ -2,7 +2,7 @@
   "version": 3,
   "position": "aTXd8GgJ46ynKksj3xuv5jbiLunkddB6JgBnJw8oAaN",
   "pool": "B5EwJVDuAauzUEEdwvbuXzbFFgEYnUqqS37TUM1c4PQA",
-  "updatedAt": "2026-12-13T01:05:48.211Z",
+  "updatedAt": "2026-12-16T18:38:36.744Z",
   "events": [
     {
       "id": "dWw6MsYZLkVqGe6adJbczK5G5emwd9jgComXUVyjPqEZee99f2qXc4fQKdB8EX61skTTyMc6bTnnVyBfs39VEet:9:0",
@@ -51,31 +51,77 @@
       "transactionFeeSol": 0.000016,
       "usd": 7.08374660775,
       "valuation": "Referência horária USD; estimativa"
+    },
+    {
+      "id": "3dUiUq164MrM1e9EtyMp48kQwmEp66ZmwRupnockXJExemTQ8CXRrA61hi8eD4tir7CxP7Q3o7dbjUuxSC7MSczJ:6:0",
+      "signature": "3dUiUq164MrM1e9EtyMp48kQwmEp66ZmwRupnockXJExemTQ8CXRrA61hi8eD4tir7CxP7Q3o7dbjUuxSC7MSczJ",
+      "slot": 482305767,
+      "time": 1797446077,
+      "order": 60000,
+      "kind": "fees",
+      "sol": 0.158277467,
+      "btc": 0.0002025,
+      "transactionFeeSol": 0.0000133,
+      "usd": 17.09622954044,
+      "valuation": "Referência horária USD; estimativa"
+    },
+    {
+      "id": "UzgtB7n4LBFAPnNipdEFMWB66GujeKkKpNPvod5XyeXyudusniACFtvNKAX9rdT9DsggHQUVATM9AX1PRfTusVj:4:0",
+      "signature": "UzgtB7n4LBFAPnNipdEFMWB66GujeKkKpNPvod5XyeXyudusniACFtvNKAX9rdT9DsggHQUVATM9AX1PRfTusVj",
+      "slot": 482305857,
+      "time": 1797446097,
+      "order": 40000,
+      "kind": "deposit",
+      "sol": 0.124654546,
+      "btc": 0.00020201,
+      "transactionFeeSol": 0.000013792,
+      "usd": 15.28250789272,
+      "valuation": "Referência horária USD; estimativa"
+    },
+    {
+      "id": "63fgVc8t1DL6ciGR2tJ995SwnJCTwpyGmthGMPHF2Rok9daSRCHVWqF48aMDKb7iwQ63NUwjgXrCFzv2AjEp88bh:8:0",
+      "signature": "63fgVc8t1DL6ciGR2tJ995SwnJCTwpyGmthGMPHF2Rok9daSRCHVWqF48aMDKb7iwQ63NUwjgXrCFzv2AjEp88bh",
+      "slot": 482305946,
+      "time": 1797446117,
+      "order": 80000,
+      "kind": "deposit",
+      "sol": 0.014725159,
+      "btc": 0.00002385,
+      "transactionFeeSol": 0.000016481,
+      "usd": 1.80473297788,
+      "valuation": "Referência horária USD; estimativa"
     }
   ],
   "signatures": [
     "dWw6MsYZLkVqGe6adJbczK5G5emwd9jgComXUVyjPqEZee99f2qXc4fQKdB8EX61skTTyMc6bTnnVyBfs39VEet",
     "3h93RTTWmSgeNM48A27XE2gURk55ip3ZJ6zk4XyZFzb3s2Kw7HJFj2Q9hnqPBeQ2TqWXHU2P4XtgkNkyawBvUngP",
     "4Tz95pXfaFRgn4nqvS969bNrhuwTk7ori71QjTVBkTcaNZ5hn2fFokDmvptgbYftNApYwjp5w4M8SuDycUG88bAH",
-    "3utqK4mVB3CxFuCdfghmm3imUVS6HND7TSE1gkG9skVszhG4D2pSniPTe5jp9w46euKEn2fZuB7XLAHAPYKpwNMq"
+    "3utqK4mVB3CxFuCdfghmm3imUVS6HND7TSE1gkG9skVszhG4D2pSniPTe5jp9w46euKEn2fZuB7XLAHAPYKpwNMq",
+    "3dUiUq164MrM1e9EtyMp48kQwmEp66ZmwRupnockXJExemTQ8CXRrA61hi8eD4tir7CxP7Q3o7dbjUuxSC7MSczJ",
+    "UzgtB7n4LBFAPnNipdEFMWB66GujeKkKpNPvod5XyeXyudusniACFtvNKAX9rdT9DsggHQUVATM9AX1PRfTusVj",
+    "63fgVc8t1DL6ciGR2tJ995SwnJCTwpyGmthGMPHF2Rok9daSRCHVWqF48aMDKb7iwQ63NUwjgXrCFzv2AjEp88bh"
   ],
   "prices": {
     "1797123600": {
       "sol": 57.35,
       "btc": 47743.48
+    },
+    "1797444000": {
+      "sol": 53.32,
+      "btc": 42750
     }
   },
   "summary": {
-    "collectedSol": 0.062250188,
-    "collectedBtc": 0.0000733,
-    "collectedUsd": 7.0696453658000005,
-    "depositedSol": 0.074875241,
-    "depositedBtc": 0.00005843,
-    "depositedUsd": 7.08374660775,
+    "collectedSol": 0.220527655,
+    "collectedBtc": 0.0002758,
+    "collectedUsd": 24.16587490624,
+    "depositedSol": 0.214254946,
+    "depositedBtc": 0.00028429000000000003,
+    "depositedUsd": 24.17098747835,
     "externalCapitalUsd": 0,
     "withdrawnUsd": 0,
-    "netFlowUsd": -0.014101241949999732,
-    "reinvestmentCompatibleUsd": 7.0696453658000005,
+    "netFlowUsd": -0.005112572110002045,
+    "reinvestmentCompatibleUsd": 24.156886236400002,
     "unpriced": 0
   },
   "opening": {
