@@ -962,7 +962,7 @@ body.recovery-open>header{display:none}
 .rec-line span{color:#aabaca}.rec-line b{text-align:right;overflow-wrap:anywhere}
 .rec-progress{height:5px;background:#29313b;border-radius:9px;overflow:hidden}
 .rec-progress i{height:100%;display:block;border-radius:9px;transition:width .2s}
-.rec-sol{color:#70b7ff}.rec-btc{color:#f5a33b}.rec-green{color:#63d7ae}.rec-neg{color:#f17e88}.rec-yen{color:#f4cf55;font-size:11px}
+.rec-fee-separator{border-top:1px solid var(--line);padding-top:8px;font-weight:700;letter-spacing:.04em}.rec-fee-card .rec-line{align-items:baseline}.rec-fee-card .rec-line span{flex:1 1 130px}.rec-fee-card .rec-line b{flex:0 0 auto;white-space:nowrap}.rec-sol{color:#70b7ff}.rec-btc{color:#f5a33b}.rec-green{color:#63d7ae}.rec-neg{color:#f17e88}.rec-yen{color:#f4cf55;font-size:11px}
 .rec-break{display:grid;grid-template-columns:1fr 1fr;gap:5px}
 .rec-break>div{display:grid;gap:2px;min-width:0;background:#0a1017;border-radius:6px;padding:6px;text-align:center}
 .rec-break b{overflow-wrap:anywhere;font-size:clamp(12px,1.8vw,20px)}
@@ -1065,7 +1065,7 @@ body.recovery-open>header{display:none}
 <div class="rec-summary">
 <article class="rec-card"><h2>Capital do ciclo</h2><div class="rec-main" id="recBasis">—</div><div class="rec-yen" id="recBasisYen">—</div><div class="rec-line"><span>Capital anterior</span><b id="recBase">—</b></div><div class="rec-line"><span>Aporte #1 · custo → retorno</span><b id="recLot1">—</b></div><div class="rec-line"><span>Aporte #2 · custo → retorno</span><b id="recLot2">—</b></div><div class="rec-line"><span>PNL atual da posição</span><b id="recPnl">—</b></div><div class="rec-line"><span>Falta recuperar</span><b id="recMissing">—</b></div></article>
 <article class="rec-card"><h2>Se ambos voltarem à entrada</h2><div class="rec-main" id="recValue">—</div><div class="rec-yen" id="recValueYen">—</div><div class="rec-line"><span>PNL projetado</span><b id="recProjectedPnl">—</b></div><div class="rec-line"><span>Sem reinvestir taxas</span><b id="recWithout">—</b></div><div class="rec-line"><span>Se ficar 100% WBTC</span><b id="recAllBtc">—</b></div><div class="rec-line"><span>PNL nesse cenário</span><b id="recAllPnl">—</b></div><div class="rec-note" id="recAllThreshold">—</div></article>
-<article class="rec-card"><h2>Impacto das taxas reinvestidas</h2><div class="rec-main rec-green" id="recFeeAtEntry">—</div><div class="rec-yen" id="recFeeYen">—</div><div class="rec-line"><span>Taxas reinvestidas neste ciclo</span><b id="recFeesCost">—</b></div><div class="rec-line"><span>Valor hoje</span><b id="recFeesNow">—</b></div><div class="rec-line"><span>Variação das taxas vs. reinvestido</span><b id="recFeesGain">—</b></div><div class="rec-line"><span>Valor das taxas no PNL zero¹</span><b id="recFeesZero">—</b></div><div class="rec-line"><span>Capital recuperado mais cedo</span><b id="recFeesImpact">—</b></div></article>
+<article class="rec-card rec-fee-card"><h2>Impacto das taxas reinvestidas</h2><div class="rec-caption">Valor atual das taxas dentro da pool (est.)</div><div class="rec-main" id="recFeeAtEntry">—</div><div class="rec-yen" id="recFeeYen">—</div><div class="rec-line"><span>Total reinvestido neste ciclo</span><b id="recFeesCost">—</b></div><div class="rec-line"><span>PNL atual das próprias taxas</span><b id="recFeesGain">—</b></div><div class="rec-caption rec-fee-separator">PROJEÇÕES · NÃO REALIZADAS</div><div class="rec-line"><span>Valor das taxas se BTC e SOL voltarem à entrada</span><b id="recFeesNow">—</b></div><div class="rec-line"><span>Valor das taxas no PNL zero¹</span><b id="recFeesZero">—</b></div><div class="rec-line"><span>PNL da pool sem essas taxas, no mesmo ponto¹</span><b id="recFeesImpact">—</b></div><p class="rec-note">As taxas já fazem parte da liquidez. No PNL zero, elas compensam parte da perda do capital; não representam lucro adicional.</p></article>
 </div>
 <div class="rec-note" id="recVerifyStatus" role="status">A cotação USD histórica é uma referência de mercado; o swap on-chain confirma a relação SOL/WBTC, não dois preços independentes em dólar.</div>
 <p class="rec-note">¹ BTC e SOL sobem na mesma proporção a partir do preço atual, mantendo o par. ² A outra moeda fica no preço atual; se o range converter todo o capital para ela, pode não haver solução. Projeções da liquidez da faixa atual, sem novas taxas, saques, aportes, gastos de saída ou mudanças de range. Aporte e taxas não são somados de novo à posição. As parcelas dos aportes e das taxas antigas são estimadas após cada migração. A coleta do ciclo anterior (US$ 4,48) já está no capital de abertura.</p>
@@ -2783,11 +2783,11 @@ body.recovery-open>header{display:none}
       recText("recWithout",entry&&entry.fees!==null?recUsd(entry.value-entry.fees):"—");
       recText("recAllBtc",recUsd(allBtc?.value));recTone("recAllPnl",allBtc?allBtc.value-basis:null);
       recText("recAllThreshold",solToAllBtc?"SOL ≥ "+recUsd(solToAllBtc)+" com BTC a "+recUsd(recEntry.btc)+" · faixa atual":"—");
-      recText("recFeeAtEntry",recUsd(entry?.fees));recText("recFeeYen",recYen(entry?.fees));
-      recText("recFeesCost",recUsd(model?.feeCost));recText("recFeesNow",recUsd(current?.fees));
-      recTone("recFeesGain",entry?.fees!=null?entry.fees-model.feeCost:null);
+      recText("recFeeAtEntry",recUsd(current?.fees));recText("recFeeYen",recYen(current?.fees));
+      recText("recFeesCost",recUsd(model?.feeCost));recText("recFeesNow",recUsd(entry?.fees));
+      recTone("recFeesGain",current?.fees!=null?current.fees-model.feeCost:null);
       const zeroFees=model?.share!=null?basis*model.share:null;
-      recText("recFeesZero",recUsd(zeroFees));recText("recFeesImpact",zeroFees!=null?recUsd(zeroFees)+" de perda evitada":"—");
+      recText("recFeesZero",recUsd(zeroFees));recTone("recFeesImpact",zeroFees!=null?-zeroFees:null);
     }
     function recSwitch(show){
       $("poolOverview").hidden=show;$("recoveryPage").hidden=!show;
