@@ -1017,6 +1017,75 @@ body.recovery-open>header{display:none}
 #fedStrategy[hidden],#fedPredictions[hidden],#fedCmeReference[hidden]{display:none!important}
 @media(max-width:760px){.fed-top{grid-template-columns:1fr}.fed-body{display:flex;flex-direction:column}.fed-body>.fed-panel{width:100%}.fed-calendar-panel{order:1}.fed-panel{padding:9px}.fed-row{grid-template-columns:minmax(77px,1.05fr) minmax(55px,.85fr) minmax(60px,.85fr) minmax(47px,.6fr);gap:4px}.fed-scenario{font-size:12px}.fed-diff{font-size:11px}.fed-pct b{font-size:18px}.fed-source-notes{gap:5px}.fed-date{font-size:22px}.fed-clock strong{font-size:22px}.fed-row.fed-th{font-size:10px}.fed-clock div{padding:4px 6px}}
 @media(max-width:355px){.fed-row{grid-template-columns:minmax(70px,1fr) minmax(50px,.85fr) minmax(50px,.85fr) minmax(36px,.5fr)}.fed-pct b{font-size:15px}.fed-diff{font-size:10px}.fed-button{padding:6px 7px}.fed-scenario small{font-size:10px}}
+
+/* Compact Fed panel; all significant data stays above the optional details. */
+#fedPage{padding:6px 8px}
+.fed-wrap{max-width:1040px;gap:6px}
+.fed-header{gap:6px}
+.fed-header h1{font-size:18px}
+.fed-panel{padding:8px;gap:6px;border-radius:8px}
+.fed-top{grid-template-columns:minmax(0,1.6fr) minmax(0,1fr);gap:6px}
+.fed-next{flex-wrap:nowrap;gap:6px}
+.fed-date{font-size:clamp(16px,2vw,22px);line-height:1.18}
+.fed-clock{grid-template-columns:repeat(4,minmax(32px,1fr));gap:3px}
+.fed-clock div{padding:3px 4px}
+.fed-clock strong{font-size:clamp(18px,2.4vw,23px);min-width:24px;font-variant-numeric:tabular-nums}
+.fed-clock span{font-size:10px}
+.fed-rate{font-size:clamp(19px,2.4vw,25px);line-height:1.2}
+.fed-body{display:block}
+.fed-titleline{gap:4px}
+.fed-selectline{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+.fed-selectline label{font-size:12px;color:#aabaca;font-weight:600}
+#fedCalendar{display:block;min-width:0;max-width:100%;flex:1;background:#0a1017;border:1px solid #3a5063;border-radius:6px;color:var(--text);padding:6px 7px;font-size:13px;min-height:34px}
+.fed-compare{gap:5px}
+.fed-lead{grid-template-columns:1fr auto;align-items:center;padding:6px 8px;gap:1px 5px}
+.fed-lead h3{font-size:12px}
+.fed-lead strong{grid-column:2;grid-row:1/3;font-size:clamp(21px,3vw,30px);font-variant-numeric:tabular-nums}
+.fed-lead b{grid-column:1/-1;font-size:12px}
+.fed-lead .fed-caption{font-size:11px;line-height:1.15}
+.fed-row{padding:4px 1px;gap:6px;grid-template-columns:minmax(78px,1.1fr) minmax(60px,1fr) minmax(66px,1fr) minmax(36px,.55fr)}
+.fed-row.fed-th{padding:3px 1px}
+.fed-scenario small{margin-top:1px;font-size:10px}
+.fed-pct{gap:2px}
+.fed-pct b{font-size:clamp(16px,2vw,21px);font-variant-numeric:tabular-nums}
+.fed-bar{height:3px}
+.fed-button{min-height:34px;padding:5px 8px}
+.fed-status{margin:0;font-size:11px}
+.fed-details{border-top:1px solid var(--line);padding-top:4px;font-size:12px;color:#aabaca}
+.fed-details summary{cursor:pointer;padding:3px 0;font-weight:600}
+.fed-details[open] summary{margin-bottom:6px}
+.fed-details-content{display:grid;gap:6px}
+.fed-source-notes{font-size:12px}
+@media(max-width:760px){
+  #fedPage{padding:5px}
+  .fed-header h1{font-size:17px}
+  .fed-top{grid-template-columns:1fr;gap:4px}
+  .fed-date{font-size:16px}
+  .fed-next{gap:4px}
+  .fed-clock strong{font-size:18px}
+  .fed-clock div{padding:2px 3px}
+  .fed-rate-group{flex-wrap:nowrap}
+  .fed-rate-group>div:first-child{display:flex;align-items:center;flex-wrap:wrap;gap:2px 7px}
+  .fed-rate-group>div:first-child .fed-meta{width:100%;font-size:10px}
+  .fed-rate-group>div:last-child{text-align:right}
+  .fed-rate{font-size:20px;white-space:nowrap}
+  .fed-rate-group>div:last-child .fed-link{font-size:10px}
+  .fed-panel{padding:7px;gap:5px}
+  .fed-lead{padding:5px;gap:2px}
+  .fed-lead strong{font-size:22px}
+  .fed-lead .fed-caption{font-size:10px}
+  .fed-row{gap:4px}
+  .fed-selectline{flex-wrap:nowrap}
+  .fed-selectline label{white-space:nowrap}
+}
+@media(max-width:355px){
+  .fed-next{flex-wrap:wrap}
+  .fed-lead{grid-template-columns:1fr}
+  .fed-lead strong{grid-column:1;grid-row:auto}
+  .fed-lead .fed-caption{display:block}
+  .fed-row{grid-template-columns:minmax(72px,1.1fr) minmax(48px,.9fr) minmax(58px,1fr) minmax(34px,.5fr)}
+  .fed-pct b{font-size:15px}
+}
 </style>
 </head>
 <body>
@@ -1114,24 +1183,24 @@ body.recovery-open>header{display:none}
 </div></section>
 <section id="fedPage" role="tabpanel" aria-labelledby="fedTab" hidden>
   <div class="fed-wrap">
-    <div class="fed-header"><div><h1>Fed · Política monetária</h1><p class="fed-meta">Reuniões FOMC · Horário do Japão (JST)</p></div><div class="fed-controls"><button type="button" class="fed-button" id="fedRefresh">Atualizar Polymarket</button><a class="fed-button" href="https://www.federalreserve.gov/newsevents/pressreleases/monetary20261112a.htm" target="_blank" rel="noopener noreferrer">Calendário oficial</a></div></div>
+    <div class="fed-header"><h1>Fed · FOMC <span class="fed-meta">JST</span></h1><button type="button" class="fed-button" id="fedRefresh">Atualizar Polymarket</button></div>
     <div class="fed-top">
       <article class="fed-panel"><div class="fed-next"><div><div class="fed-caption">Próxima decisão de juros</div><div class="fed-date" id="fedNextDate">—</div><p class="fed-meta" id="fedNextET">—</p></div><div class="fed-clock" aria-label="Tempo até a próxima decisão"><div><strong id="fedDays">—</strong><span>dias</span></div><div><strong id="fedHours">—</strong><span>horas</span></div><div><strong id="fedMins">—</strong><span>min</span></div><div><strong id="fedSecs">—</strong><span>seg</span></div></div></div></article>
       <article class="fed-panel"><div class="fed-rate-group"><div><div class="fed-caption" id="fedRateLabel">Taxa-alvo Fed Funds</div><div class="fed-rate">4,00–4,25%</div><p class="fed-meta">Referência oficial · 09/12/2026</p></div><div><div class="fed-increase" style="font-size:19px;font-weight:700">+25 bps</div><a class="fed-link fed-meta" href="https://www.federalreserve.gov/newsevents/pressreleases/monetary20261209a.htm" target="_blank" rel="noopener noreferrer">Comunicado de referência</a></div></div></article>
     </div>
     <div class="fed-body">
-      <article class="fed-panel fed-calendar-panel"><div class="fed-titleline"><h2>Calendário de decisões</h2><span class="fed-meta">2027–28</span></div><div id="fedCalendar" class="fed-calendar"></div><p class="fed-meta">Calendário revisado em 12/11/2026. Outubro: reunião de estratégia, sem decisão programada. Datas sujeitas a alteração.</p></article>
-      <article class="fed-panel"><div class="fed-titleline"><div><h2>Probabilidades de juros</h2><p class="fed-date" style="font-size:16px" id="fedSelectedDate">—</p></div><span id="fedSelectedRemain" class="fed-state"></span></div>
+      
+      <article class="fed-panel"><div class="fed-selectline"><label for="fedCalendar">Reunião</label><select id="fedCalendar" aria-label="Selecionar reunião do Fed"></select></div><div class="fed-titleline"><h2>Probabilidades de juros</h2><span id="fedSelectedDate" class="fed-meta" hidden>—</span><span id="fedSelectedRemain" class="fed-state"></span></div>
         <div id="fedStrategy" hidden><p class="fed-meta">Reunião de estratégia monetária. Não há anúncio de taxa de juros programado.</p></div>
-        <div id="fedPredictions" style="display:grid;gap:8px">
-          <div class="fed-compare"><div class="fed-lead"><h3>CME FedWatch</h3><div class="fed-caption" id="fedCmeLeadLabel">Dados disponíveis</div><strong id="fedCmeLead">—</strong><b id="fedCmeTop">—</b></div><div class="fed-lead"><h3>Polymarket</h3><div class="fed-caption">Maior probabilidade disponível</div><strong id="fedPolyLead">—</strong><b id="fedPolyTop">—</b></div></div>
+        <div id="fedPredictions" style="display:grid;gap:5px">
+          <div class="fed-compare"><div class="fed-lead"><h3>CME FedWatch</h3><div class="fed-caption" id="fedCmeLeadLabel">Dados disponíveis</div><strong id="fedCmeLead">—</strong><b id="fedCmeTop">—</b></div><div class="fed-lead"><h3>Polymarket</h3><div class="fed-caption">Consulta a cada 5s</div><strong id="fedPolyLead">—</strong><b id="fedPolyTop">—</b></div></div>
           <div class="fed-grid" role="table" aria-label="Probabilidades por cenário"><div class="fed-row fed-th" role="row"><div role="columnheader">Decisão / bps</div><div role="columnheader">CME</div><div role="columnheader">Polymarket</div><div role="columnheader" title="Diferença em pontos percentuais">Dif. p.p.</div></div><div id="fedRows" role="rowgroup"></div></div>
-          <div class="fed-source-notes"><p id="fedCmeNote"></p><p id="fedPolyNote"></p></div>
+          <p id="fedStatus" class="fed-status"></p>
+          <details class="fed-details"><summary>Fontes, dados CME e detalhes</summary><div class="fed-details-content"><div class="fed-source-notes"><p id="fedCmeNote"></p><p id="fedPolyNote"></p></div>
           <div class="fed-controls"><a class="fed-button" href="https://www.cmegroup.com/markets/interest-rates/cme-fedwatch-tool.html" target="_blank" rel="noopener noreferrer">Ver CME</a><button class="fed-button" type="button" id="fedEditCme">Atualizar CME manual</button><a class="fed-button" id="fedCmeReference" href="https://www.reuters.com/world/africa/dollar-holds-near-21-month-high-focus-turns-ecb-boe-meetings-2026-12-17/" target="_blank" rel="noopener noreferrer" hidden>Fonte da referência</a><a class="fed-button" id="fedPolyLink" href="https://polymarket.com/predictions/fomc" target="_blank" rel="noopener noreferrer">Ver Polymarket</a></div>
-          <p id="fedStatus" class="fed-status" role="status"></p>
-          <p class="fed-meta" id="fedCompareNote"></p>
+          <p class="fed-meta" id="fedCompareNote"></p><p class="fed-meta">25 bps = 0,25 p.p. · Previsões não garantem o resultado. Reação do BTC/SOL depende também da surpresa frente ao mercado.</p></div></details>
         </div>
-        <p class="fed-meta">25 bps = 0,25 ponto percentual; 50 bps = 0,50 p.p. · Previsões não garantem o resultado. Juros mais altos podem pressionar ativos de risco; a reação do BTC/SOL depende também da surpresa frente ao preço de mercado.</p>
+        <p class="fed-meta"><a class="fed-link" href="https://www.federalreserve.gov/newsevents/pressreleases/monetary20261112a.htm" target="_blank" rel="noopener noreferrer">Calendário oficial</a> · Datas sujeitas a alteração.</p>
       </article>
     </div>
   </div>
@@ -3432,14 +3501,15 @@ function cmeFor(m){const own=manual[m.id];if(own&&typeof own==='object')return {
 function polyFor(m){const cache=caches.get(m.id);if(cache)return cache;return {values:m.values||{},slug:m.slug,stamp:m.values?'API pública consultada em 17/12/2026 · registro salvo':'Mercado ainda não verificado.',initial:true}}
 const pct=v=>v==null?'—':fmt.format(v)+'%';const duration=(date)=>{let s=Math.max(0,Math.floor((Date.parse(date)-Date.now())/1000));return [Math.floor(s/86400),Math.floor(s%86400/3600),Math.floor(s%3600/60),s%60]};
 function shortRemain(m){if(m.strategy)return 'Estratégia';if(Date.parse(m.at)<=Date.now())return 'Encerrada';const [d,h,min]=duration(m.at);return d+'d '+h+'h '+min+'m'}
-function renderCalendar(){const holder=el('fedCalendar');holder.replaceChildren();for(const m of meetings){const b=document.createElement('button');b.type='button';b.className='fed-meeting';b.dataset.strategy=String(!!m.strategy);b.setAttribute('aria-pressed',String(m.id===selected));const date=document.createElement('strong');date.textContent=m.strategy?'26–27':jst(m,{day:'2-digit',month:'2-digit'});const info=document.createElement('div');const title=document.createElement('strong');title.style.fontSize='13px';title.textContent=m.strategy?'Sem decisão':jst(m,{hour:'2-digit',minute:'2-digit',hourCycle:'h23'})+' JST';const sub=document.createElement('small');sub.textContent=m.et+' · EUA';info.append(title,sub);const r=document.createElement('span');r.className='fed-remain';r.id='fedRemain-'+m.id;r.textContent=shortRemain(m);b.append(date,info,r);b.addEventListener('click',()=>{selected=m.id;followNext=selected===nextMeeting()?.id;renderCalendar();render();refresh(false)});holder.append(b)}}
+function renderCalendar(){const holder=el('fedCalendar');holder.replaceChildren();for(const m of meetings){const option=document.createElement('option');option.value=m.id;option.textContent=m.strategy?'26–27/10/2027 · Estratégia (sem decisão)':timestamp(m.at);holder.append(option)}holder.value=selected}
+el('fedCalendar').addEventListener('change',()=>{selected=el('fedCalendar').value;followNext=selected===nextMeeting()?.id;render();tick();refresh(true)});
 function tick(){const n=nextMeeting();if(n){el('fedNextDate').textContent=timestamp(n.at);el('fedNextET').textContent=n.et+' · EUA';const d=duration(n.at);['fedDays','fedHours','fedMins','fedSecs'].forEach((id,i)=>el(id).textContent=i===0?String(d[i]):String(d[i]).padStart(2,'0'));if(followNext&&selected!==n.id){selected=n.id;renderCalendar();render();refresh(false)}}else{el('fedNextDate').textContent='Aguardando novas datas';el('fedNextET').textContent='Consulte o calendário oficial.';['fedDays','fedHours','fedMins','fedSecs'].forEach(id=>el(id).textContent='—')}for(const m of meetings){const target=el('fedRemain-'+m.id);if(target)target.textContent=shortRemain(m)}el('fedSelectedRemain').textContent=shortRemain(active());el('fedRateLabel').textContent=Date.now()>Date.parse(meetings[0].at)?'Taxa-alvo · referência histórica':'Taxa-alvo Fed Funds';}
 function lead(values,amountId,scenarioId){const top=Object.entries(values).sort((a,b)=>b[1]-a[1])[0];const amount=el(amountId),scenario=el(scenarioId);amount.textContent=top?pct(top[1]):'—';scenario.textContent=top?keyInfo(top[0]).label:'Dados indisponíveis';amount.className=top?keyInfo(top[0]).tone:'';scenario.className=top?keyInfo(top[0]).tone:''}
 function percentCell(value,key){const box=document.createElement('div');box.className='fed-pct '+keyInfo(key).tone;box.setAttribute('role','cell');const b=document.createElement('b');b.textContent=pct(value);if(value==null)b.style.color='#778697';const bar=document.createElement('div');bar.className='fed-bar';const i=document.createElement('i');i.style.width=(value??0)+'%';bar.append(i);box.append(b,bar);return box}
 function render(){const m=active(),isUpcoming=m.id===nextMeeting()?.id,expired=!m.strategy&&Date.parse(m.at)<=Date.now();el('fedSelectedDate').textContent=m.strategy?'26–27/10/2027 · EUA':timestamp(m.at);el('fedStrategy').hidden=!m.strategy;el('fedPredictions').hidden=!!m.strategy;el('fedRefresh').disabled=!!m.strategy||expired||busy.has(m.id);if(m.strategy)return;
   const c=cmeFor(m),p=polyFor(m),cv=c.values,pv=cleanValues(p.values);
   lead(cv,'fedCmeLead','fedCmeTop');lead(pv,'fedPolyLead','fedPolyTop');
-  el('fedCmeLeadLabel').textContent=c.partial?'Dados parciais disponíveis':'Maior probabilidade disponível';
+  el('fedCmeLeadLabel').textContent=c.manual?'Manual'+(c.partial?' · parcial':''):c.partial?'Referência parcial':'Referência / manual';
   el('fedCmeReference').hidden=m.id!=='2027-01-27'||!!c.manual;el('fedCmeNote').textContent='CME · '+c.stamp+(c.manual?' · dado manual':'')+(c.partial?' · demais cenários não confirmados.':'');
   el('fedPolyNote').textContent='Polymarket · '+p.stamp+(expired?' · histórico, reunião já encerrada.':'');
   el('fedPolyLink').href=p.slug?'https://polymarket.com/event/'+p.slug:'https://polymarket.com/predictions/fomc';
@@ -3448,11 +3518,11 @@ function render(){const m=active(),isUpcoming=m.id===nextMeeting()?.id,expired=!
   const keys=new Set(Object.keys(pv).length?Object.keys(pv):common);for(const k of Object.keys(cv))keys.add(k);keys.add('hold:0');
   for(const k of [...keys].sort((a,b)=>sortKey(b)-sortKey(a))){const info=keyInfo(k),row=document.createElement('div');row.className='fed-row';row.setAttribute('role','row');const name=document.createElement('div');name.className='fed-scenario '+info.tone;name.setAttribute('role','cell');name.textContent=info.label;const small=document.createElement('small');small.textContent=info.pp;name.append(small);const diff=document.createElement('div');diff.className='fed-diff';diff.setAttribute('role','cell');diff.textContent=isUpcoming&&cv[k]!=null&&pv[k]!=null?fmt.format(Math.abs(cv[k]-pv[k])):'—';row.append(name,percentCell(cv[k],k),percentCell(pv[k],k),diff);rows.append(row)}
   el('fedCompareNote').textContent=isUpcoming?'Diferença = |CME − Polymarket|, apenas onde os dois dados estão disponíveis. Horários das fontes podem divergir. Os preços YES do Polymarket podem não totalizar exatamente 100%.':'CME mostra a taxa final em relação à taxa vigente na referência; Polymarket mostra a mudança daquela reunião. Em datas distantes, não são diretamente comparáveis; diferenças não calculadas.';
-  const status=el('fedStatus');status.textContent=busy.has(m.id)?'Consultando API do Polymarket…':p.status||(expired?'Mercado encerrado.':'Atualização automática ao abrir a aba e a cada 2 minutos. CME via referência/manual.');status.dataset.state=busy.has(m.id)?'':p.ok?'ok':p.status?'error':'';
+  const status=el('fedStatus');status.textContent=expired?'Mercado encerrado.':p.ok?'Polymarket · '+(p.updatedAt?new Date(p.updatedAt).toLocaleTimeString('pt-BR',{timeZone:'Asia/Tokyo',hour12:false})+' JST':'última consulta')+' · auto 5s':p.status||'Polymarket · aguardando consulta (auto 5s)';status.dataset.state=p.ok?'ok':p.status?'error':'';
 }
-async function refresh(force){const m=active();if(m.strategy||Date.parse(m.at)<=Date.now()||el('fedPage').hidden||busy.has(m.id))return;const previous=caches.get(m.id);if(!force&&previous&&Date.now()-previous.checked<60000)return;
-  busy.add(m.id);render();
-  try{const event=await loadEvent(m);if(!event)throw Error('Sem mercado confirmado');const values=parseEvent(event);caches.set(m.id,{values,slug:event.slug,stamp:timestamp(Date.now())+' · preços YES da API',checked:Date.now(),ok:true,status:'Polymarket atualizado pela API.'})}
+async function refresh(force){const m=active();if(m.strategy||Date.parse(m.at)<=Date.now()||el('fedPage').hidden||busy.has(m.id))return;const previous=caches.get(m.id);if(!force&&previous&&Date.now()-previous.checked<5000)return;
+  busy.add(m.id);el('fedRefresh').disabled=true;if(!previous)el('fedStatus').textContent='Consultando Polymarket…';
+  try{const event=await loadEvent(m);if(!event)throw Error('Sem mercado confirmado');const values=parseEvent(event);caches.set(m.id,{values,slug:event.slug,stamp:timestamp(Date.now())+' · preços YES da API',updatedAt:Date.now(),checked:Date.now(),ok:true,status:'Polymarket atualizado pela API.'})}
   catch(error){const old=previous||polyFor(m);caches.set(m.id,{...old,checked:Date.now(),ok:false,status:Object.keys(old.values||{}).length?'Não foi possível atualizar; exibindo último registro conhecido.':'Mercado não localizado ou API indisponível; nenhum valor presumido.'})}
   finally{busy.delete(m.id);if(selected===m.id)render()}
 }
@@ -3467,9 +3537,10 @@ el('fedAddCme').addEventListener('click',()=>{editRow('',null);el('fedEditFields
 el('fedResetCme').addEventListener('click',()=>{if(editMeeting){delete manual[editMeeting];safeStore.write(manual)}closeEdit();render()});
 el('fedEditForm').addEventListener('submit',e=>{e.preventDefault();const values={};let blank=false;const status=el('fedFormStatus');for(const row of el('fedEditFields').children){const raw=row.querySelector('[data-value]').value;if(raw===''){blank=true;continue}const key=textToKey(row.querySelector('[data-key]').value),p=Number(raw);if(!key||values[key]!=null||!Number.isFinite(p)||p<0||p>100){status.textContent='Confira os pontos-base, as probabilidades e os cenários repetidos.';return}values[key]=p}const sum=Object.values(values).reduce((a,b)=>a+b,0);if(!Object.keys(values).length||sum>100.5||(!blank&&Math.abs(sum-100)>.5)){status.textContent='A distribuição completa deve somar aproximadamente 100%. Confira os valores.';return}manual[editMeeting]={values,stamp:timestamp(Date.now())+' · inserção manual',partial:Math.abs(sum-100)>.5};const persisted=safeStore.write(manual);closeEdit();render();if(!persisted)el('fedStatus').textContent='Dados mantidos nesta sessão; armazenamento local indisponível.'});
 el('fedRefresh').addEventListener('click',()=>refresh(true));
-document.addEventListener('pool-fed-open',()=>{if(followNext&&nextMeeting())selected=nextMeeting().id;renderCalendar();render();tick();refresh(false)});
+document.addEventListener('pool-fed-open',()=>{if(followNext&&nextMeeting())selected=nextMeeting().id;renderCalendar();render();tick();refresh(true)});
 setInterval(()=>{if(!el('fedPage').hidden)tick()},1000);
-setInterval(()=>{if(!el('fedPage').hidden)refresh(true)},120000);
+setInterval(()=>{if(!el('fedPage').hidden&&document.visibilityState!=='hidden')refresh(true)},5000);
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'&&!el('fedPage').hidden)refresh(true)});
 })();
 </script>
 </body>
