@@ -937,8 +937,44 @@ body,button,input,select,textarea,dialog {
 .pnl-layer .pnl-panel{cursor:auto;position:relative;margin:0;width:min(640px,90vw);display:flex;flex-direction:column;max-height:86vh;max-height:86dvh;overflow:hidden}
 .pnl-layer .pnl-scroll{-webkit-overflow-scrolling:touch}
 .pnl-layer .ledger-heading button{position:relative;z-index:2;touch-action:manipulation}
+</style>
+<style>
+.pool-tabs{display:flex;flex:none;gap:4px;padding:4px 8px 0;background:#0b1017;border-bottom:1px solid var(--line)}
+.pool-tabs button{border:1px solid transparent;border-radius:7px 7px 0 0;padding:6px 15px;color:var(--muted);background:transparent;font-size:12px;font-weight:700;cursor:pointer;touch-action:manipulation}
+.pool-tabs button[aria-selected=true]{color:#e8edf4;background:#17212c;border-color:#334153;border-bottom-color:#17212c}
+#recoveryPage[hidden],#poolOverview[hidden]{display:none!important}
+body.recovery-open>header{display:none}
+#recoveryPage{flex:1;min-height:0;overflow:auto;padding:clamp(8px,1.3vw,16px);background:var(--bg);overscroll-behavior:contain}
+.rec-wrap{max-width:1320px;margin:auto;display:grid;gap:10px}
+.rec-top{display:flex;justify-content:space-between;gap:6px 14px;align-items:center;flex-wrap:wrap}
+.rec-top h1{font-size:clamp(16px,2vw,22px);margin:0}
+.rec-meta,.rec-note{font-size:11px;line-height:1.45;color:#aabaca;margin:0}
+.rec-cols,.rec-summary{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.rec-summary{grid-template-columns:repeat(3,minmax(0,1fr))}
+.rec-card{min-width:0;display:grid;gap:8px;background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:10px}
+.rec-card h2{font-size:13px;margin:0;display:flex;align-items:center;gap:7px}
+.rec-card h2 canvas{width:26px;height:26px;flex:none}
+.rec-price-grid{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+.rec-cell{min-width:0;padding:7px;background:#0a1017;border:1px solid #232b37;border-radius:6px;text-align:center;display:grid;gap:4px;align-content:center}
+.rec-cell span,.rec-caption{color:#aabaca;font-size:10px;line-height:1.3}
+.rec-cell strong,.rec-main{font-size:clamp(13px,2.2vw,25px);font-weight:700;font-variant-numeric:tabular-nums;overflow-wrap:anywhere;letter-spacing:-.025em}
+.rec-line{display:flex;justify-content:space-between;gap:7px;align-items:baseline;font-size:12px;flex-wrap:wrap}
+.rec-line span{color:#aabaca}.rec-line b{text-align:right;overflow-wrap:anywhere}
+.rec-progress{height:5px;background:#29313b;border-radius:9px;overflow:hidden}
+.rec-progress i{height:100%;display:block;border-radius:9px;transition:width .2s}
+.rec-sol{color:#70b7ff}.rec-btc{color:#f5a33b}.rec-green{color:#63d7ae}.rec-neg{color:#f17e88}.rec-yen{color:#f4cf55;font-size:11px}
+.rec-break{display:grid;grid-template-columns:1fr 1fr;gap:5px}
+.rec-break>div{display:grid;gap:2px;min-width:0;background:#0a1017;border-radius:6px;padding:6px;text-align:center}
+.rec-break b{overflow-wrap:anywhere;font-size:clamp(12px,1.8vw,20px)}
+.rec-controls{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.rec-controls button{background:#17242f;border:1px solid #3a5063;color:#dcecf7;border-radius:6px;padding:6px 10px;cursor:pointer;font-size:11px}
+.rec-controls button:disabled{opacity:.55}
+.rec-controls a,.rec-note a{color:#79dace;overflow-wrap:anywhere}
+@media(max-width:610px){.rec-summary{grid-template-columns:1fr 1fr}.rec-summary>.rec-card:last-child{grid-column:1/-1}.rec-card{padding:7px;gap:6px}.rec-cols{gap:6px}.rec-price-grid{grid-template-columns:1fr}.rec-cell{padding:5px}.rec-break{grid-template-columns:1fr}.rec-wrap{gap:7px}.rec-line{font-size:11px}}
+@media(orientation:landscape) and (max-height:500px){.rec-wrap{gap:6px}.rec-card{padding:7px;gap:4px}.rec-cell{padding:4px}.rec-price-grid{grid-template-columns:1fr 1fr}.rec-top h1{font-size:16px}.rec-summary{grid-template-columns:repeat(3,minmax(0,1fr))}}
 </style></head>
 <body>
+  <nav class="pool-tabs" role="tablist" aria-label="Painéis da pool"><button id="overviewTab" role="tab" aria-selected="true" aria-controls="poolOverview">Pool</button><button id="recTab" role="tab" aria-selected="false" aria-controls="recoveryPage">Recuperação</button></nav>
   <header>
     <div class="pair"><span class="dot"></span><span>WBTC/SOL</span></div>
     <div class="price" id="ratio">--</div>
@@ -955,7 +991,7 @@ body,button,input,select,textarea,dialog {
     <a class="back" href="index.html">Terminal</a>
   </header>
 
-  <main>
+  <main id="poolOverview" role="tabpanel" aria-labelledby="overviewTab">
     <div class="dashboard">
       <section class="stage" id="stage" aria-label="Grafico limpo da pool WBTC/SOL">
         <div id="chart"></div>
@@ -1019,7 +1055,17 @@ body,button,input,select,textarea,dialog {
       </div></aside>
     </div>
   </main>
-
+<section id="recoveryPage" role="tabpanel" aria-labelledby="recTab" hidden><div class="rec-wrap">
+<div class="rec-top"><div><h1>Recuperação do ciclo</h1><p class="rec-meta">03/12/2026 · 14:40–14:43 JST · <span id="recSource">entrada aproximada; leitura salva</span></p></div><div class="rec-controls"><button id="recVerify" type="button">Conferir abertura / swap</button><a href="https://solscan.io/tx/mLrHVXL73UKqxNkrrvTQBmLU1skTydo7f31ri8ZmB4XCNxLQdLmcDqJTXmHGU5L3Y2MhFEn5Ug793T89s9Un6YV" target="_blank" rel="noopener">1º depósito ↗</a></div></div>
+<div class="rec-cols"><article class="rec-card"><h2 class="rec-sol"><canvas id="recSolIcon"></canvas> Solana · SOL</h2><div class="rec-price-grid"><div class="rec-cell"><span>Entrada · estimada</span><strong id="recSolEntry">—</strong></div><div class="rec-cell"><span>Preço atual</span><strong id="recSolNow">—</strong></div></div><div class="rec-line"><span>Falta para voltar à entrada</span><b id="recSolGap">—</b></div><div class="rec-progress"><i id="recSolProgress" style="background:#70b7ff;width:0%"></i></div><div class="rec-break"><div><span class="rec-caption">Preço para PNL zero¹</span><b id="recSolZero">—</b><small id="recSolZeroGap" class="rec-caption">—</small></div><div><span class="rec-caption">Se só esta moeda subir²</span><b id="recSolSolo">—</b><small id="recSolSoloGap" class="rec-caption">—</small></div></div></article><article class="rec-card"><h2 class="rec-btc"><canvas id="recBtcIcon"></canvas> Bitcoin · BTC/WBTC</h2><div class="rec-price-grid"><div class="rec-cell"><span>Entrada · estimada</span><strong id="recBtcEntry">—</strong></div><div class="rec-cell"><span>Preço atual</span><strong id="recBtcNow">—</strong></div></div><div class="rec-line"><span>Falta para voltar à entrada</span><b id="recBtcGap">—</b></div><div class="rec-progress"><i id="recBtcProgress" style="background:#f5a33b;width:0%"></i></div><div class="rec-break"><div><span class="rec-caption">Preço para PNL zero¹</span><b id="recBtcZero">—</b><small id="recBtcZeroGap" class="rec-caption">—</small></div><div><span class="rec-caption">Se só esta moeda subir²</span><b id="recBtcSolo">—</b><small id="recBtcSoloGap" class="rec-caption">—</small></div></div></article></div>
+<div class="rec-summary">
+<article class="rec-card"><h2>Capital do ciclo</h2><div class="rec-main" id="recBasis">—</div><div class="rec-yen" id="recBasisYen">—</div><div class="rec-line"><span>Capital anterior</span><b id="recBase">—</b></div><div class="rec-line"><span>Aporte #1 · custo → retorno</span><b id="recLot1">—</b></div><div class="rec-line"><span>Aporte #2 · custo → retorno</span><b id="recLot2">—</b></div><div class="rec-line"><span>PNL atual da posição</span><b id="recPnl">—</b></div><div class="rec-line"><span>Falta recuperar</span><b id="recMissing">—</b></div></article>
+<article class="rec-card"><h2>Se ambos voltarem à entrada</h2><div class="rec-main" id="recValue">—</div><div class="rec-yen" id="recValueYen">—</div><div class="rec-line"><span>PNL projetado</span><b id="recProjectedPnl">—</b></div><div class="rec-line"><span>Sem reinvestir taxas</span><b id="recWithout">—</b></div><div class="rec-line"><span>Se ficar 100% WBTC</span><b id="recAllBtc">—</b></div><div class="rec-line"><span>PNL nesse cenário</span><b id="recAllPnl">—</b></div><div class="rec-note" id="recAllThreshold">—</div></article>
+<article class="rec-card"><h2>Impacto das taxas reinvestidas</h2><div class="rec-main rec-green" id="recFeeAtEntry">—</div><div class="rec-yen" id="recFeeYen">—</div><div class="rec-line"><span>Taxas reinvestidas neste ciclo</span><b id="recFeesCost">—</b></div><div class="rec-line"><span>Valor hoje</span><b id="recFeesNow">—</b></div><div class="rec-line"><span>Variação das taxas vs. reinvestido</span><b id="recFeesGain">—</b></div><div class="rec-line"><span>Valor das taxas no PNL zero¹</span><b id="recFeesZero">—</b></div><div class="rec-line"><span>Capital recuperado mais cedo</span><b id="recFeesImpact">—</b></div></article>
+</div>
+<div class="rec-note" id="recVerifyStatus" role="status">A cotação USD histórica é uma referência de mercado; o swap on-chain confirma a relação SOL/WBTC, não dois preços independentes em dólar.</div>
+<p class="rec-note">¹ BTC e SOL sobem na mesma proporção a partir do preço atual, mantendo o par. ² A outra moeda fica no preço atual; se o range converter todo o capital para ela, pode não haver solução. Projeções da liquidez da faixa atual, sem novas taxas, saques, aportes, gastos de saída ou mudanças de range. Aporte e taxas não são somados de novo à posição. As parcelas dos aportes e das taxas antigas são estimadas após cada migração. A coleta do ciclo anterior (US$ 4,48) já está no capital de abertura.</p>
+</div></section>
   <div class="pnl-layer" hidden>
     <div role="dialog" aria-modal="true" class="pool-dialog lot-panel pnl-panel" id="depositMenu" aria-labelledby="depositMenuTitle">
     <div class="ledger-heading"><h2 id="depositMenuTitle">PNL dos aportes</h2><button type="button" data-close-panel>Fechar</button></div>
@@ -2568,7 +2614,7 @@ body,button,input,select,textarea,dialog {
       const dpr = window.devicePixelRatio || 1;
       for (const [id, token] of [
         ["solAllocationIcon", "SOL"], ["btcAllocationIcon", "WBTC"],
-        ["btcEquivalentIcon", "WBTC"], ["ethEquivalentIcon", "ETH"], ["solEquivalentIcon", "SOL"]
+        ["btcEquivalentIcon", "WBTC"], ["ethEquivalentIcon", "ETH"], ["solEquivalentIcon", "SOL"], ["recSolIcon","SOL"], ["recBtcIcon","WBTC"]
       ]) {
         const canvas = $(id);
         canvas.width = canvas.height = Math.round(size * dpr);
@@ -2642,6 +2688,171 @@ body,button,input,select,textarea,dialog {
       const units = recentRaw + [...archivedUnits.values()].reduce((a,b)=>a+b,0);
       return units <= raw ? liq * units/raw : null;
     }
+
+
+    // Recovery: separate market-price benchmarks from position break-even.
+    const recOpening={time:1796276412,btc:57500,sol:68.5,approx:true};
+    const recSig="mLrHVXL73UKqxNkrrvTQBmLU1skTydo7f31ri8ZmB4XCNxLQdLmcDqJTXmHGU5L3Y2MhFEn5Ug793T89s9Un6YV";
+    const recWbtc="3NZ9JMVBmGAqocybic2c7LQCJScmgsAZ6vQqTDzcqmJh",recWsol="So11111111111111111111111111111111111111112";
+    let recEntry={...recOpening};
+    const recText=(id,val)=>{$(id).textContent=val;};
+    const recUsd=n=>Number.isFinite(n)?usd(n):"—";
+    const recYen=n=>Number.isFinite(n)&&state.usdJpy?jpy(n*state.usdJpy):"¥ —";
+    const recSigned=n=>Number.isFinite(n)?(n<0?"−":"+")+usd(Math.abs(n)):"—";
+    function recTone(id,n){recText(id,recSigned(n));$(id).classList.toggle("rec-neg",n<0);$(id).classList.toggle("rec-green",n>=0);}
+    function recModel(){
+      if(ledgerState?.status==="closed")return null;
+      const events=ledgerState?.events||[], opening=ledgerState?.opening?.completedAt||0;
+      const live=state.onchain.source==="onchain"&&Number(state.onchain.liquidityRaw)>0;
+      const lower=live?Number(state.onchain.tickLower??POOL.tickLower):POOL.tickLower;
+      const upper=live?Number(state.onchain.tickUpper??POOL.tickUpper):POOL.tickUpper;
+      const deposits=events.filter(e=>e.kind==="deposit"&&e.time>opening);
+      const withdrawals=events.some(e=>e.kind==="withdrawal"&&e.time>opening);
+      if(!live&&withdrawals)return null;
+      let raw=live?Number(state.onchain.liquidityRaw):Number(POOL.referenceLiquidity)+deposits.reduce((sum,e)=>sum+depositedLiquidity(e.sol,e.btc,lower,upper),0);
+      if(!(raw>0&&lower<upper))return null;
+      const archivedRaw=[...archivedUnits.values()].reduce((a,b)=>a+b,0);
+      let recentRaw=0,coverage=0;
+      for(const lot of feeReinvestmentLots(events)){
+        if(!Number.isFinite(lot.feeUsd)||!lot.deposits.length||!lot.deposits.every(e=>Number.isFinite(e.usd)))continue;
+        const amount=lot.deposits.reduce((sum,e)=>sum+e.usd,0);
+        if(!(amount>0))continue;
+        const covered=Math.min(lot.feeUsd,amount);
+        coverage+=covered;
+        recentRaw+=lot.deposits.reduce((sum,e)=>sum+depositedLiquidity(e.sol,e.btc,lower,upper),0)*covered/amount;
+      }
+      const expected=Math.max(0,Math.min(ledgerState?.summary?.collectedUsd||0,ledgerState?.summary?.reinvestmentCompatibleUsd||0));
+      const units=archivedRaw+recentRaw;
+      const share=!withdrawals&&archivedUnits.size===migratedLots.length&&Math.abs(coverage-expected)<.05&&units>=0&&units<=raw?units/raw:null;
+      return {raw,lower,upper,live,share,feeCost:priorCollectedUsd+expected};
+    }
+    function recProject(model,btc,sol){
+      if(!model||!(btc>0&&sol>0))return null;
+      const sqrt=Math.sqrt(sol/(btc*10))*2**64;
+      const amounts=positionAmounts(BigInt(Math.floor(model.raw)),model.lower,model.upper,BigInt(Math.floor(sqrt)));
+      const value=amounts.solAmount*sol+amounts.btcAmount*btc;
+      return {value,fees:model.share===null?null:value*model.share,...amounts};
+    }
+    // Dollar value is monotone in either token price, but becomes flat when that token is fully sold.
+    function recSoloTarget(model,btc,sol,basis,kind){
+      if(!model)return null;
+      const current=kind==="btc"?btc:sol;
+      const value=p=>recProject(model,kind==="btc"?p:btc,kind==="sol"?p:sol)?.value||0;
+      if(value(current)>=basis)return current;
+      let lo=current,hi=current;
+      for(let i=0;i<30&&value(hi)<basis;i++){hi*=1.5;if(value(hi)<=value(hi/1.5)+1e-7)break;}
+      if(value(hi)<basis)return null;
+      for(let i=0;i<60;i++){const mid=(lo+hi)/2;if(value(mid)>=basis)hi=mid;else lo=mid;}
+      return hi;
+    }
+    function renderRecovery(){
+      if($("recoveryPage").hidden)return;
+      const model=recModel();
+      const btc=state.btcUsd||state.positionValuation?.btcUsd||POOL.snapshotRatio*POOL.snapshotSolUsd;
+      const sol=state.solUsd||state.positionValuation?.solUsd||POOL.snapshotSolUsd;
+      const basis=POOL.currentCostBasis+externalLotsCost;
+      const current=recProject(model,btc,sol),entry=recProject(model,recEntry.btc,recEntry.sol);
+      // With constant ratio, the amounts are unchanged, so value scales linearly.
+      const factor=current&&current.value>0?basis/current.value:null;
+      const zeroB=factor?btc*factor:null,zeroS=factor?sol*factor:null;
+      const bound=model?solPerWbtcFromTick(model.upper):null;
+      const solToAllBtc=bound?recEntry.btc/bound:null;
+      const allBtc=solToAllBtc?recProject(model,recEntry.btc,solToAllBtc*1.001):null;
+      const gap=(price,target)=>Number.isFinite(target)&&price>0?target<=price?"Já atingido":recUsd(target-price)+" · "+pct(target/price-1):"Sem solução no range";
+      for(const [prefix,price,target,zero,kind] of [["recSol",sol,recEntry.sol,zeroS,"sol"],["recBtc",btc,recEntry.btc,zeroB,"btc"]]){
+        recText(prefix+"Entry",recUsd(target));recText(prefix+"Now",recUsd(price));
+        recText(prefix+"Gap",gap(price,target));
+        $(prefix+"Progress").style.width=Math.max(0,Math.min(100,price/target*100))+"%";
+        recText(prefix+"Zero",recUsd(zero));recText(prefix+"ZeroGap",Number.isFinite(zero)?gap(price,zero):"—");
+        const solo=recSoloTarget(model,btc,sol,basis,kind);
+        recText(prefix+"Solo",Number.isFinite(solo)?recUsd(solo):"Não alcançável");
+        recText(prefix+"SoloGap",Number.isFinite(solo)?gap(price,solo):"Outra moeda precisa subir");
+      }
+      recText("recSource",(recEntry.approx?"entrada USD estimada":"fechamentos de 1 min · Coinbase")+" · "+(model?.live?(state.onchainError?"última posição on-chain":"liquidez on-chain"):"posição estimada pelo histórico"));
+      recText("recBasis",recUsd(basis));recText("recBasisYen",recYen(basis));
+      recText("recBase",recUsd(REPORTED_EXIT.proceedsUsd));
+      const lot2Value=entry&&model&&externalLotsCost>0?entry.value*externalLots.reduce((n,l)=>n+l.liquidityRaw,0)/model.raw:null;
+      const lot1Value=entry?.fees!=null&&lot2Value!==null?Math.max(0,entry.value-entry.fees-lot2Value)*salaryShare:null;
+      recText("recLot1",recUsd(salaryCapital)+" → "+recUsd(lot1Value));recText("recLot2",recUsd(externalLotsCost)+" → "+recUsd(lot2Value));
+      recTone("recPnl",current?current.value-basis:null);recText("recMissing",current?recUsd(Math.max(0,basis-current.value)):"—");
+      recText("recValue",recUsd(entry?.value));recText("recValueYen",recYen(entry?.value));recTone("recProjectedPnl",entry?entry.value-basis:null);
+      recText("recWithout",entry&&entry.fees!==null?recUsd(entry.value-entry.fees):"—");
+      recText("recAllBtc",recUsd(allBtc?.value));recTone("recAllPnl",allBtc?allBtc.value-basis:null);
+      recText("recAllThreshold",solToAllBtc?"SOL ≥ "+recUsd(solToAllBtc)+" com BTC a "+recUsd(recEntry.btc)+" · faixa atual":"—");
+      recText("recFeeAtEntry",recUsd(entry?.fees));recText("recFeeYen",recYen(entry?.fees));
+      recText("recFeesCost",recUsd(model?.feeCost));recText("recFeesNow",recUsd(current?.fees));
+      recTone("recFeesGain",entry?.fees!=null?entry.fees-model.feeCost:null);
+      const zeroFees=model?.share!=null?basis*model.share:null;
+      recText("recFeesZero",recUsd(zeroFees));recText("recFeesImpact",zeroFees!=null?recUsd(zeroFees)+" de perda evitada":"—");
+    }
+    function recSwitch(show){
+      $("poolOverview").hidden=show;$("recoveryPage").hidden=!show;
+      document.body.classList.toggle("recovery-open",show);
+      $("overviewTab").setAttribute("aria-selected",String(!show));$("recTab").setAttribute("aria-selected",String(show));
+      if(show){renderRecovery();}else{requestAnimationFrame(()=>{resize();drawOverlay();});}
+    }
+    $("overviewTab").addEventListener("click",()=>recSwitch(false));
+    $("recTab").addEventListener("click",()=>recSwitch(true));
+    // Confirm the original swap's relative execution price from owner-level SPL token transfers.
+    function recSwapRatio(tx,owner){
+      if(!tx?.meta||tx.meta.err||!(/swap|route/i.test((tx.meta.logMessages||[]).join(" "))))return null;
+      const keys=tx.transaction.message.accountKeys.map(k=>typeof k==="string"?k:k.pubkey);
+      const instructions=[...tx.transaction.message.instructions,...(tx.meta.innerInstructions||[]).flatMap(i=>i.instructions)];
+      const accounts=new Map();
+      for(const balance of [...(tx.meta.preTokenBalances||[]),...(tx.meta.postTokenBalances||[])])accounts.set(keys[balance.accountIndex],{mint:balance.mint,owner:balance.owner});
+      for(const ix of instructions){
+        const p=ix.parsed;if(!p||!/^initializeAccount/.test(p.type))continue;
+        const info=p.info;if(info.account&&info.mint&&info.owner)accounts.set(info.account,{mint:info.mint,owner:info.owner});
+      }
+      const totals=new Map([[recWsol,0],[recWbtc,0]]);
+      for(const ix of instructions){
+        const p=ix.parsed;if(!p||!["transfer","transferChecked"].includes(p.type))continue;
+        const x=p.info,src=accounts.get(x.source),dst=accounts.get(x.destination),mint=x.mint||src?.mint||dst?.mint;
+        if(!totals.has(mint))continue;
+        const amount=Number(x.tokenAmount?.amount??x.amount)/(mint===recWsol?1e9:1e8);
+        if(!Number.isFinite(amount))continue;
+        totals.set(mint,totals.get(mint)+amount*((dst?.owner===owner?1:0)-(src?.owner===owner?1:0)));
+      }
+      const sol=totals.get(recWsol),btc=totals.get(recWbtc);
+      return sol<0&&btc>0?{sol:-sol,btc,ratio:-sol/btc}:null;
+    }
+    async function recMinute(symbol,time){
+      const bucket=Math.floor(time/60)*60;
+      const start=new Date(bucket*1000).toISOString(),end=new Date((bucket+60)*1000).toISOString();
+      const url="https://api.exchange.coinbase.com/products/"+symbol+"-USD/candles?granularity=60&start="+encodeURIComponent(start)+"&end="+encodeURIComponent(end);
+      const response=await fetch(url,{signal:AbortSignal.timeout(7000)});
+      if(!response.ok)throw Error("Preço histórico indisponível");
+      const rows=await response.json(),row=rows.find(r=>r[0]===bucket);
+      if(!(Number(row?.[4])>0))throw Error("Vela de 1 min indisponível");
+      return Number(row[4]);
+    }
+    $("recVerify").addEventListener("click",async()=>{
+      const button=$("recVerify"),status=$("recVerifyStatus");
+      button.disabled=true;status.textContent="Consultando o primeiro depósito e os swaps anteriores…";
+      let time=recOpening.time,swap=null,sig="";
+      try{
+        const tx=await solanaRpc("getTransaction",[recSig,{encoding:"jsonParsed",commitment:"finalized",maxSupportedTransactionVersion:0}]);
+        if(tx?.meta&&!tx.meta.err&&tx.blockTime){
+          time=tx.blockTime;const owner=tx.transaction.message.accountKeys[0]?.pubkey;
+          swap=recSwapRatio(tx,owner);if(swap)sig=recSig;
+          if(!swap&&owner){
+            const history=await solanaRpc("getSignaturesForAddress",[owner,{before:recSig,limit:15,commitment:"finalized"}]);
+            for(const row of (history||[]).filter(r=>!r.err&&r.blockTime>=time-900&&r.blockTime<=time)){
+              const old=await solanaRpc("getTransaction",[row.signature,{encoding:"jsonParsed",commitment:"finalized",maxSupportedTransactionVersion:0}]);
+              const candidate=recSwapRatio(old,owner);
+              if(candidate){swap=candidate;sig=row.signature;time=old.blockTime||time;break;}
+            }
+          }
+        }
+      }catch(error){}
+      try{
+        const [btc,sol]=await Promise.all([recMinute("BTC",time),recMinute("SOL",time)]);
+        recEntry={btc,sol,time,approx:false};
+      }catch(error){recEntry={...recOpening};}
+      status.replaceChildren(document.createTextNode((swap?"Swap SOL→WBTC encontrado: "+swap.sol.toFixed(6)+" SOL → "+swap.btc.toFixed(8)+" WBTC · "+swap.ratio.toFixed(4)+" SOL/WBTC. ":"Swap original não confirmado pela RPC; não inventamos a razão executada. ")+(recEntry.approx?"Mantidas as referências USD aproximadas.":"Cotações USD: fechamento do minuto "+new Date(time*1000).toLocaleTimeString("pt-BR",{timeZone:"Asia/Tokyo",hour:"2-digit",minute:"2-digit"})+" JST. Não é preço de execução em USD.")));
+      if(sig){const a=document.createElement("a");a.href="https://solscan.io/tx/"+sig;a.target="_blank";a.rel="noopener";a.textContent=" Ver swap ↗";status.append(a);}
+      button.disabled=false;renderRecovery();
+    });
 
     function updatePoolCard() {
       const liq = liquidity();
@@ -2747,6 +2958,7 @@ body,button,input,select,textarea,dialog {
       }
 
       if ($("feeHistoryDialog").open) renderFeeAverage(collectedFeeEvents(), Date.now() / 1000);
+      renderRecovery();
     }
 
     new ResizeObserver(resize).observe($("stage"));
