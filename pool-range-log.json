@@ -1,0 +1,88 @@
+{
+  "version": 1,
+  "pool": "B5EwJVDuAauzUEEdwvbuXzbFFgEYnUqqS37TUM1c4PQA",
+  "cycleStart": 1796276412,
+  "entries": [
+    {
+      "position": "78Mx8Gq5tNfzYVUGUpxJSdWF7eRwVVv6hsHdJArgwtw2",
+      "owner": "7UzTyGbM5Ei83BV5UxBcqbxQdjauDGYrkNZ4M8pd6sNd",
+      "signature": "mLrHVXL73UKqxNkrrvTQBmLU1skTydo7f31ri8ZmB4XCNxLQdLmcDqJTXmHGU5L3Y2MhFEn5Ug793T89s9Un6YV",
+      "time": 1796276412,
+      "slot": 476856934,
+      "tickLower": -90912,
+      "tickUpper": -89712,
+      "funded": true
+    },
+    {
+      "position": "Cpm1tBQftghkhNA2FpEh4MB7fLensxgxoM4qopVAhugx",
+      "owner": "7UzTyGbM5Ei83BV5UxBcqbxQdjauDGYrkNZ4M8pd6sNd",
+      "signature": "3eHEWyECdz763RynU8ZKYRuBQNAo1vYQHcbAr2tiQCdzoehcPAR28QKH62hA4LyWLj56iS5PeGNgRkH3JhAYRHTM",
+      "time": 1796319611,
+      "slot": 477058029,
+      "tickLower": -90552,
+      "tickUpper": -89368,
+      "funded": true
+    },
+    {
+      "position": "7Qfm87VYruLmnnFQ6xUn7M6Ba7r31paBABaPbX3wpUEj",
+      "owner": "7UzTyGbM5Ei83BV5UxBcqbxQdjauDGYrkNZ4M8pd6sNd",
+      "signature": "32K17Pp1xWtTdT9Mahj3g1hwdYMyYYESqBsZfjYtPy4TiN2mc43EM6pLiYmmcikPfShdCBNRCdALbBE2W1X7EQEs",
+      "time": 1796371445,
+      "slot": 477299843,
+      "tickLower": -89832,
+      "tickUpper": -88832,
+      "funded": true
+    },
+    {
+      "position": "9c3AdwdVuuYao853L5dy3P3kpRQNdgWgUR7LuQ4BRYG4",
+      "owner": "7UzTyGbM5Ei83BV5UxBcqbxQdjauDGYrkNZ4M8pd6sNd",
+      "signature": "3cKZzdRQeznzEgAZNfZYRXurEp4QuSGTs6cQPsjDqRaJcSectWuEb6KPTRDo4mMwgLLT3NbGyi7jntTP7mxVthZB",
+      "time": 1796391258,
+      "slot": 477392343,
+      "tickLower": -90432,
+      "tickUpper": -89032,
+      "funded": true
+    },
+    {
+      "position": "3eqeZtxh8XYKWmQTTfN3Jr1A7DLmktoVbrVhcsrrXVNM",
+      "owner": "7UzTyGbM5Ei83BV5UxBcqbxQdjauDGYrkNZ4M8pd6sNd",
+      "signature": "5zQ92bPDM5RqQSZxLuHAJQBoCi5GMZMdhL6KFdpVxKwMSCJo9HtNemL7BYmPZPtFfxuamNYP7xTxUxuFugv5YuD2",
+      "time": 1796557831,
+      "slot": 478171095,
+      "tickLower": -90192,
+      "tickUpper": -88184,
+      "funded": true
+    },
+    {
+      "position": "3fb8PbNf6ugC2PcVYjuZXjXJqWtQfdcTQagYM3aiSUFy",
+      "owner": "9pToYgJPTw4UBvCZTuphm35xAKDH4kojcvcRkucecvQL",
+      "signature": "3QnU5xYWATvp5cMs83hK6wtVozBBhcyVLbD8EPmkKMbku5N1oGYFxe3cAATjXeU88YQFn3edqWFbEaKuvCsAVA6v",
+      "time": 1796565059,
+      "slot": 478204856,
+      "tickLower": -90384,
+      "tickUpper": -88176,
+      "funded": true
+    },
+    {
+      "position": "aTXd8GgJ46ynKksj3xuv5jbiLunkddB6JgBnJw8oAaN",
+      "owner": "9pToYgJPTw4UBvCZTuphm35xAKDH4kojcvcRkucecvQL",
+      "signature": "dWw6MsYZLkVqGe6adJbczK5G5emwd9jgComXUVyjPqEZee99f2qXc4fQKdB8EX61skTTyMc6bTnnVyBfs39VEet",
+      "time": 1796979772,
+      "slot": 480144831,
+      "tickLower": -91064,
+      "tickUpper": -89056,
+      "funded": true
+    }
+  ],
+  "cursors": {
+    "7UzTyGbM5Ei83BV5UxBcqbxQdjauDGYrkNZ4M8pd6sNd": {
+      "signature": "58Tkq6hu8X9H7BDavGwsxQdt7SRb2vmYxcrBgENfMU8rrkQ7qmo1b6wXvQ4vq1xMt24asrfN4DDLR4DbZDRxBYjf",
+      "slot": 479822883
+    },
+    "9pToYgJPTw4UBvCZTuphm35xAKDH4kojcvcRkucecvQL": {
+      "signature": "3TrcGCtXjzg68pagm57t529hGGPj53idKMRqAuVnRqoYGrWFTbcLbP9n9GVFQZ7dpgjma256HaBP9MA2jH61pUpZ",
+      "slot": 482720583
+    }
+  },
+  "checkedAt": "2026-12-18T18:38:42.436Z"
+}
