@@ -1108,7 +1108,7 @@ body.recovery-open>header{display:none}
 #poolCard #rowRangeChanges{grid-area:4/3;display:grid;grid-template-columns:minmax(0,1fr);align-content:start;gap:2px;min-width:0;height:auto;min-height:0;margin:0;padding:0;border:0}
 #poolCard #rowRangeChanges .value{display:inline-flex;align-items:center;justify-content:flex-start;gap:5px;font-size:min(16px,3.6cqw);line-height:1.15;font-variant-numeric:tabular-nums}
 #poolCard #rangeAdjustments{font:inherit;color:var(--text)}
-#rangeLogDialog{width:min(430px,94vw);padding:0;scrollbar-width:thin;overscroll-behavior:contain}
+#rangeLogDialog{width:min(480px,94vw);padding:0;scrollbar-width:thin;overscroll-behavior:contain}
 #rangeLogDialog .ledger-heading{position:sticky;top:0;background:#111923;padding:8px 10px;z-index:1;border-bottom:1px solid var(--line)}
 #rangeLogDialog .ledger-heading h2{font-size:14px;margin:0}
 #rangeLogDialog .ledger-heading button{min-height:34px;cursor:pointer;touch-action:manipulation;font-size:12px}
@@ -1123,10 +1123,15 @@ body.recovery-open>header{display:none}
 .range-log-range{display:inline-flex;align-items:center;gap:4px}
 .range-log-values b{font-size:13px;color:#79dace;font-variant-numeric:tabular-nums;white-space:nowrap}
 .range-log-values>span:last-child{font-size:11px;color:var(--text);font-variant-numeric:tabular-nums;white-space:nowrap}
-.range-log-coins{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px;font-size:12px;font-variant-numeric:tabular-nums;padding:1px 0}
-.range-log-coin{display:inline-flex;align-items:center;gap:4px;white-space:nowrap;min-width:0}
+.range-log-coins{display:flex;justify-content:space-between;align-items:center;gap:5px;font-size:12px;font-variant-numeric:tabular-nums;padding:1px 0}
+.range-log-coin{display:inline-flex;align-items:center;gap:3px;white-space:nowrap;min-width:0}
 .range-log-coin canvas{display:block;width:15px;height:15px;flex:0 0 15px}
-.range-log-coin.sol{color:#7dbdff}.range-log-coin.btc{color:#ffd166}
+.range-log-coin.sol{color:#7dbdff}.range-log-coin.btc{color:#ffd166;margin-left:auto;justify-content:flex-end;text-align:right}
+.range-log-coin .coin-unit{font-size:10px}
+.range-log-delta{font-size:11px;font-weight:600;font-variant-numeric:tabular-nums;color:var(--muted)}
+.range-log-delta.gain{color:var(--green)}.range-log-delta.loss{color:var(--red)}
+@media(max-width:390px){.range-log-coins{font-size:11px;gap:4px}.range-log-delta{font-size:10px}.range-log-coin{gap:2px}.range-log-coin canvas{width:13px;height:13px;flex-basis:13px}}
+@media(max-width:350px){.range-log-coin .coin-unit{display:none}}
 .range-log-note{color:var(--muted);line-height:1.35;font-size:11px}
 #rangeLogDialog .range-log-note{font-size:11px;line-height:1.3;margin:4px 0 6px}
 .range-log-tx{display:inline-flex;align-items:center;justify-content:center;flex:0 0 auto;width:17px;height:17px;border:1px solid var(--muted);border-radius:50%;color:var(--muted);background:transparent;text-decoration:none;font:700 11px/1 system-ui,sans-serif;touch-action:manipulation}
@@ -1304,7 +1309,7 @@ body.recovery-open>header{display:none}
     <div class="range-log-body">
       <div id="rangeLogSummary"><strong id="rangeLogTotal">6</strong><span>reajustes desde 03/12/2026</span></div>
       <div id="rangeLogStatus" aria-live="polite">Carregando histórico…</div>
-      <p class="range-log-note">SOL e WBTC depositados na montagem de cada faixa (até 5 min do primeiro depósito). A abertura inicial e reaplicações não contam como troca. Percentuais aproximados em relação ao meio da faixa.</p>
+      <p class="range-log-note">SOL e WBTC na montagem da faixa (até 5 min do primeiro depósito). Variação em quantidade contra a faixa anterior. Abertura e reaplicações não contam como troca.</p>
       <div id="rangeLogEntries"></div>
     </div>
   </dialog>
@@ -3642,6 +3647,15 @@ const numFmt=new Intl.NumberFormat("pt-BR",{minimumFractionDigits:2,maximumFract
 const pctFmt=new Intl.NumberFormat("pt-BR",{maximumFractionDigits:1});
 const solFmt=new Intl.NumberFormat("pt-BR",{minimumFractionDigits:4,maximumFractionDigits:4});
 const btcFmt=new Intl.NumberFormat("pt-BR",{minimumFractionDigits:8,maximumFractionDigits:8});
+function rangeQuantityDelta(amount,previous,token,fmt){
+  if(!Number.isFinite(amount)||!Number.isFinite(previous))return null;
+  const precision=token==="SOL"?9:8,scale=10**precision;
+  const units=Math.round(amount*scale)-Math.round(previous*scale);
+  const delta=units/scale,absolute=Math.abs(delta),sign=units>0?"+":units<0?"−":"";
+  const tiny=token==="SOL"&&units!==0&&absolute<0.00005;
+  return {value:delta,tone:units>0?"gain":units<0?"loss":"flat",
+    label:sign+(tiny?"<0,0001":fmt.format(absolute))};
+}
 const element=(tag,cls,content)=>{const n=document.createElement(tag);if(cls)n.className=cls;if(content!=null)n.textContent=content;return n};
 function render(){
   const rows=rangeRows(history),count=rows.filter(e=>e.changed).length;
@@ -3651,7 +3665,7 @@ function render(){
   el("rangeLogTotal").textContent=count;
   el("rangeLogStatus").textContent=status+(history.checkedAt?" · Última conferência: "+dateFmt.format(new Date(history.checkedAt))+" JST":"");
   const list=el("rangeLogEntries");
-  list.replaceChildren(...[...rows].reverse().map(e=>{
+  list.replaceChildren(...rows.map((e,i)=>({e,previous:rows[i-1]?.opening})).reverse().map(({e,previous})=>{
     const card=element("article","range-log-event"),head=element("div","range-log-event-header"),values=element("div","range-log-values");
     head.append(element("strong","",e.initial?"Abertura inicial":e.changed?"Reajuste "+e.number+(e.walletChanged?" · troca de carteira":""):"Reabertura · mesma faixa"),element("time","",dateFmt.format(new Date(e.time*1000))+" JST"));
     const range=element("span","range-log-range");
@@ -3660,12 +3674,21 @@ function render(){
     range.append(element("b","","≈ −"+pctFmt.format(e.percent)+"% / +"+pctFmt.format(e.percent)+"%"),a);
     values.append(range,element("span","",numFmt.format(e.lower)+" – "+numFmt.format(e.upper)+" SOL/WBTC"));
     const coins=element("div","range-log-coins");
-    for(const [token,className,amount,fmt] of [["SOL","sol",e.opening?.sol,solFmt],["WBTC","btc",e.opening?.btc,btcFmt]]){
+    for(const [token,className,amount,prior,fmt] of [["SOL","sol",e.opening?.sol,previous?.sol,solFmt],["WBTC","btc",e.opening?.btc,previous?.btc,btcFmt]]){
       const coin=element("span","range-log-coin "+className),canvas=element("canvas");
       canvas.setAttribute("aria-hidden","true");canvas.width=canvas.height=52;
       const ctx=canvas.getContext("2d");if(ctx&&typeof drawCoinIcon==="function"){ctx.setTransform(2,0,0,2,26,26);drawCoinIcon(ctx,token);}
-      coin.append(canvas,element("span","",amount==null?"— "+token:fmt.format(amount)+" "+token));
-      coin.title=amount==null?"Aguardando conferência e finalização dos depósitos":String(amount)+" "+token+" na montagem da faixa";
+      const quantity=element("span","coin-amount",amount==null?"—":fmt.format(amount));
+      const unit=element("span","coin-unit",token);
+      const delta=rangeQuantityDelta(amount,prior,token,fmt);
+      coin.append(canvas,quantity,unit);
+      if(!e.initial){
+        const variation=element("span","range-log-delta "+(delta?.tone||"flat"),delta?.label??"—");
+        variation.title=delta?String(delta.value)+" "+token+" em relação à faixa anterior":"Variação indisponível até confirmar ambas as faixas";
+        coin.append(variation);
+      }
+      coin.title=amount==null?"Aguardando conferência e finalização dos depósitos":String(amount)+" "+token+" na montagem da faixa"+(delta?" · variação "+delta.label+" "+token:"");
+      coin.setAttribute("aria-label",coin.title);
       coins.append(coin);
     }
     card.append(head,values,coins);return card;
