@@ -1116,22 +1116,22 @@ body.recovery-open>header{display:none}
 #rangeLogStatus{color:var(--muted);font-size:11px;margin:4px 0;line-height:1.3}
 #rangeLogSummary{display:flex;align-items:baseline;gap:5px;margin:6px 0 2px;font-size:12px}
 #rangeLogSummary strong{font-size:15px;color:#79dace;font-variant-numeric:tabular-nums}
-.range-log-event{padding:6px 0;border-top:1px solid var(--line);display:grid;gap:3px}
-.range-log-event-header,.range-log-values{display:flex;align-items:center;justify-content:space-between;gap:3px 8px;flex-wrap:wrap}
+.range-log-event{padding:6px 0;border-top:1px solid var(--line);display:grid;grid-template-columns:minmax(0,1fr) 150px;align-items:center;gap:8px}
+.range-log-meta{display:grid;gap:3px;min-width:0;align-content:center}
+.range-log-event-header,.range-log-values{display:flex;align-items:center;justify-content:space-between;gap:3px 6px;flex-wrap:wrap}
 .range-log-event-header strong{font-size:12px;color:var(--text);line-height:1.2}
 .range-log-event-header time{font-size:11px;color:var(--muted);font-variant-numeric:tabular-nums;white-space:nowrap}
 .range-log-range{display:inline-flex;align-items:center;gap:4px}
 .range-log-values b{font-size:13px;color:#79dace;font-variant-numeric:tabular-nums;white-space:nowrap}
 .range-log-values>span:last-child{font-size:11px;color:var(--text);font-variant-numeric:tabular-nums;white-space:nowrap}
-.range-log-coins{display:flex;justify-content:space-between;align-items:center;gap:5px;font-size:12px;font-variant-numeric:tabular-nums;padding:1px 0}
-.range-log-coin{display:inline-flex;align-items:center;gap:3px;white-space:nowrap;min-width:0}
-.range-log-coin canvas{display:block;width:15px;height:15px;flex:0 0 15px}
-.range-log-coin.sol{color:#7dbdff}.range-log-coin.btc{color:#ffd166;margin-left:auto;justify-content:flex-end;text-align:right}
-.range-log-coin .coin-unit{font-size:10px}
-.range-log-delta{font-size:11px;font-weight:600;font-variant-numeric:tabular-nums;color:var(--muted)}
+.range-log-coins{display:grid;grid-template-columns:minmax(0,1fr);gap:4px;justify-self:end;width:100%;font-size:12px;font-variant-numeric:tabular-nums}
+.range-log-coin{display:grid;grid-template-columns:15px minmax(0,1fr) 52px;align-items:center;gap:4px;min-width:0;white-space:nowrap}
+.range-log-coin canvas{display:block;width:15px;height:15px}
+.range-log-coin .coin-amount{text-align:right}
+.range-log-coin.sol{color:#7dbdff}.range-log-coin.btc{color:#ffd166}
+.range-log-delta{font-size:11px;font-weight:600;font-variant-numeric:tabular-nums;color:var(--muted);text-align:right}
 .range-log-delta.gain{color:var(--green)}.range-log-delta.loss{color:var(--red)}
-@media(max-width:390px){.range-log-coins{font-size:11px;gap:4px}.range-log-delta{font-size:10px}.range-log-coin{gap:2px}.range-log-coin canvas{width:13px;height:13px;flex-basis:13px}}
-@media(max-width:350px){.range-log-coin .coin-unit{display:none}}
+@media(max-width:420px){.range-log-event{grid-template-columns:minmax(0,1fr) 128px;column-gap:6px}.range-log-coin{grid-template-columns:13px minmax(0,1fr) 43px;gap:3px}.range-log-coin canvas{width:13px;height:13px}.range-log-coins,.range-log-delta{font-size:10px}.range-log-event-header strong{font-size:11px}.range-log-event-header time,.range-log-values>span:last-child{font-size:10px}.range-log-values b{font-size:12px}.range-log-event-header,.range-log-values{gap:2px 4px}}
 .range-log-note{color:var(--muted);line-height:1.35;font-size:11px}
 #rangeLogDialog .range-log-note{font-size:11px;line-height:1.3;margin:4px 0 6px}
 .range-log-tx{display:inline-flex;align-items:center;justify-content:center;flex:0 0 auto;width:17px;height:17px;border:1px solid var(--muted);border-radius:50%;color:var(--muted);background:transparent;text-decoration:none;font:700 11px/1 system-ui,sans-serif;touch-action:manipulation}
@@ -1309,7 +1309,7 @@ body.recovery-open>header{display:none}
     <div class="range-log-body">
       <div id="rangeLogSummary"><strong id="rangeLogTotal">6</strong><span>reajustes desde 03/12/2026</span></div>
       <div id="rangeLogStatus" aria-live="polite">Carregando histórico…</div>
-      <p class="range-log-note">SOL e WBTC na montagem da faixa (até 5 min do primeiro depósito). Variação em quantidade contra a faixa anterior. Abertura e reaplicações não contam como troca.</p>
+      <p class="range-log-note">WBTC e SOL na montagem da faixa (até 5 min do primeiro depósito). Variação % vs. faixa anterior. Limites em SOL/WBTC · horários JST. Abertura e reaplicações não contam como troca.</p>
       <div id="rangeLogEntries"></div>
     </div>
   </dialog>
@@ -3647,14 +3647,15 @@ const numFmt=new Intl.NumberFormat("pt-BR",{minimumFractionDigits:2,maximumFract
 const pctFmt=new Intl.NumberFormat("pt-BR",{maximumFractionDigits:1});
 const solFmt=new Intl.NumberFormat("pt-BR",{minimumFractionDigits:4,maximumFractionDigits:4});
 const btcFmt=new Intl.NumberFormat("pt-BR",{minimumFractionDigits:8,maximumFractionDigits:8});
-function rangeQuantityDelta(amount,previous,token,fmt){
-  if(!Number.isFinite(amount)||!Number.isFinite(previous))return null;
-  const precision=token==="SOL"?9:8,scale=10**precision;
-  const units=Math.round(amount*scale)-Math.round(previous*scale);
-  const delta=units/scale,absolute=Math.abs(delta),sign=units>0?"+":units<0?"−":"";
-  const tiny=token==="SOL"&&units!==0&&absolute<0.00005;
-  return {value:delta,tone:units>0?"gain":units<0?"loss":"flat",
-    label:sign+(tiny?"<0,0001":fmt.format(absolute))};
+const changePctFmt=new Intl.NumberFormat("pt-BR",{minimumFractionDigits:2,maximumFractionDigits:2});
+function rangeQuantityDelta(amount,previous){
+  if(!Number.isFinite(amount)||!Number.isFinite(previous)||previous===0)return null;
+  const percent=(amount-previous)/previous*100;
+  if(!Number.isFinite(percent))return null;
+  const sign=percent>0?"+":percent<0?"−":"";
+  const absolute=Math.abs(percent);
+  return {value:percent,tone:percent>0?"gain":percent<0?"loss":"flat",
+    label:sign+(absolute>0&&absolute<0.005?"<0,01":changePctFmt.format(absolute))+"%"};
 }
 const element=(tag,cls,content)=>{const n=document.createElement(tag);if(cls)n.className=cls;if(content!=null)n.textContent=content;return n};
 function render(){
@@ -3667,31 +3668,31 @@ function render(){
   const list=el("rangeLogEntries");
   list.replaceChildren(...rows.map((e,i)=>({e,previous:rows[i-1]?.opening})).reverse().map(({e,previous})=>{
     const card=element("article","range-log-event"),head=element("div","range-log-event-header"),values=element("div","range-log-values");
-    head.append(element("strong","",e.initial?"Abertura inicial":e.changed?"Reajuste "+e.number+(e.walletChanged?" · troca de carteira":""):"Reabertura · mesma faixa"),element("time","",dateFmt.format(new Date(e.time*1000))+" JST"));
+    const meta=element("div","range-log-meta");
+    const date=element("time","",dateFmt.format(new Date(e.time*1000)));date.dateTime=new Date(e.time*1000).toISOString();date.title=date.textContent+" JST";
+    head.append(element("strong","",e.initial?"Abertura inicial":e.changed?"Reajuste "+e.number+(e.walletChanged?" · troca de carteira":""):"Reabertura · mesma faixa"),date);
     const range=element("span","range-log-range");
     const a=element("a","range-log-tx","i");a.href="https://solscan.io/tx/"+encodeURIComponent(e.signature);a.target="_blank";a.rel="noopener noreferrer";
     a.title="Transação de abertura no Solscan";a.setAttribute("aria-label","Ver transação da faixa no Solscan");
-    range.append(element("b","","≈ −"+pctFmt.format(e.percent)+"% / +"+pctFmt.format(e.percent)+"%"),a);
-    values.append(range,element("span","",numFmt.format(e.lower)+" – "+numFmt.format(e.upper)+" SOL/WBTC"));
+    range.append(element("b","","≈ ±"+pctFmt.format(e.percent)+"%"),a);
+    const bounds=element("span","",numFmt.format(e.lower)+" – "+numFmt.format(e.upper));bounds.title=bounds.textContent+" SOL/WBTC";
+    values.append(range,bounds);
+    meta.append(head,values);
     const coins=element("div","range-log-coins");
-    for(const [token,className,amount,prior,fmt] of [["SOL","sol",e.opening?.sol,previous?.sol,solFmt],["WBTC","btc",e.opening?.btc,previous?.btc,btcFmt]]){
+    for(const [token,className,amount,prior,fmt] of [["WBTC","btc",e.opening?.btc,previous?.btc,btcFmt],["SOL","sol",e.opening?.sol,previous?.sol,solFmt]]){
       const coin=element("span","range-log-coin "+className),canvas=element("canvas");
       canvas.setAttribute("aria-hidden","true");canvas.width=canvas.height=52;
       const ctx=canvas.getContext("2d");if(ctx&&typeof drawCoinIcon==="function"){ctx.setTransform(2,0,0,2,26,26);drawCoinIcon(ctx,token);}
       const quantity=element("span","coin-amount",amount==null?"—":fmt.format(amount));
-      const unit=element("span","coin-unit",token);
-      const delta=rangeQuantityDelta(amount,prior,token,fmt);
-      coin.append(canvas,quantity,unit);
-      if(!e.initial){
-        const variation=element("span","range-log-delta "+(delta?.tone||"flat"),delta?.label??"—");
-        variation.title=delta?String(delta.value)+" "+token+" em relação à faixa anterior":"Variação indisponível até confirmar ambas as faixas";
-        coin.append(variation);
-      }
-      coin.title=amount==null?"Aguardando conferência e finalização dos depósitos":String(amount)+" "+token+" na montagem da faixa"+(delta?" · variação "+delta.label+" "+token:"");
+      const delta=rangeQuantityDelta(amount,prior);
+      const variation=element("span","range-log-delta "+(delta?.tone||"flat"),delta?.label??"—");
+      variation.title=delta?delta.label+" em quantidade em relação à faixa anterior":e.initial?"Abertura inicial, sem comparação":prior===0?"Variação percentual indefinida: quantidade anterior igual a zero":"Variação indisponível até confirmar ambas as faixas";
+      coin.append(canvas,quantity,variation);
+      coin.title=amount==null?"Aguardando conferência e finalização dos depósitos":String(amount)+" "+token+" na montagem da faixa"+(delta?" · variação "+delta.label:"");
       coin.setAttribute("aria-label",coin.title);
       coins.append(coin);
     }
-    card.append(head,values,coins);return card;
+    card.append(meta,coins);return card;
   }));
 }
 async function rpc(method,params){
