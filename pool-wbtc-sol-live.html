@@ -2487,7 +2487,7 @@ body.recovery-open>header{display:none}
       const tile = document.createElement("article");
       const diff = Number.isFinite(value) && Number.isFinite(base) ? value-base : null;
       const pnl = diff !== null && Math.abs(diff)<0.005 ? 0 : diff;
-      tile.className="contribution-tile fee-compact"+(pnl===null?"":pnl>=0?" positive":" negative");
+      tile.className="contribution-tile fee-compact"+(diff===null?"":diff>=0?" positive":" negative");
       const collected = Number.isFinite(lot.feeUsd) ? lot.feeUsd : null;
       const money = n => Number.isFinite(n) ? usd(n) : "—";
       const times=lot.deposits.map(d=>d.time).filter(Number.isFinite).sort((a,b)=>a-b);
@@ -2525,7 +2525,7 @@ body.recovery-open>header{display:none}
       current.append(number("Atual",value));
       const returned=document.createElement("span");returned.className="contribution-return";
       returned.textContent=pnl!==null && base>0?pct(diff/base):"—";
-      returned.title=pnl===null?(withdrawnLater?"Saque posterior impede estimar o lote":"Cotação ou saldo indisponível"):"PNL: "+(pnl>=0?"+":"")+money(pnl);
+      returned.title=pnl===null?(withdrawnLater?"Saque posterior impede estimar o lote":"Cotação ou saldo indisponível"):"PNL: "+(diff<0?"−":"+")+money(Math.abs(diff));
       current.append(returned);tile.append(current);
       return tile;
     }
