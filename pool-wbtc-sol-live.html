@@ -937,6 +937,25 @@ body,button,input,select,textarea,dialog {
 .pnl-layer .pnl-panel{cursor:auto;position:relative;margin:0;width:min(640px,90vw);display:flex;flex-direction:column;max-height:86vh;max-height:86dvh;overflow:hidden}
 .pnl-layer .pnl-scroll{-webkit-overflow-scrolling:touch}
 .pnl-layer .ledger-heading button{position:relative;z-index:2;touch-action:manipulation}
+/* Compact layout only for fee reinvestment PNL; keep contribution cards unchanged. */
+.pnl-layer #feeLotMenu{width:min(760px,96vw)}
+#feeLots{grid-template-columns:repeat(3,minmax(0,1fr));gap:4px;margin:5px}
+#feeLots .fee-compact{padding:5px;gap:3px;min-width:0;line-height:1.15;font-variant-numeric:tabular-nums}
+#feeLots .fee-dates,#feeLots .fee-numbers{display:flex;flex-wrap:wrap;gap:3px 7px;align-items:baseline}
+#feeLots .fee-dates{padding-bottom:3px;border-bottom:1px solid #ffffff15}
+#feeLots .fee-dates span,#feeLots .fee-number{display:flex;flex-wrap:wrap;align-items:baseline;gap:1px 3px;min-width:0;flex:1 1 auto}
+#feeLots .fee-dates span{font-size:11px;color:var(--muted)}
+#feeLots .fee-dates time{color:var(--text);white-space:nowrap;font-weight:600}
+#feeLots .fee-number{font-size:11px;color:var(--muted)}
+#feeLots .fee-number b{font-size:12px;color:var(--text);font-weight:650;overflow-wrap:anywhere}
+#feeLots .fee-current{display:flex;justify-content:space-between;align-items:baseline;flex-wrap:wrap;gap:2px 4px;padding-top:2px}
+#feeLots .fee-current .fee-number{flex:1 1 auto}
+#feeLots .fee-current b{font-size:14px}
+#feeLots .fee-current .contribution-return{font-size:11px;padding:1px 3px;white-space:normal;overflow-wrap:anywhere}
+#feeLots .fee-current .contribution-return:empty{display:none}
+#feeLotMenu .fee-lot-note{margin:4px 7px 7px;font-size:10px;line-height:1.25}
+@media(max-width:319px){#feeLots{grid-template-columns:repeat(2,minmax(0,1fr))}}
+
 </style>
 <style>
 .pool-tabs{display:flex;flex:none;gap:4px;padding:4px 8px 0;background:#0b1017;border-bottom:1px solid var(--line)}
@@ -1241,7 +1260,7 @@ body.recovery-open>header{display:none}
     <div role="dialog" aria-modal="true" class="pool-dialog lot-panel pnl-panel" id="feeLotMenu" aria-labelledby="feeLotMenuTitle">
     <div class="ledger-heading"><h2 id="feeLotMenuTitle">PNL das taxas reinvestidas</h2><button type="button" data-close-panel>Fechar</button></div>
     <div class="pnl-scroll"><div class="contribution-grid" id="feeLots"></div>
-    <p class="fee-lot-note">Estimativa bruta por lote. Cada lote usa a liquidez adicionada na entrada. Nas trocas de faixa, estimamos a parcela transferida pela proporção entre taxas e principal na saída, com preços horários. Um saque reduz a liquidez da posição inteira.</p>
+    <p class="fee-lot-note">Valores em USD, estimados por lote; PNL sobre a parcela reaplicada. Datas JST; ≈ indica a data de abertura da nova faixa quando não há depósito individual. Saques podem impedir a estimativa.</p>
     </div>
     </div>
   </div>
@@ -2460,11 +2479,60 @@ body.recovery-open>header{display:none}
     }
     const archivedUnits = migratedUnits();
 
+
+    const feeMigrationOpeningDates = {"78Mx8Gq5tNfzYVUGUpxJSdWF7eRwVVv6hsHdJArgwtw2":1796319611,"Cpm1tBQftghkhNA2FpEh4MB7fLensxgxoM4qopVAhugx":1796371445,"7Qfm87VYruLmnnFQ6xUn7M6Ba7r31paBABaPbX3wpUEj":1796391258,"9c3AdwdVuuYao853L5dy3P3kpRQNdgWgUR7LuQ4BRYG4":1796557831,"3eqeZtxh8XYKWmQTTfN3Jr1A7DLmktoVbrVhcsrrXVNM":1796565059,"3fb8PbNf6ugC2PcVYjuZXjXJqWtQfdcTQagYM3aiSUFy":1796979772};
+    const feeDateShort = new Intl.DateTimeFormat("pt-BR",{timeZone:"Asia/Tokyo",day:"2-digit",month:"2-digit"});
+    const feeDateFull = new Intl.DateTimeFormat("pt-BR",{timeZone:"Asia/Tokyo",dateStyle:"short",timeStyle:"short"});
+    function createCompactFeeCard(lot, base, value, withdrawnLater) {
+      const tile = document.createElement("article");
+      const diff = Number.isFinite(value) && Number.isFinite(base) ? value-base : null;
+      const pnl = diff !== null && Math.abs(diff)<0.005 ? 0 : diff;
+      tile.className="contribution-tile fee-compact"+(pnl===null?"":pnl>=0?" positive":" negative");
+      const collected = Number.isFinite(lot.feeUsd) ? lot.feeUsd : null;
+      const money = n => Number.isFinite(n) ? usd(n) : "—";
+      const times=lot.deposits.map(d=>d.time).filter(Number.isFinite).sort((a,b)=>a-b);
+      const approximate=!times.length && lot.archived && rangeHistory.some(range=>range.exit===lot.signature) && Number.isFinite(feeMigrationOpeningDates[lot.position]);
+      if(approximate) times.push(feeMigrationOpeningDates[lot.position]);
+      const formatDate = t => feeDateShort.format(new Date(t*1000));
+      const formatFull = t => feeDateFull.format(new Date(t*1000))+" JST";
+      const dates = document.createElement("div");
+      dates.className="fee-dates";
+      const addDate=(label,values,approx=false)=>{
+        const span=document.createElement("span"), time=document.createElement("time");
+        span.append(label+" ");
+        if(values.length){
+          const first=values[0],last=values[values.length-1];
+          time.dateTime=new Date(first*1000).toISOString();
+          time.textContent=(approx?"≈":"")+formatDate(first)+(formatDate(first)!==formatDate(last)?"–"+formatDate(last):"");
+          time.title=(approx?"Abertura da nova faixa · ":"")+formatFull(first)+(first!==last?" – "+formatFull(last):"");
+        }else{time.textContent="—";time.title="Data de reaplicação indisponível";}
+        span.append(time);dates.append(span);
+      };
+      addDate("Coleta",Number.isFinite(lot.time)?[lot.time]:[]);
+      addDate("Reap.",times,approximate);
+      tile.append(dates);
+      const number=(label,n)=>{
+        const span=document.createElement("span"),b=document.createElement("b");
+        span.className="fee-number";span.append(label+" ");b.textContent=money(n);span.append(b);return span;
+      };
+      const amounts=document.createElement("div");amounts.className="fee-numbers";
+      amounts.append(number("Coletado",collected));
+      if(!Number.isFinite(base)||!Number.isFinite(collected)||Math.abs(base-collected)>=0.005){
+        amounts.append(number("Reaplicado",base));
+      }
+      tile.append(amounts);
+      const current=document.createElement("div");current.className="fee-current";
+      current.append(number("Atual",value));
+      const returned=document.createElement("span");returned.className="contribution-return";
+      returned.textContent=pnl!==null && base>0?pct(diff/base):"—";
+      returned.title=pnl===null?(withdrawnLater?"Saque posterior impede estimar o lote":"Cotação ou saldo indisponível"):"PNL: "+(pnl>=0?"+":"")+money(pnl);
+      current.append(returned);tile.append(current);
+      return tile;
+    }
     function renderFeeLots() {
       const menu = $("feeLotMenu");
       if (menu.parentElement.hidden) return;
       const target = $("feeLots");
-      const openLots = new Set([...target.querySelectorAll("details[open]")].map(d => d.dataset.signature));
       const events = ledgerState?.events || [];
       const active = feeReinvestmentLots(events);
       const archived = migratedLots;
@@ -2483,43 +2551,7 @@ body.recovery-open>header{display:none}
           (depositedUsd > 0 ? base / depositedUsd : 0);
         const withdrawnLater = events.some(event => event.kind === "withdrawal" && event.time >= (lot.archived ? 0 : lot.time));
         const value = raw === null || marketValuePerUnit === null || withdrawnLater ? null : raw * marketValuePerUnit;
-        const pnl = value === null ? null : value - base;
-        const tile = createLotCard("Reinvestido");
-        const stamp = new Date(lot.time * 1000).toLocaleString("pt-BR",{
-          timeZone:"Asia/Tokyo",dateStyle:"short",timeStyle:"short"});
-        fillLotCard(tile, stamp + " JST", base, value, "Coletado", lot.feeUsd, true);
-        const detail = document.createElement("details");
-        detail.className = "lot-receipt";
-        detail.open = openLots.has(lot.signature);
-        detail.dataset.signature = lot.signature;
-        const summary = document.createElement("summary");
-        summary.textContent = "Transações";
-        const amount = document.createElement("div");
-        amount.textContent = depositedUsd === null ? (lot.archived ? "Reaplicação na mudança de faixa" : "Depósito pendente de cotação") : "Depósito total ≈ " + usd(depositedUsd);
-        detail.append(summary,amount);
-        const receipts = document.createElement("small");
-        receipts.textContent = lot.archived ? "Histórico migrado · " :
-           "Reaplicação compatível · ";
-        for (const [index, signature] of [lot.signature,...lot.deposits.map(event => event.signature)].entries()) {
-          if (index) receipts.append(" · ");
-          const link = document.createElement("a");
-          link.href = "https://solscan.io/tx/" + signature;
-          link.target = "_blank";
-          link.rel = "noopener noreferrer";
-          link.textContent = index ? "Depósito " + index : "Coleta";
-          receipts.append(link);
-        }
-        if (withdrawnLater) receipts.append(" · Saque posterior impede estimar o saldo do lote");
-        const tokens = document.createElement("small");
-        const tokenPair = (sol, btc) => sol.toFixed(9) + " SOL + " + btc.toFixed(8) + " WBTC";
-        tokens.textContent = "Coleta: " + tokenPair(lot.feeSol,lot.feeWbtc);
-        if (lot.deposits.length) {
-          const sol = lot.deposits.reduce((sum,event) => sum + event.sol,0);
-          const btc = lot.deposits.reduce((sum,event) => sum + event.btc,0);
-          tokens.textContent += " · Depósito: " + tokenPair(sol,btc);
-        }
-        detail.append(tokens,document.createElement("br"),receipts);
-        tile.append(detail);
+        const tile = createCompactFeeCard(lot, base, value, withdrawnLater);
         fragment.append(tile);
       }
       target.replaceChildren(fragment);
