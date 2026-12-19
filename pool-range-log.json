@@ -11,7 +11,19 @@
       "slot": 476856934,
       "tickLower": -90912,
       "tickUpper": -89712,
-      "funded": true
+      "funded": true,
+      "opening": {
+        "sol": 35.629039765,
+        "btc": 0.03984759,
+        "completedAt": 1796276605,
+        "signatures": [
+          "mLrHVXL73UKqxNkrrvTQBmLU1skTydo7f31ri8ZmB4XCNxLQdLmcDqJTXmHGU5L3Y2MhFEn5Ug793T89s9Un6YV",
+          "oUzygXsCtaP4UJe2Hokk2sCP1EURPDHm3dzwpsxf9W8qXVWZAzj2tZvZkt4d7NnBMNeG7vHy2sUHExqYTq9PS7x",
+          "3NbnReTmLhDVLcnnDEJUuT7vNxgvQ3HBEkmquWbEB8qDdoL7PpPEH9E3ZV6tynCVz3X1QoDq799XCFyWTfMDjBwQ",
+          "3jRa1zvZ4fAQPUTBoTf4HJ1L7EiWhkayQ8tujXmvZjmQLNdkSxn3s9seJGamdynoUF1wkooQVvgHdQZ3pLi3N1Wv"
+        ],
+        "source": "opening-deposits"
+      }
     },
     {
       "position": "Cpm1tBQftghkhNA2FpEh4MB7fLensxgxoM4qopVAhugx",
@@ -21,7 +33,17 @@
       "slot": 477058029,
       "tickLower": -90552,
       "tickUpper": -89368,
-      "funded": true
+      "funded": true,
+      "opening": {
+        "sol": 16.762947421,
+        "btc": 0.06287546,
+        "completedAt": 1796319641,
+        "signatures": [
+          "3eHEWyECdz763RynU8ZKYRuBQNAo1vYQHcbAr2tiQCdzoehcPAR28QKH62hA4LyWLj56iS5PeGNgRkH3JhAYRHTM",
+          "48HjrCkGt9tURTaPPYE76stXV5UGVSXmHnHZQPQS3h8yDpb2aEkg5UXsUgSN1QmzSRox9ZGaNshD8YK766zoVGw9"
+        ],
+        "source": "opening-deposits"
+      }
     },
     {
       "position": "7Qfm87VYruLmnnFQ6xUn7M6Ba7r31paBABaPbX3wpUEj",
@@ -31,7 +53,19 @@
       "slot": 477299843,
       "tickLower": -89832,
       "tickUpper": -88832,
-      "funded": true
+      "funded": true,
+      "opening": {
+        "sol": 32.867307752,
+        "btc": 0.04185662,
+        "completedAt": 1796371515,
+        "signatures": [
+          "32K17Pp1xWtTdT9Mahj3g1hwdYMyYYESqBsZfjYtPy4TiN2mc43EM6pLiYmmcikPfShdCBNRCdALbBE2W1X7EQEs",
+          "2QdfiRmzu73a2DrT15vzRu4xT8rSSYPYVw516JAhYkT3GQ5PBgbFYKMNMqrzt5eYt2hxsYTFJqWAL7bUbCusKMv4",
+          "fPF6K12tjsLmkUEh68psZSj51pkVoNcpZtWGNN2xA1bH5WxeU8HPg1UDn3uXrTvDSSGpRva2TNUj54GrTV7hA3x",
+          "4prL6rgxLLGnCpLcjX9iLragZX696NDcv5tAx4LtTW8sSJicwxZrLuKgDcyZSdcVTDD1RzmoG4yhjxsYMmg4zVCh"
+        ],
+        "source": "opening-deposits"
+      }
     },
     {
       "position": "9c3AdwdVuuYao853L5dy3P3kpRQNdgWgUR7LuQ4BRYG4",
@@ -41,7 +75,18 @@
       "slot": 477392343,
       "tickLower": -90432,
       "tickUpper": -89032,
-      "funded": true
+      "funded": true,
+      "opening": {
+        "sol": 35.004558833,
+        "btc": 0.03937774,
+        "completedAt": 1796391329,
+        "signatures": [
+          "3cKZzdRQeznzEgAZNfZYRXurEp4QuSGTs6cQPsjDqRaJcSectWuEb6KPTRDo4mMwgLLT3NbGyi7jntTP7mxVthZB",
+          "WVDUHHuv2sPVPjbFwKhEXdhUKkEZgdMtXciYMQz4RVb25gt5JATdyvR5jrfqMmNrPAiTz83eqgooeLMKwGi7U9G",
+          "kr6bVsa14HatQxUnTFTpT3d4AZA3WC4Jh2zd8adDTT12aseVaJk6KeDCTkDEW9F3RKXaycyWxJbQpL5DceHPypt"
+        ],
+        "source": "opening-deposits"
+      }
     },
     {
       "position": "3eqeZtxh8XYKWmQTTfN3Jr1A7DLmktoVbrVhcsrrXVNM",
@@ -51,7 +96,19 @@
       "slot": 478171095,
       "tickLower": -90192,
       "tickUpper": -88184,
-      "funded": true
+      "funded": true,
+      "opening": {
+        "sol": 34.173288609,
+        "btc": 0.04137169,
+        "completedAt": 1796557915,
+        "signatures": [
+          "5zQ92bPDM5RqQSZxLuHAJQBoCi5GMZMdhL6KFdpVxKwMSCJo9HtNemL7BYmPZPtFfxuamNYP7xTxUxuFugv5YuD2",
+          "2mukPHe1bic5hYRY579HPCqbhw5QB8mxmeLQZWy4c4g4roo25Wm1ryiVVWMZ1SvuiTQZfaPS7pWT7yearpTtsZcS",
+          "Refu6Zxp9tCDbijZoUGEH5ru86z7R2WcS9cxrXVpEuc731wu8x8Bxaq1Dp39oZW5B8o3BUiKNSX8foSTG1iivuH",
+          "YswFedpEkhP9PfEqvaGV91wwfLLUs5V4wAaX3UMU7QnYeWJjJnSjP3r9auzSLosXbTxPa13ENZxGj6GwG1MyBXS"
+        ],
+        "source": "opening-deposits"
+      }
     },
     {
       "position": "3fb8PbNf6ugC2PcVYjuZXjXJqWtQfdcTQagYM3aiSUFy",
@@ -61,7 +118,19 @@
       "slot": 478204856,
       "tickLower": -90384,
       "tickUpper": -88176,
-      "funded": true
+      "funded": true,
+      "opening": {
+        "sol": 34.770275425,
+        "btc": 0.04051017,
+        "completedAt": 1796565174,
+        "signatures": [
+          "3QnU5xYWATvp5cMs83hK6wtVozBBhcyVLbD8EPmkKMbku5N1oGYFxe3cAATjXeU88YQFn3edqWFbEaKuvCsAVA6v",
+          "ZRxh1ji3doXS51ojrUvUzGXoaeoHiZVVXgwM7quztXRq2CiKzh1tXh7iFFy5j5CENVM8NaaxZ19kbM1fmiBP49Q",
+          "2Hr2Z6d7N297R5ba22yr7LSrEk9bU5oZXRouvphqgdejpxmKgbEEYux4Deok9aaZfgz4BwqqxzJvpjC7Sn8ZnBVb",
+          "57Sn8mfYaXgnscGw62sxy5TVeQbRbYGQaBjcywdHSBtSrXhmQLQ1jxiAeJERHhjrqBgwh2bJxJeyAzywEK5GUEem"
+        ],
+        "source": "opening-deposits"
+      }
     },
     {
       "position": "aTXd8GgJ46ynKksj3xuv5jbiLunkddB6JgBnJw8oAaN",
@@ -71,7 +140,17 @@
       "slot": 480144831,
       "tickLower": -91064,
       "tickUpper": -89056,
-      "funded": true
+      "funded": true,
+      "opening": {
+        "sol": 35.653708887,
+        "btc": 0.03929383,
+        "completedAt": 1796979802,
+        "signatures": [
+          "dWw6MsYZLkVqGe6adJbczK5G5emwd9jgComXUVyjPqEZee99f2qXc4fQKdB8EX61skTTyMc6bTnnVyBfs39VEet",
+          "3h93RTTWmSgeNM48A27XE2gURk55ip3ZJ6zk4XyZFzb3s2Kw7HJFj2Q9hnqPBeQ2TqWXHU2P4XtgkNkyawBvUngP"
+        ],
+        "source": "opening-deposits"
+      }
     }
   ],
   "cursors": {
@@ -80,9 +159,9 @@
       "slot": 479822883
     },
     "9pToYgJPTw4UBvCZTuphm35xAKDH4kojcvcRkucecvQL": {
-      "signature": "3TrcGCtXjzg68pagm57t529hGGPj53idKMRqAuVnRqoYGrWFTbcLbP9n9GVFQZ7dpgjma256HaBP9MA2jH61pUpZ",
-      "slot": 482720583
+      "signature": "2Q1i69E8sqAf8eUguD15zJB3cx24Tfc5YLnNouicsY44Wu74N495ycfhrUh7eV8pGnQFLwDqJvQeJjYJQEeV8Xcc",
+      "slot": 483248408
     }
   },
-  "checkedAt": "2026-12-19T01:28:29.483Z"
+  "checkedAt": "2026-12-19T06:44:48.951Z"
 }
