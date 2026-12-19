@@ -937,25 +937,23 @@ body,button,input,select,textarea,dialog {
 .pnl-layer .pnl-panel{cursor:auto;position:relative;margin:0;width:min(640px,90vw);display:flex;flex-direction:column;max-height:86vh;max-height:86dvh;overflow:hidden}
 .pnl-layer .pnl-scroll{-webkit-overflow-scrolling:touch}
 .pnl-layer .ledger-heading button{position:relative;z-index:2;touch-action:manipulation}
-/* Compact layout only for fee reinvestment PNL; keep contribution cards unchanged. */
-.pnl-layer #feeLotMenu{width:min(760px,96vw)}
-#feeLots{grid-template-columns:repeat(3,minmax(0,1fr));gap:4px;margin:5px}
-#feeLots .fee-compact{padding:4px 5px;gap:2px;min-width:0;line-height:1.15;font-variant-numeric:tabular-nums}
-#feeLots .fee-numbers{display:flex;flex-wrap:wrap;gap:1px 6px;align-items:baseline}
-#feeLots .fee-dates{display:block;padding-bottom:2px;border-bottom:1px solid #ffffff15;font-size:11px;line-height:1.2;color:var(--muted);overflow-wrap:anywhere}
-#feeLots .fee-number{display:flex;flex-wrap:wrap;align-items:baseline;gap:0 3px;min-width:0;flex:1 1 auto}
-#feeLots .fee-dates time{color:#f1f4f8;font-size:inherit;font-weight:400;white-space:normal}
-#feeLots .fee-number{font-size:11px;color:var(--muted)}
-#feeLots .fee-number b{font-size:11px;color:var(--text);font-weight:500;overflow-wrap:anywhere}
-#feeLots .fee-number:first-child b{font-size:12px;font-weight:650}
-#feeLots .fee-current{display:flex;justify-content:space-between;align-items:baseline;flex-wrap:wrap;gap:0 4px;padding-top:0}
-#feeLots .fee-current .fee-number{flex:1 1 auto}
-#feeLots .fee-current b{font-size:12px;font-weight:650}
-#feeLots .fee-current .contribution-return{font-size:11px;padding:0 3px;white-space:normal;overflow-wrap:anywhere}
-#feeLots .fee-current .contribution-return:empty{display:none}
-#feeLotMenu .fee-lot-note{margin:4px 7px 7px;font-size:10px;line-height:1.25}
+/* Uniform compact fee cards: every metric has a fixed row and cannot wrap. */
+.pnl-layer #feeLotMenu{width:min(640px,96vw)}
+#feeLots{grid-template-columns:repeat(3,minmax(0,1fr));grid-auto-rows:1fr;align-items:stretch;gap:4px;margin:5px}
+#feeLots .fee-compact{box-sizing:border-box;display:grid;grid-template-rows:14px repeat(3,12px);align-content:start;gap:1px;padding:4px;min-width:0;font-weight:400;font-size:10px;line-height:12px;font-variant-numeric:tabular-nums}
+#feeLots .fee-row{display:grid;grid-template-columns:minmax(0,1fr) max-content;align-items:center;column-gap:3px;min-width:0;white-space:nowrap;font-size:inherit;line-height:inherit;color:var(--muted)}
+#feeLots .fee-label{min-width:0;font-size:inherit;font-weight:400;line-height:inherit}
+#feeLots .fee-dates{padding-bottom:1px;border-bottom:1px solid #ffffff15}
+#feeLots .fee-dates time,#feeLots .fee-row b{font-size:inherit;line-height:inherit;color:#f1f4f8;font-weight:500;text-align:right;white-space:nowrap}
+#feeLots .fee-dates time{font-weight:400}
+#feeLots .fee-date-short{display:none}
+@media(max-width:359px){#feeLots .fee-date-full{display:none}#feeLots .fee-date-short{display:inline}}
+#feeLots .fee-pnl .contribution-return{font-size:inherit;line-height:inherit;font-weight:500;padding:0;border-radius:0;background:transparent!important;white-space:nowrap;text-align:right}
+#feeLots:has(.fee-dates-long) .fee-compact{grid-template-rows:25px repeat(3,12px)}
+#feeLots .fee-dates-long{display:grid;grid-template-columns:minmax(0,1fr);grid-template-rows:repeat(2,12px);gap:0}
+#feeLots .fee-dates-long time{text-align:right}
+#feeLotMenu .fee-lot-note{margin:3px 6px 6px;font-size:9px;line-height:1.25}
 @media(max-width:319px){#feeLots{grid-template-columns:repeat(2,minmax(0,1fr))}}
-
 </style>
 <style>
 .pool-tabs{display:flex;flex:none;gap:4px;padding:4px 8px 0;background:#0b1017;border-bottom:1px solid var(--line)}
@@ -1260,7 +1258,7 @@ body.recovery-open>header{display:none}
     <div role="dialog" aria-modal="true" class="pool-dialog lot-panel pnl-panel" id="feeLotMenu" aria-labelledby="feeLotMenuTitle">
     <div class="ledger-heading"><h2 id="feeLotMenuTitle">PNL das taxas reinvestidas</h2><button type="button" data-close-panel>Fechar</button></div>
     <div class="pnl-scroll"><div class="contribution-grid" id="feeLots"></div>
-    <p class="fee-lot-note">Valores em USD, estimados por lote; PNL sobre a parcela reaplicada. Datas JST; ≈ indica reaplicação estimada pela abertura da nova faixa. Saques podem impedir a estimativa.</p>
+    <p class="fee-lot-note">USD · PNL sobre a parcela reaplicada · Datas JST (C/R: coleta/reinvestimento). ≈ reaplicação estimada; saques podem impedir o cálculo.</p>
     </div>
     </div>
   </div>
@@ -2495,37 +2493,34 @@ body.recovery-open>header{display:none}
       if(approximate) times.push(feeMigrationOpeningDates[lot.position]);
       const formatDate = t => feeDateShort.format(new Date(t*1000));
       const formatFull = t => feeDateFull.format(new Date(t*1000))+" JST";
-      const dates = document.createElement("div");
-      dates.className="fee-dates";
+      const row=(label,cls)=>{
+        const el=document.createElement("div"),caption=document.createElement("span");
+        el.className="fee-row "+cls;caption.className="fee-label";caption.textContent=label;el.append(caption);return el;
+      };
       const time=document.createElement("time");
       const collectedAt=Number.isFinite(lot.time)?lot.time:null;
       const collectDate=collectedAt!==null?formatDate(collectedAt):"—";
       const first=times[0],last=times[times.length-1];
       const reapDate=times.length?formatDate(first)+(formatDate(first)!==formatDate(last)?"–"+formatDate(last):""):"—";
       const sameDate=collectedAt!==null && times.length && collectDate===reapDate &&
-        new Date(collectedAt*1000).getUTCFullYear()===new Date(first*1000).getUTCFullYear();
+        new Date((collectedAt+32400)*1000).getUTCFullYear()===new Date((first+32400)*1000).getUTCFullYear();
       if(collectedAt!==null)time.dateTime=new Date(collectedAt*1000).toISOString();
-      time.textContent=sameDate?collectDate+(approximate?" ≈":""):collectDate+" / "+(approximate?"≈":"")+reapDate;
+      time.textContent=sameDate?collectDate+(approximate?"≈":""):collectDate+"/"+(approximate?"≈":"")+reapDate;
       time.title="Coleta: "+(collectedAt!==null?formatFull(collectedAt):"não registrada")+" · Reinvestimento: "+
         (times.length?(approximate?"aprox. abertura da faixa · ":"")+formatFull(first)+(first!==last?" – "+formatFull(last):""):"data indisponível");
-      dates.append("Coleta/reinvestimento: ",time);
-      tile.append(dates);
-      const number=(label,n)=>{
-        const span=document.createElement("span"),b=document.createElement("b");
-        span.className="fee-number";span.append(label+" ");b.textContent=money(n);span.append(b);return span;
+      const dates=row(sameDate?"Coleta/reinv.":"C/R", "fee-dates"+(time.textContent.length>12?" fee-dates-long":""));
+      if(sameDate){const label=dates.firstElementChild;label.textContent="";const full=document.createElement("span"),short=document.createElement("span");full.className="fee-date-full";full.textContent="Coleta/reinv.";short.className="fee-date-short";short.textContent="C/R";label.append(full,short);}
+      dates.title=time.title;dates.append(time);tile.append(dates);
+      const number=(label,n,cls)=>{
+        const el=row(label,cls),b=document.createElement("b");b.textContent=money(n);el.append(b);return el;
       };
-      const amounts=document.createElement("div");amounts.className="fee-numbers";
-      amounts.append(number("Coletado",collected));
-      if(!Number.isFinite(base)||!Number.isFinite(collected)||Math.abs(base-collected)>=0.005){
-        amounts.append(number("Reaplicado",base));
-      }
-      tile.append(amounts);
-      const current=document.createElement("div");current.className="fee-current";
-      current.append(number("Atual",value));
-      const returned=document.createElement("span");returned.className="contribution-return";
+      const collectedRow=number("Coletado",collected,"fee-collected");
+      collectedRow.title="Coletado: "+money(collected)+" · Reaplicado: "+money(base);
+      tile.append(collectedRow,number("Atual",value,"fee-current"));
+      const pnlRow=row("PNL","fee-pnl"),returned=document.createElement("span");returned.className="contribution-return";
       returned.textContent=pnl!==null && base>0?pct(diff/base):"—";
-      returned.title=pnl===null?(withdrawnLater?"Saque posterior impede estimar o lote":"Cotação ou saldo indisponível"):"PNL: "+(diff<0?"−":"+")+money(Math.abs(diff));
-      current.append(returned);tile.append(current);
+      returned.title=pnl===null?(withdrawnLater?"Saque posterior impede estimar o lote":"Cotação ou saldo indisponível"):"PNL: "+(diff<0?"−":"+")+money(Math.abs(diff))+" · Base reaplicada: "+money(base);
+      pnlRow.append(returned);tile.append(pnlRow);
       return tile;
     }
     function renderFeeLots() {
