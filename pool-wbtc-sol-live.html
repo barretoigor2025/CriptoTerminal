@@ -940,18 +940,18 @@ body,button,input,select,textarea,dialog {
 /* Compact layout only for fee reinvestment PNL; keep contribution cards unchanged. */
 .pnl-layer #feeLotMenu{width:min(760px,96vw)}
 #feeLots{grid-template-columns:repeat(3,minmax(0,1fr));gap:4px;margin:5px}
-#feeLots .fee-compact{padding:5px;gap:3px;min-width:0;line-height:1.15;font-variant-numeric:tabular-nums}
-#feeLots .fee-dates,#feeLots .fee-numbers{display:flex;flex-wrap:wrap;gap:3px 7px;align-items:baseline}
-#feeLots .fee-dates{padding-bottom:3px;border-bottom:1px solid #ffffff15}
-#feeLots .fee-dates span,#feeLots .fee-number{display:flex;flex-wrap:wrap;align-items:baseline;gap:1px 3px;min-width:0;flex:1 1 auto}
-#feeLots .fee-dates span{font-size:11px;color:var(--muted)}
-#feeLots .fee-dates time{color:var(--text);white-space:nowrap;font-weight:600}
+#feeLots .fee-compact{padding:4px 5px;gap:2px;min-width:0;line-height:1.15;font-variant-numeric:tabular-nums}
+#feeLots .fee-numbers{display:flex;flex-wrap:wrap;gap:1px 6px;align-items:baseline}
+#feeLots .fee-dates{display:block;padding-bottom:2px;border-bottom:1px solid #ffffff15;font-size:11px;line-height:1.2;color:var(--muted);overflow-wrap:anywhere}
+#feeLots .fee-number{display:flex;flex-wrap:wrap;align-items:baseline;gap:0 3px;min-width:0;flex:1 1 auto}
+#feeLots .fee-dates time{color:#f1f4f8;font-size:inherit;font-weight:400;white-space:normal}
 #feeLots .fee-number{font-size:11px;color:var(--muted)}
-#feeLots .fee-number b{font-size:12px;color:var(--text);font-weight:650;overflow-wrap:anywhere}
-#feeLots .fee-current{display:flex;justify-content:space-between;align-items:baseline;flex-wrap:wrap;gap:2px 4px;padding-top:2px}
+#feeLots .fee-number b{font-size:11px;color:var(--text);font-weight:500;overflow-wrap:anywhere}
+#feeLots .fee-number:first-child b{font-size:12px;font-weight:650}
+#feeLots .fee-current{display:flex;justify-content:space-between;align-items:baseline;flex-wrap:wrap;gap:0 4px;padding-top:0}
 #feeLots .fee-current .fee-number{flex:1 1 auto}
-#feeLots .fee-current b{font-size:14px}
-#feeLots .fee-current .contribution-return{font-size:11px;padding:1px 3px;white-space:normal;overflow-wrap:anywhere}
+#feeLots .fee-current b{font-size:12px;font-weight:650}
+#feeLots .fee-current .contribution-return{font-size:11px;padding:0 3px;white-space:normal;overflow-wrap:anywhere}
 #feeLots .fee-current .contribution-return:empty{display:none}
 #feeLotMenu .fee-lot-note{margin:4px 7px 7px;font-size:10px;line-height:1.25}
 @media(max-width:319px){#feeLots{grid-template-columns:repeat(2,minmax(0,1fr))}}
@@ -1260,7 +1260,7 @@ body.recovery-open>header{display:none}
     <div role="dialog" aria-modal="true" class="pool-dialog lot-panel pnl-panel" id="feeLotMenu" aria-labelledby="feeLotMenuTitle">
     <div class="ledger-heading"><h2 id="feeLotMenuTitle">PNL das taxas reinvestidas</h2><button type="button" data-close-panel>Fechar</button></div>
     <div class="pnl-scroll"><div class="contribution-grid" id="feeLots"></div>
-    <p class="fee-lot-note">Valores em USD, estimados por lote; PNL sobre a parcela reaplicada. Datas JST; ≈ indica a data de abertura da nova faixa quando não há depósito individual. Saques podem impedir a estimativa.</p>
+    <p class="fee-lot-note">Valores em USD, estimados por lote; PNL sobre a parcela reaplicada. Datas JST; ≈ indica reaplicação estimada pela abertura da nova faixa. Saques podem impedir a estimativa.</p>
     </div>
     </div>
   </div>
@@ -2497,19 +2497,18 @@ body.recovery-open>header{display:none}
       const formatFull = t => feeDateFull.format(new Date(t*1000))+" JST";
       const dates = document.createElement("div");
       dates.className="fee-dates";
-      const addDate=(label,values,approx=false)=>{
-        const span=document.createElement("span"), time=document.createElement("time");
-        span.append(label+" ");
-        if(values.length){
-          const first=values[0],last=values[values.length-1];
-          time.dateTime=new Date(first*1000).toISOString();
-          time.textContent=(approx?"≈":"")+formatDate(first)+(formatDate(first)!==formatDate(last)?"–"+formatDate(last):"");
-          time.title=(approx?"Abertura da nova faixa · ":"")+formatFull(first)+(first!==last?" – "+formatFull(last):"");
-        }else{time.textContent="—";time.title="Data de reaplicação indisponível";}
-        span.append(time);dates.append(span);
-      };
-      addDate("Coleta",Number.isFinite(lot.time)?[lot.time]:[]);
-      addDate("Reap.",times,approximate);
+      const time=document.createElement("time");
+      const collectedAt=Number.isFinite(lot.time)?lot.time:null;
+      const collectDate=collectedAt!==null?formatDate(collectedAt):"—";
+      const first=times[0],last=times[times.length-1];
+      const reapDate=times.length?formatDate(first)+(formatDate(first)!==formatDate(last)?"–"+formatDate(last):""):"—";
+      const sameDate=collectedAt!==null && times.length && collectDate===reapDate &&
+        new Date(collectedAt*1000).getUTCFullYear()===new Date(first*1000).getUTCFullYear();
+      if(collectedAt!==null)time.dateTime=new Date(collectedAt*1000).toISOString();
+      time.textContent=sameDate?collectDate+(approximate?" ≈":""):collectDate+" / "+(approximate?"≈":"")+reapDate;
+      time.title="Coleta: "+(collectedAt!==null?formatFull(collectedAt):"não registrada")+" · Reinvestimento: "+
+        (times.length?(approximate?"aprox. abertura da faixa · ":"")+formatFull(first)+(first!==last?" – "+formatFull(last):""):"data indisponível");
+      dates.append("Coleta/reinvestimento: ",time);
       tile.append(dates);
       const number=(label,n)=>{
         const span=document.createElement("span"),b=document.createElement("b");
