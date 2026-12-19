@@ -815,7 +815,7 @@
 #poolCard .position-basis{grid-area:3/3}
 #poolCard #metricLiquidity,#poolCard #currentPoolPnl,#poolCard #metricCapital{font-size:13px}
 }
-#impactPct,#poolCard:not([hidden]) #poolCostBasis{color:var(--green)}
+#impactPct,#poolCard:not([hidden]) #poolCostBasis{color:var(--text)}
 #poolCard .position-basis{font-size:clamp(9px,2.5vw,11px)}
 #poolCard #poolCostBasis{font-size:clamp(11px,3vw,14px);font-weight:700}
 @media(orientation:landscape) and (max-height:410px){#poolCard .position-basis{font-size:9px;gap:1px}#poolCard #poolCostBasis{font-size:11px}}
@@ -1128,6 +1128,23 @@ body.recovery-open>header{display:none}
 .range-log-note{color:var(--muted);line-height:1.5;font-size:12px}
 @media(max-width:400px){#poolCard .pool-card-heading{gap:4px}#poolCard .range-counter{font-size:10px;gap:3px}#poolCard #rangeLogBtn{padding:4px}}
 </style>
+<style>
+/* Keep the fees metrics together; history is now inline, not a separate grid cell. */
+#poolCard{align-content:start;grid-template-rows:repeat(4,auto);row-gap:5px}
+#poolCard .position-basis{align-self:start;align-content:start;gap:2px;line-height:1.25}
+#poolCard .fee-today-inline{display:flex;align-items:baseline;flex-wrap:wrap;gap:0 4px;min-width:0}
+#poolCard .fee-return-inline{display:inline-flex;align-items:center;gap:3px;white-space:nowrap}
+#poolCard #impactPct{font-size:min(11px,2.55cqw);font-variant-numeric:tabular-nums}
+#poolCard:not([hidden]) #feeValueToday[data-tone="positive"] :is(#poolCostBasis,#impactPct){color:var(--green)}
+#poolCard:not([hidden]) #feeValueToday[data-tone="negative"] :is(#poolCostBasis,#impactPct){color:var(--red)}
+#poolCard:not([hidden]) #feeValueToday[data-tone="neutral"] :is(#poolCostBasis,#impactPct){color:var(--text)}
+#poolCard #collectFeesBtn{display:inline-flex;flex:0 0 auto;align-items:center;justify-content:center;
+  width:17px;height:17px;min-width:17px;min-height:17px;padding:0;border:1px solid var(--muted);
+  border-radius:50%;background:transparent;color:var(--muted);font:700 11px/1 system-ui,sans-serif;
+  cursor:pointer;touch-action:manipulation}
+#poolCard #collectFeesBtn:hover,#poolCard #collectFeesBtn:focus-visible{color:var(--text);border-color:var(--text)}
+@media(orientation:landscape) and (max-height:410px){#poolCard{row-gap:3px}}
+</style>
 </head>
 <body>
   <nav class="pool-tabs" role="tablist" aria-label="Painéis da pool"><button id="overviewTab" role="tab" aria-selected="true" aria-controls="poolOverview">Pool</button><button id="recTab" role="tab" aria-selected="false" aria-controls="recoveryPage">Recuperação</button><button id="fedTab" role="tab" aria-selected="false" aria-controls="fedPage">Fed</button></nav>
@@ -1183,8 +1200,8 @@ body.recovery-open>header{display:none}
             <span class="label">APR das taxas</span><span class="value" id="metricFeeApr">--</span>
             
           </div>
-          <div class="metric-row no-btn"><span class="label">Taxas geradas</span><span class="value" id="ledgerCollected">—</span><span class="capital-yen" id="ledgerCollectedYen">¥ —</span></div><div class="metric-row no-btn"><span class="label" title="Histórico confirmado pelo titular mais reaplicações estimadas na faixa atual.">Reinvestidas</span><span class="value" id="ledgerReinvested">—</span><span class="capital-yen" id="solEntryYen">¥ —</span></div><div class="position-basis" aria-label="Valor atual estimado das taxas reinvestidas e impacto no PNL" title="Impacto estimado pelo valor atual das taxas reinvestidas. Veja a comparação em Detalhes."><span id="positionBasisLabel">Taxas hoje ≈</span> <span id="poolCostBasis">—</span><span class="capital-yen" id="poolBasisYen">¥ —</span><strong id="impactPct"></strong></div>
-          <span class="fee-actions"><button class="fee-withdraw" id="collectFeesBtn" type="button" aria-haspopup="dialog" aria-controls="feeHistoryDialog">Log 24h</button></span><p id="feeReinvestmentPreview" title="Estimativa ao reinvestir todas as taxas pendentes pelo valor atual, sem descontar custos da transação." hidden></p>
+          <div class="metric-row no-btn"><span class="label">Taxas geradas</span><span class="value" id="ledgerCollected">—</span><span class="capital-yen" id="ledgerCollectedYen">¥ —</span></div><div class="metric-row no-btn"><span class="label" title="Histórico confirmado pelo titular mais reaplicações estimadas na faixa atual.">Reinvestidas</span><span class="value" id="ledgerReinvested">—</span><span class="capital-yen" id="solEntryYen">¥ —</span></div><div class="position-basis" id="feeValueToday" aria-label="Valor atual estimado das taxas reinvestidas e sua valorização ou desvalorização"><span id="positionBasisLabel">Taxas hoje ≈</span><div class="fee-today-inline"><span id="poolCostBasis">—</span><span class="fee-return-inline"><strong id="impactPct" title="Variação do valor atual em relação às taxas reinvestidas">—</strong><button id="collectFeesBtn" type="button" aria-label="Abrir histórico das taxas das últimas 24 horas" title="Log das taxas · 24h" aria-haspopup="dialog" aria-controls="feeHistoryDialog">i</button></span></div><span class="capital-yen" id="poolBasisYen">¥ —</span></div>
+          <p id="feeReinvestmentPreview" title="Estimativa ao reinvestir todas as taxas pendentes pelo valor atual, sem descontar custos da transação." hidden></p>
         </div>
     <div class="detail-grid active-position">
           
@@ -3074,12 +3091,16 @@ body.recovery-open>header{display:none}
       const invested = (Math.round(poolCostBasis*100) + Math.round(reinvested*100)) / 100;
       const impact = closed ? null : estimateFeeShare(liq,reinvested);
       const without = impact === null ? null : poolPnl-impact;
-      const change = without === null ? "" : without < 0 && poolPnl < 0 ?
-        "Perda −" + pct(impact/-without).slice(1) : without > 0 ?
-        "Lucro " + pct(impact/without) : pct(impact/poolCostBasis).slice(0,-1) + " p.p.";
+      // Compare the marked value of the reinvested fees to their own cost, not the pool PnL.
+      const feeReturn = !closed && Number.isFinite(impact) && reinvested > 0
+        ? (impact - reinvested) / reinvested : null;
+      const feeReturnPct = feeReturn === null ? null : Math.round(feeReturn * 10000) / 100;
+      const feeTone = feeReturnPct === null || feeReturnPct === 0 ? "neutral" : feeReturnPct > 0 ? "positive" : "negative";
+      $("feeValueToday").dataset.tone = feeTone;
       $("positionBasisLabel").textContent = closed ? "Se tivesse mantido (sim.)" : "Taxas hoje ≈";
-      $("poolCostBasis").textContent = closed ? usd(liq) : impact === null ? "Indisponível" : "+" + usd(impact);
-      $("impactPct").textContent = change;
+      $("poolCostBasis").textContent = closed ? usd(liq) : !Number.isFinite(impact) ? "Indisponível" : usd(impact);
+      $("impactPct").textContent = feeReturnPct === null ? "—" : feeReturnPct === 0 ? "0,00%" :
+        (feeReturnPct > 0 ? "+" : "−") + Math.abs(feeReturnPct).toFixed(2).replace(".", ",") + "%";
       $("impactDetails").textContent = "Capital investido = " + usd(poolCostBasis) + " em compras e aportes + " + usd(reinvested) +
         " em taxas históricas. O PnL usa apenas as compras e aportes como base. " +
         (impact === null ? "Sem estimativa de impacto para esta posição." :
