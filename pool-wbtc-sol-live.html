@@ -1105,28 +1105,32 @@ body.recovery-open>header{display:none}
 }
 </style>
 <style>
-#poolCard .pool-card-heading{display:inline-flex;align-items:center;gap:6px;white-space:nowrap}
-#poolCard .range-counter{display:inline-flex;align-items:center;gap:4px;color:var(--muted);font-size:11px;letter-spacing:0;font-weight:500}
-#poolCard #rangeAdjustments{font-size:12px;font-variant-numeric:tabular-nums;color:#79dace;font-weight:800}
-#poolCard #rangeLogBtn{font-family:inherit;font-weight:600;font-size:11px;line-height:1;border:1px solid #ffffff24;border-radius:5px;background:#17212d;color:#dce9ee;padding:4px 6px;cursor:pointer;touch-action:manipulation}
-#poolCard #rangeLogBtn:focus-visible{outline:2px solid #79dace;outline-offset:2px}
-#rangeLogDialog{padding:0;scrollbar-width:thin}
-#rangeLogDialog .ledger-heading{position:sticky;top:0;background:#111923;padding:12px;z-index:1}
-#rangeLogDialog .ledger-heading h2{font-size:16px;margin:0}
-#rangeLogDialog .ledger-heading button{min-height:40px;cursor:pointer;touch-action:manipulation}
-.range-log-body{padding:0 12px 12px}
-#rangeLogStatus{color:var(--muted);font-size:12px;margin:8px 0}
-#rangeLogSummary{display:flex;align-items:center;gap:8px;margin:6px 0;font-size:13px}
-#rangeLogSummary strong{font-size:24px;color:#79dace;font-variant-numeric:tabular-nums}
-.range-log-event{padding:12px 0;border-top:1px solid var(--line);display:grid;gap:6px}
-.range-log-event-header,.range-log-values{display:flex;align-items:baseline;justify-content:space-between;gap:8px;flex-wrap:wrap}
-.range-log-event-header strong{font-size:13px;color:var(--text)}
-.range-log-event-header time{font-size:12px;color:var(--muted);font-variant-numeric:tabular-nums}
-.range-log-values b{font-size:16px;color:#79dace;font-variant-numeric:tabular-nums}
-.range-log-values span{font-size:12px;color:var(--text);font-variant-numeric:tabular-nums}
-.range-log-event a{font-size:12px;color:#7bb5ff}
-.range-log-note{color:var(--muted);line-height:1.5;font-size:12px}
-@media(max-width:400px){#poolCard .pool-card-heading{gap:4px}#poolCard .range-counter{font-size:10px;gap:3px}#poolCard #rangeLogBtn{padding:4px}}
+#poolCard #rowRangeChanges{grid-area:4/3;display:grid;grid-template-columns:minmax(0,1fr);align-content:start;gap:2px;min-width:0;height:auto;min-height:0;margin:0;padding:0;border:0}
+#poolCard #rowRangeChanges .value{display:inline-flex;align-items:center;justify-content:flex-start;gap:5px;font-size:min(16px,3.6cqw);line-height:1.15;font-variant-numeric:tabular-nums}
+#poolCard #rangeAdjustments{font:inherit;color:var(--text)}
+#rangeLogDialog{width:min(430px,94vw);padding:0;scrollbar-width:thin;overscroll-behavior:contain}
+#rangeLogDialog .ledger-heading{position:sticky;top:0;background:#111923;padding:8px 10px;z-index:1;border-bottom:1px solid var(--line)}
+#rangeLogDialog .ledger-heading h2{font-size:14px;margin:0}
+#rangeLogDialog .ledger-heading button{min-height:34px;cursor:pointer;touch-action:manipulation;font-size:12px}
+.range-log-body{padding:0 10px 8px}
+#rangeLogStatus{color:var(--muted);font-size:11px;margin:4px 0;line-height:1.3}
+#rangeLogSummary{display:flex;align-items:baseline;gap:5px;margin:6px 0 2px;font-size:12px}
+#rangeLogSummary strong{font-size:15px;color:#79dace;font-variant-numeric:tabular-nums}
+.range-log-event{padding:6px 0;border-top:1px solid var(--line);display:grid;gap:3px}
+.range-log-event-header,.range-log-values{display:flex;align-items:center;justify-content:space-between;gap:3px 8px;flex-wrap:wrap}
+.range-log-event-header strong{font-size:12px;color:var(--text);line-height:1.2}
+.range-log-event-header time{font-size:11px;color:var(--muted);font-variant-numeric:tabular-nums;white-space:nowrap}
+.range-log-range{display:inline-flex;align-items:center;gap:4px}
+.range-log-values b{font-size:13px;color:#79dace;font-variant-numeric:tabular-nums;white-space:nowrap}
+.range-log-values>span:last-child{font-size:11px;color:var(--text);font-variant-numeric:tabular-nums;white-space:nowrap}
+.range-log-coins{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px;font-size:12px;font-variant-numeric:tabular-nums;padding:1px 0}
+.range-log-coin{display:inline-flex;align-items:center;gap:4px;white-space:nowrap;min-width:0}
+.range-log-coin canvas{display:block;width:15px;height:15px;flex:0 0 15px}
+.range-log-coin.sol{color:#7dbdff}.range-log-coin.btc{color:#ffd166}
+.range-log-note{color:var(--muted);line-height:1.35;font-size:11px}
+#rangeLogDialog .range-log-note{font-size:11px;line-height:1.3;margin:4px 0 6px}
+.range-log-tx{display:inline-flex;align-items:center;justify-content:center;flex:0 0 auto;width:17px;height:17px;border:1px solid var(--muted);border-radius:50%;color:var(--muted);background:transparent;text-decoration:none;font:700 11px/1 system-ui,sans-serif;touch-action:manipulation}
+.range-log-tx:hover,.range-log-tx:focus-visible{border-color:var(--text);color:var(--text)}
 </style>
 <style>
 /* Keep the fees metrics together; history is now inline, not a separate grid cell. */
@@ -1138,11 +1142,11 @@ body.recovery-open>header{display:none}
 #poolCard:not([hidden]) #feeValueToday[data-tone="positive"] :is(#poolCostBasis,#impactPct){color:var(--green)}
 #poolCard:not([hidden]) #feeValueToday[data-tone="negative"] :is(#poolCostBasis,#impactPct){color:var(--red)}
 #poolCard:not([hidden]) #feeValueToday[data-tone="neutral"] :is(#poolCostBasis,#impactPct){color:var(--text)}
-#poolCard #collectFeesBtn{display:inline-flex;flex:0 0 auto;align-items:center;justify-content:center;
+#poolCard :is(#collectFeesBtn,#rangeLogBtn){display:inline-flex;flex:0 0 auto;align-items:center;justify-content:center;
   width:17px;height:17px;min-width:17px;min-height:17px;padding:0;border:1px solid var(--muted);
   border-radius:50%;background:transparent;color:var(--muted);font:700 11px/1 system-ui,sans-serif;
   cursor:pointer;touch-action:manipulation}
-#poolCard #collectFeesBtn:hover,#poolCard #collectFeesBtn:focus-visible{color:var(--text);border-color:var(--text)}
+#poolCard :is(#collectFeesBtn,#rangeLogBtn):hover,#poolCard :is(#collectFeesBtn,#rangeLogBtn):focus-visible{color:var(--text);border-color:var(--text)}
 @media(orientation:landscape) and (max-height:410px){#poolCard{row-gap:3px}}
 </style>
 </head>
@@ -1193,7 +1197,7 @@ body.recovery-open>header{display:none}
           </section>
         </div>
         <div class="pool-card active-position" id="poolCard" aria-label="Resumo da pool">
-          <div class="card-title"><span class="pool-card-heading">MINHA POOL <span class="range-counter" aria-label="Reajustes de range">Ranges <strong id="rangeAdjustments">6</strong><button type="button" id="rangeLogBtn" aria-haspopup="dialog" aria-controls="rangeLogDialog" title="Histórico de reajustes de range">Log</button></span></span><span class="pool-status"><span class="badge" id="poolRangeBadge">Consultando faixa…</span><span class="estimate-tag" id="positionStatus">Última leitura · consultando Orca</span></span></div>
+          <div class="card-title"><span class="pool-card-heading">MINHA POOL</span><span class="pool-status"><span class="badge" id="poolRangeBadge">Consultando faixa…</span><span class="estimate-tag" id="positionStatus">Última leitura · consultando Orca</span></span></div>
           <div class="primary-pair"><div class="metric-row no-btn" id="rowLiquidity"><span class="label">Liquidez da pool</span><span class="value" id="metricLiquidity">--</span><span class="yen-value" id="liquidityYen">—</span></div><div class="pnl-stack"><div class="metric-row no-btn hero-pnl" id="rowPoolPnl"><span class="label" title="Desde as compras e aportes">PnL da posição</span><span class="pnl-inline"><span class="value" id="currentPoolPnl">—</span><span class="hero-percent" id="poolPnlPct">—</span></span><span class="yen-value" id="poolPnlYen">—</span></div><div class="metric-row no-btn" id="rowCapital"><span class="label">Capital investido</span><span class="value" id="metricCapital">--</span><span class="capital-yen" id="investedCapitalYen">¥ —</span><button class="fee-add" type="button">+</button></div></div></div>
           <div class="metric-row" id="rowUncollected"><span class="label">Taxas pendentes</span><span class="value fee-value-with-ring"><span id="metricUncollected">--</span><span id="feeRefreshRing" class="fee-refresh-ring" role="img" aria-label="Aguardando consulta das taxas" title="Próxima consulta em 5 segundos"><svg viewBox="0 0 20 20" aria-hidden="true"><circle class="ring-track" cx="10" cy="10" r="7.5"/><circle class="ring-progress" cx="10" cy="10" r="7.5" pathLength="100"/></svg></span></span><span class="yen-value" id="pendingYen">—</span></div>
           <div class="metric-row no-btn" id="rowFeeApr">
@@ -1201,6 +1205,7 @@ body.recovery-open>header{display:none}
             
           </div>
           <div class="metric-row no-btn"><span class="label">Taxas geradas</span><span class="value" id="ledgerCollected">—</span><span class="capital-yen" id="ledgerCollectedYen">¥ —</span></div><div class="metric-row no-btn"><span class="label" title="Histórico confirmado pelo titular mais reaplicações estimadas na faixa atual.">Reinvestidas</span><span class="value" id="ledgerReinvested">—</span><span class="capital-yen" id="solEntryYen">¥ —</span></div><div class="position-basis" id="feeValueToday" aria-label="Valor atual estimado das taxas reinvestidas e sua valorização ou desvalorização"><span id="positionBasisLabel">Taxas hoje ≈</span><div class="fee-today-inline"><span id="poolCostBasis">—</span><span class="fee-return-inline"><strong id="impactPct" title="Variação do valor atual em relação às taxas reinvestidas">—</strong><button id="collectFeesBtn" type="button" aria-label="Abrir histórico das taxas das últimas 24 horas" title="Log das taxas · 24h" aria-haspopup="dialog" aria-controls="feeHistoryDialog">i</button></span></div><span class="capital-yen" id="poolBasisYen">¥ —</span></div>
+          <div class="metric-row no-btn" id="rowRangeChanges"><span class="label">Trocas de range</span><span class="value"><span id="rangeAdjustments">6</span><button type="button" id="rangeLogBtn" aria-label="Abrir histórico de trocas de range" aria-haspopup="dialog" aria-controls="rangeLogDialog" title="Histórico de trocas de range">i</button></span></div>
           <p id="feeReinvestmentPreview" title="Estimativa ao reinvestir todas as taxas pendentes pelo valor atual, sem descontar custos da transação." hidden></p>
         </div>
     <div class="detail-grid active-position">
@@ -1299,7 +1304,7 @@ body.recovery-open>header{display:none}
     <div class="range-log-body">
       <div id="rangeLogSummary"><strong id="rangeLogTotal">6</strong><span>reajustes desde 03/12/2026</span></div>
       <div id="rangeLogStatus" aria-live="polite">Carregando histórico…</div>
-      <p class="range-log-note">A abertura inicial não conta. Saques e reaplicações de taxas não alteram este contador. A porcentagem representa a amplitude aproximada em relação ao ponto médio da faixa; os limites foram lidos on-chain.</p>
+      <p class="range-log-note">SOL e WBTC depositados na montagem de cada faixa (até 5 min do primeiro depósito). A abertura inicial e reaplicações não contam como troca. Percentuais aproximados em relação ao meio da faixa.</p>
       <div id="rangeLogEntries"></div>
     </div>
   </dialog>
@@ -3624,7 +3629,7 @@ document.addEventListener('visibilitychange',()=>{if(document.visibilityState===
 })();
 </script>
 <script type="module">
-import {mergeRangeLogs,rangeRows,scanRangeLog} from "./tools/pool-range-log.mjs?v=20261219";
+import {mergeRangeLogs,rangeRows,scanRangeLog} from "./tools/pool-range-log.mjs?v=20261219-composicao";
 const el=id=>document.getElementById(id);
 const dlg=el("rangeLogDialog");
 const storeKey="wbtc_sol_range_log_20261203_v1";
@@ -3635,6 +3640,8 @@ function save(){try{localStorage.setItem(storeKey,JSON.stringify(history));}catc
 const dateFmt=new Intl.DateTimeFormat("pt-BR",{timeZone:"Asia/Tokyo",day:"2-digit",month:"2-digit",year:"numeric",hour:"2-digit",minute:"2-digit",second:"2-digit",hour12:false});
 const numFmt=new Intl.NumberFormat("pt-BR",{minimumFractionDigits:2,maximumFractionDigits:2});
 const pctFmt=new Intl.NumberFormat("pt-BR",{maximumFractionDigits:1});
+const solFmt=new Intl.NumberFormat("pt-BR",{minimumFractionDigits:4,maximumFractionDigits:4});
+const btcFmt=new Intl.NumberFormat("pt-BR",{minimumFractionDigits:8,maximumFractionDigits:8});
 const element=(tag,cls,content)=>{const n=document.createElement(tag);if(cls)n.className=cls;if(content!=null)n.textContent=content;return n};
 function render(){
   const rows=rangeRows(history),count=rows.filter(e=>e.changed).length;
@@ -3647,9 +3654,21 @@ function render(){
   list.replaceChildren(...[...rows].reverse().map(e=>{
     const card=element("article","range-log-event"),head=element("div","range-log-event-header"),values=element("div","range-log-values");
     head.append(element("strong","",e.initial?"Abertura inicial":e.changed?"Reajuste "+e.number+(e.walletChanged?" · troca de carteira":""):"Reabertura · mesma faixa"),element("time","",dateFmt.format(new Date(e.time*1000))+" JST"));
-    values.append(element("b","","≈ -"+pctFmt.format(e.percent)+"% / +"+pctFmt.format(e.percent)+"%"),element("span","",numFmt.format(e.lower)+" – "+numFmt.format(e.upper)+" SOL/WBTC"));
-    const a=element("a","","Ver transação na Solana");a.href="https://solscan.io/tx/"+encodeURIComponent(e.signature);a.target="_blank";a.rel="noopener noreferrer";
-    card.append(head,values,a);return card;
+    const range=element("span","range-log-range");
+    const a=element("a","range-log-tx","i");a.href="https://solscan.io/tx/"+encodeURIComponent(e.signature);a.target="_blank";a.rel="noopener noreferrer";
+    a.title="Transação de abertura no Solscan";a.setAttribute("aria-label","Ver transação da faixa no Solscan");
+    range.append(element("b","","≈ −"+pctFmt.format(e.percent)+"% / +"+pctFmt.format(e.percent)+"%"),a);
+    values.append(range,element("span","",numFmt.format(e.lower)+" – "+numFmt.format(e.upper)+" SOL/WBTC"));
+    const coins=element("div","range-log-coins");
+    for(const [token,className,amount,fmt] of [["SOL","sol",e.opening?.sol,solFmt],["WBTC","btc",e.opening?.btc,btcFmt]]){
+      const coin=element("span","range-log-coin "+className),canvas=element("canvas");
+      canvas.setAttribute("aria-hidden","true");canvas.width=canvas.height=52;
+      const ctx=canvas.getContext("2d");if(ctx&&typeof drawCoinIcon==="function"){ctx.setTransform(2,0,0,2,26,26);drawCoinIcon(ctx,token);}
+      coin.append(canvas,element("span","",amount==null?"— "+token:fmt.format(amount)+" "+token));
+      coin.title=amount==null?"Aguardando conferência e finalização dos depósitos":String(amount)+" "+token+" na montagem da faixa";
+      coins.append(coin);
+    }
+    card.append(head,values,coins);return card;
   }));
 }
 async function rpc(method,params){
