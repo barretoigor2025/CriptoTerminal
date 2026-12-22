@@ -939,8 +939,13 @@ body,button,input,select,textarea,dialog {
 .pnl-layer .ledger-heading button{position:relative;z-index:2;touch-action:manipulation}
 /* Uniform compact fee cards: every metric has a fixed row and cannot wrap. */
 .pnl-layer #feeLotMenu{width:min(640px,96vw)}
-#feeLotMenuTitle{display:flex;align-items:baseline;flex-wrap:wrap;gap:2px 8px;min-width:0}
-#feeLotsPositiveTotal{color:#fff;font-weight:700;font-variant-numeric:tabular-nums;white-space:nowrap}
+#feeLotMenuTitle{min-width:0}
+#feeLotMenu .fee-heading-summary{min-width:0;display:flex;flex-direction:column;gap:5px}
+#feeLotMenu .fee-totals{display:flex;align-items:baseline;flex-wrap:wrap;gap:3px 12px;font-size:12px;font-weight:700;font-variant-numeric:tabular-nums}
+#feeLotMenu .fee-totals span{white-space:nowrap}
+#feeLotsPositiveTotal{color:var(--green)}
+#feeLotsNegativeTotal{color:var(--red)}
+#feeLotMenu .ledger-heading button{flex-shrink:0}
 #feeLots{grid-template-columns:repeat(3,minmax(0,1fr));grid-auto-rows:1fr;align-items:stretch;gap:4px;margin:5px}
 #feeLots .fee-compact{box-sizing:border-box;display:grid;grid-template-rows:14px repeat(3,12px);align-content:start;gap:1px;padding:4px;min-width:0;font-weight:400;font-size:10px;line-height:12px;font-variant-numeric:tabular-nums}
 #feeLots .fee-row{display:grid;grid-template-columns:minmax(0,1fr) max-content;align-items:center;column-gap:3px;min-width:0;white-space:nowrap;font-size:inherit;line-height:inherit;color:var(--muted)}
@@ -1285,9 +1290,9 @@ body.recovery-open>header{display:none}
   </div>
   <div class="pnl-layer" hidden>
     <div role="dialog" aria-modal="true" class="pool-dialog lot-panel pnl-panel" id="feeLotMenu" aria-labelledby="feeLotMenuTitle">
-    <div class="ledger-heading"><h2 id="feeLotMenuTitle">PNL das taxas reinvestidas <span id="feeLotsPositiveTotal" aria-label="Valor atual dos lotes de taxas com PNL positivo" title="Soma do valor atual dos lotes de taxas com PNL positivo">—</span></h2><button type="button" data-close-panel>Fechar</button></div>
+    <div class="ledger-heading"><div class="fee-heading-summary"><h2 id="feeLotMenuTitle">PNL das taxas reinvestidas</h2><div class="fee-totals" aria-label="Valor atual dos lotes por PNL"><span id="feeLotsPositiveTotal">Positivo: —</span><span id="feeLotsNegativeTotal">Negativo: —</span></div></div><button type="button" data-close-panel>Fechar</button></div>
     <div class="pnl-scroll"><div class="contribution-grid" id="feeLots"></div>
-    <p class="fee-lot-note">USD · PNL sobre a parcela reaplicada · Total em branco: valor atual dos lotes positivos (estimado; não garante PNL total positivo). Datas JST (C/R: coleta/reinvestimento). ≈ reaplicação estimada; * total parcial quando há lotes sem cálculo.</p>
+    <p class="fee-lot-note">USD · PNL sobre a parcela reaplicada · Totais em verde/vermelho: valor atual dos lotes com PNL positivo/negativo, sem os neutros (estimado; não garante PNL total positivo). Datas JST (C/R: coleta/reinvestimento). ≈ reaplicação estimada; * total parcial quando há lotes sem cálculo.</p>
     </div>
     </div>
   </div>
@@ -2563,7 +2568,7 @@ body.recovery-open>header{display:none}
       const marketValuePerUnit = ledgerState?.status !== "closed" && state.onchain.source === "onchain" &&
         state.positionValuation && currentRaw > 0 ? liquidity() / currentRaw : null;
       const fragment = document.createDocumentFragment();
-      let positiveTotal = 0, valuedLots = 0, missingLots = 0;
+      let positiveTotal = 0, negativeTotal = 0, valuedLots = 0, missingLots = 0;
       for (const lot of [...active, ...archived].sort((a,b) => b.time - a.time)) {
         const priced = lot.deposits.length > 0 && lot.deposits.every(event => Number.isFinite(event.usd));
         const depositedUsd = priced ? lot.deposits.reduce((sum,event) => sum + event.usd, 0) : null;
@@ -2578,18 +2583,24 @@ body.recovery-open>header{display:none}
         if (Number.isFinite(value) && Number.isFinite(base) && base > 0) {
           valuedLots++;
           if (value - base >= 0.005) positiveTotal += value;
+          else if (value - base <= -0.005) negativeTotal += value;
         } else {
           missingLots++;
         }
         const tile = createCompactFeeCard(lot, base, value, withdrawnLater);
         fragment.append(tile);
       }
-      const total = $("feeLotsPositiveTotal");
-      const amount = valuedLots ? usd(positiveTotal) : "—";
-      total.textContent = amount + (valuedLots && missingLots ? "*" : "");
-      total.title = "Valor atual dos lotes de taxas com PNL positivo: " + amount +
-        (missingLots ? " · " + missingLots + " lote(s) sem cálculo, excluído(s) do total." : "");
-      total.setAttribute("aria-label", total.title);
+      for (const [id, label, sum] of [
+        ["feeLotsPositiveTotal", "Positivo", positiveTotal],
+        ["feeLotsNegativeTotal", "Negativo", negativeTotal]
+      ]) {
+        const total = $(id);
+        const amount = valuedLots ? usd(sum) : "—";
+        total.textContent = label + ": " + amount + (valuedLots && missingLots ? "*" : "");
+        total.title = "Valor atual dos lotes de taxas com PNL " + label.toLowerCase() + ": " + amount +
+          (missingLots ? " · " + missingLots + " lote(s) sem cálculo, excluído(s) do total." : "");
+        total.setAttribute("aria-label", total.title);
+      }
       target.replaceChildren(fragment);
     }
 
