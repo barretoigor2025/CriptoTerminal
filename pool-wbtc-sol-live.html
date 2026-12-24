@@ -1160,6 +1160,7 @@ body.recovery-open>header{display:none}
   cursor:pointer;touch-action:manipulation}
 #poolCard :is(#collectFeesBtn,#rangeLogBtn):hover,#poolCard :is(#collectFeesBtn,#rangeLogBtn):focus-visible{color:var(--text);border-color:var(--text)}
 @media(orientation:landscape) and (max-height:410px){#poolCard{row-gap:3px}}
+#rangeTrailControls{position:absolute;left:8px;top:8px;z-index:5;display:flex;gap:5px;align-items:center} #rangeTrailControls button{font:600 11px system-ui,sans-serif;color:#a8b4c1;background:#101820e8;border:1px solid #465364;border-radius:5px;padding:6px 9px;cursor:pointer;touch-action:manipulation} #rangeTrailToggle[aria-pressed="true"]{color:#79dace;border-color:#397d69} #rangeTrailDetail{width:min(390px,92vw);padding:0} #rangeTrailDetail .ledger-heading{padding:10px;border-bottom:1px solid var(--line)} #rangeTrailDetailBody{padding:12px;display:grid;gap:8px;font-size:13px;line-height:1.4} #rangeTrailDetailBody a{color:#79dace} #rangeTrailDetailBody strong{color:var(--text)}
 </style>
 </head>
 <body>
@@ -1185,6 +1186,7 @@ body.recovery-open>header{display:none}
       <section class="stage" id="stage" aria-label="Grafico limpo da pool WBTC/SOL">
         <div id="chart"></div>
         <canvas id="overlay"></canvas>
+        <div id="rangeTrailControls"><button id="rangeTrailToggle" type="button" aria-pressed="true" title="Mostrar ou ocultar as faixas anteriores">Rastro ✓</button><button id="rangeTrailFit" type="button" title="Ver todo o período disponível">Ver tudo</button></div>
         <div class="loading" id="loading">carregando WBTC/SOL...</div>
       </section>
       <aside class="side-panel" aria-label="Dados da pool"><div class="side-content" id="sideContent">
@@ -1311,6 +1313,7 @@ body.recovery-open>header{display:none}
       <div id="netReceipts"></div>
     </div>
   </dialog>
+  <dialog id="rangeTrailDetail" class="pool-dialog" aria-labelledby="rangeTrailTitle"><div class="ledger-heading"><h2 id="rangeTrailTitle">Detalhes da faixa</h2><button type="button" id="rangeTrailClose">Fechar</button></div><div id="rangeTrailDetailBody"></div></dialog>
   <dialog id="rangeLogDialog" class="pool-dialog" aria-labelledby="rangeLogTitle">
     <div class="ledger-heading"><h2 id="rangeLogTitle">Histórico de ranges</h2><button type="button" id="rangeLogClose">Fechar</button></div>
     <div class="range-log-body">
@@ -1501,6 +1504,115 @@ body.recovery-open>header{display:none}
       } catch (err) {}
     }
 
+    // The chart and existing range log share the same confirmed position records.
+    let trailRows=[], trailHits=[], trailFitPending=false, trailEnabled=true;
+    try { trailEnabled=localStorage.getItem("pool.rangeTrail.visible")!=="false"; } catch {}
+    const trailDate=new Intl.DateTimeFormat("pt-BR",{timeZone:"Asia/Tokyo",dateStyle:"short",timeStyle:"medium"});
+    const trailPrice=new Intl.NumberFormat("pt-BR",{minimumFractionDigits:2,maximumFractionDigits:2});
+    const trailJst=(time,options)=>new Intl.DateTimeFormat("pt-BR",{timeZone:"Asia/Tokyo",...options}).format(new Date(time*1000));
+    // Lightweight Charts uses logical bar coordinates. Interpolate seconds between
+    // actual candle timestamps, including sub-hour openings and exits.
+    function trailLogical(time,candles,interval){
+      if(!candles.length||!Number.isFinite(time)||interval<=0)return null;
+      const last=candles.length-1;
+      if(time<=candles[0].time)return (time-candles[0].time)/interval;
+      if(time>=candles[last].time)return last+(time-candles[last].time)/interval;
+      let lo=0,hi=last;
+      while(hi-lo>1){const mid=(lo+hi)>>1;if(candles[mid].time<=time)lo=mid;else hi=mid;}
+      return lo+(time-candles[lo].time)/(candles[hi].time-candles[lo].time);
+    }
+    function trailEnd(row,now){
+      if(Number.isFinite(row.closedAt))return row.closedAt;
+      if(row.active)return now;
+      return null;
+    }
+    function trailRect(row,now,coord,priceCoord,width,height,firstTime){
+      const end=trailEnd(row,now);
+      if(end===null||end<row.time||end<firstTime)return null;
+      const left=coord(Math.max(firstTime,row.time)),right=coord(end);
+      const top=priceCoord(row.upper),bottom=priceCoord(row.lower);
+      if([left,right,top,bottom].some(v=>v===null||!Number.isFinite(v)))return null;
+      if(right<0||left>width||bottom<0||top>height)return null;
+      return {left,right,top,bottom,row};
+    }
+    function updateRangeTrail(rows){
+      trailRows=rows;
+      if(trailEnabled&&trailFitPending&&state.tf==="4h"&&state.candles.length&&!state.loading)fitRangeTrail();
+    }
+    function fitRangeTrail(){
+      if(!chart||!state.candles.length||!trailRows.length)return;
+      const interval=perMs[state.tf]/1000, candles=state.candles;
+      const first=trailLogical(trailRows[0].time,candles,interval);
+      chart.timeScale().setVisibleLogicalRange({from:Math.max(-.5,first-2),to:candles.length+3});
+      trailFitPending=false;
+    }
+    function syncTrailToggle(){
+      $("rangeTrailToggle").setAttribute("aria-pressed",String(trailEnabled));
+      $("rangeTrailToggle").textContent=trailEnabled?"Rastro ✓":"Rastro";
+    }
+    function drawRangeTrail(width,height){
+      trailHits=[];
+      if(!trailEnabled||!trailRows.length)return;
+      const candles=state.candles, interval=perMs[state.tf]/1000, scale=chart.timeScale();
+      const now=Date.now()/1000, coord=t=>scale.logicalToCoordinate(trailLogical(t,candles,interval));
+      ctx.save();ctx.beginPath();ctx.rect(0,0,width,height);ctx.clip();
+      for(const row of trailRows){
+        const box=trailRect(row,now,coord,p=>series.priceToCoordinate(p),width,height,candles[0].time);
+        if(!box)continue;
+        const {left,right,top,bottom}=box;
+        ctx.fillStyle=row.active?"rgba(46,194,126,.10)":"rgba(161,171,184,.09)";
+        ctx.strokeStyle=row.active?"#43ce88":"rgba(165,175,188,.82)";
+        ctx.lineWidth=row.active?1.5:1;
+        ctx.setLineDash(row.active?[]:[5,4]);
+        ctx.fillRect(left,top,right-left,bottom-top);
+        ctx.strokeRect(left,top,right-left,bottom-top);
+        const x=Math.max(0,left)+5,y=Math.max(0,top)+14;
+        if(Math.min(width,right)-Math.max(0,left)>52&&Math.min(height,bottom)-Math.max(0,top)>19){
+          ctx.font="600 10px "+poolFont;ctx.fillStyle=row.active?"#78e7aa":"#b6c0cc";
+          ctx.fillText(row.active?"Atual":row.initial?"Inicial":row.changed?"R"+row.number:"Faixa",x,y);
+        }
+        trailHits.push(box);
+      }
+      // Unknown end times are a marker only, never a fabricated interval.
+      for(const row of trailRows.filter(r=>trailEnd(r,now)===null)){
+        if(row.time<candles[0].time)continue;
+        const x=coord(row.time),y1=series.priceToCoordinate(row.upper),y2=series.priceToCoordinate(row.lower);
+        if(![x,y1,y2].every(Number.isFinite)||x<0||x>width)continue;
+        ctx.strokeStyle="#a5afbc";ctx.setLineDash([2,4]);ctx.beginPath();ctx.moveTo(x,y1);ctx.lineTo(x,y2);ctx.stroke();
+        trailHits.push({left:x-5,right:x+5,top:y1,bottom:y2,row});
+      }
+      ctx.restore();
+    }
+    function showTrailDetail(row){
+      const body=$("rangeTrailDetailBody"),dlg=$("rangeTrailDetail");
+      body.replaceChildren();
+      const line=(label,value)=>{const p=document.createElement("div"),b=document.createElement("strong");b.textContent=label+": ";p.append(b,document.createTextNode(value));body.append(p);};
+      const link=(sig,label)=>{if(!sig)return;const a=document.createElement("a");a.href="https://solscan.io/tx/"+encodeURIComponent(sig);a.target="_blank";a.rel="noopener noreferrer";a.textContent=label;body.append(a);};
+      $("rangeTrailTitle").textContent=row.active?"Range atual":row.initial?"Abertura inicial":row.changed?"Reajuste "+row.number:"Reabertura";
+      line("Limites",trailPrice.format(row.lower)+" – "+trailPrice.format(row.upper)+" SOL/WBTC");
+      line("Abertura",trailDate.format(new Date(row.time*1000))+" JST");
+      line("Encerramento",Number.isFinite(row.closedAt)?trailDate.format(new Date(row.closedAt*1000))+" JST":row.active?"Em aberto (última confirmação)":"Ainda não confirmado");
+      if(row.activeCheckedAt)line("Conferência",trailDate.format(new Date(row.activeCheckedAt*1000))+" JST");
+      if(row.opening){line("Montagem",row.opening.sol.toFixed(9)+" SOL + "+row.opening.btc.toFixed(8)+" WBTC");}
+      else line("Montagem","Quantidades ainda não confirmadas");
+      if(Number.isFinite(row.feeUsd))line("Taxas registradas",usd(row.feeUsd)+" (valoração histórica estimada)");
+      else line("Taxas registradas","Valor por faixa indisponível");
+      if(row.closeSource)line("Fonte do encerramento",row.closeSource);
+      link(row.signature,"Ver abertura na Solscan");link(row.closeSignature,"Ver encerramento na Solscan");
+      dlg.showModal();
+    }
+    syncTrailToggle();
+    $("rangeTrailToggle").addEventListener("click",()=>{
+      trailEnabled=!trailEnabled;syncTrailToggle();try{localStorage.setItem("pool.rangeTrail.visible",String(trailEnabled));}catch{}
+      drawOverlay();
+    });
+    $("rangeTrailFit").addEventListener("click",()=>{
+      trailEnabled=true;syncTrailToggle();trailFitPending=true;
+      if(state.tf!=="4h"){document.querySelector('.tf button[data-tf="4h"]').click();}
+      else if(!state.loading)fitRangeTrail();
+    });
+    $("rangeTrailClose").addEventListener("click",()=>$("rangeTrailDetail").close());
+    $("rangeTrailDetail").addEventListener("click",e=>{if(e.target===$("rangeTrailDetail"))e.target.close();});
     const chartLibrary = window.LightweightCharts;
     const chart = chartLibrary?.createChart(chartEl, {
       layout: {
@@ -1516,7 +1628,9 @@ body.recovery-open>header{display:none}
         borderColor: "rgba(255,255,255,.12)",
         scaleMargins: { top: .08, bottom: .12 }
       },
+      localization:{timeFormatter:time=>trailJst(time,{dateStyle:"short",timeStyle:"short"})+" JST"},
       timeScale: {
+        tickMarkFormatter:(time,type)=>trailJst(time,type===0?{year:"numeric"}:type===1?{month:"short"}:type===2?{day:"2-digit",month:"2-digit"}:{hour:"2-digit",minute:"2-digit",hour12:false}),
         borderColor: "rgba(255,255,255,.12)",
         rightOffset: 14,
         barSpacing: 9,
@@ -1543,11 +1657,27 @@ body.recovery-open>header{display:none}
       autoscaleInfoProvider: original => {
         const info = original();
         if (!info?.priceRange) return info;
-        return {...info, priceRange: {
-          minValue: Math.min(info.priceRange.minValue, state.onchain.lower * .995),
-          maxValue: Math.max(info.priceRange.maxValue, state.onchain.upper * 1.005)
-        }};
+        let minValue=Math.min(info.priceRange.minValue,state.onchain.lower*.995);
+        let maxValue=Math.max(info.priceRange.maxValue,state.onchain.upper*1.005);
+        // Include only ranges intersecting the visible candle window.
+        const visible=chart.timeScale().getVisibleRange();
+        if(trailEnabled&&visible&&Number.isFinite(visible.from)&&Number.isFinite(visible.to)){
+          for(const row of trailRows){
+            const end=trailEnd(row,Date.now()/1000)??row.time;
+            if(row.time<=visible.to+perMs[state.tf]/1000&&end>=visible.from){
+              minValue=Math.min(minValue,row.lower*.995);maxValue=Math.max(maxValue,row.upper*1.005);
+            }
+          }
+        }
+        return {...info,priceRange:{minValue,maxValue}};
       }
+    });
+
+    chart?.subscribeClick(param=>{
+      if(!trailEnabled||!param.point)return;
+      const {x,y}=param.point;
+      const hit=[...trailHits].reverse().find(b=>x>=Math.max(0,b.left)&&x<=Math.min(chartEl.clientWidth-chart.priceScale("right").width(),b.right)&&y>=Math.max(0,b.top)&&y<=Math.min(chartEl.clientHeight-chart.timeScale().height(),b.bottom));
+      if(hit)showTrailDetail(hit.row);
     });
 
     const rangeTop = series?.createPriceLine({
@@ -1748,9 +1878,11 @@ body.recovery-open>header{display:none}
       }
       if (state.loading) return;
       state.loading = true;
+      const requestedTf=state.tf;
       $("loading").hidden = false;
       try {
-        const [btc, sol] = await loadUsdCandles(state.tf);
+        const [btc, sol] = await loadUsdCandles(requestedTf);
+        if(requestedTf!==state.tf)return;
         state.candles = buildRatioCandles(btc, sol);
         state.lastUpdate = new Date();
         series?.setData(state.candles);
@@ -1764,6 +1896,7 @@ body.recovery-open>header{display:none}
           });
           state.firstLoad = false;
         }
+        if(trailFitPending&&state.tf==="4h")fitRangeTrail();
         renderHeader();
         if (POOL.close) renderClosedPosition();
         drawOverlay();
@@ -1773,6 +1906,7 @@ body.recovery-open>header{display:none}
         $("loading").textContent = "falha ao carregar precos: " + err.message;
       } finally {
         state.loading = false;
+        if(requestedTf!==state.tf)load();
       }
     }
 
@@ -2766,7 +2900,9 @@ body.recovery-open>header{display:none}
       const ratio = currentRatio();
       const yNow = series.priceToCoordinate(ratio);
       const plotWidth = Math.max(0, w - chart.priceScale("right").width());
-      if (yHigh != null && yLow != null) {
+      const plotHeight=Math.max(0,h-chart.timeScale().height());
+      drawRangeTrail(plotWidth,plotHeight);
+      if ((!trailEnabled||!trailRows.length) && yHigh != null && yLow != null) {
         ctx.save();
         ctx.fillStyle = "rgba(255,255,255,.035)";
         ctx.fillRect(0, Math.min(yHigh,yLow), plotWidth, Math.abs(yLow-yHigh));
@@ -2785,7 +2921,9 @@ body.recovery-open>header{display:none}
         ctx.strokeStyle = color;
         ctx.lineWidth = 1.5;
         ctx.beginPath();
-        ctx.moveTo(0, y);
+        const active=trailRows.find(r=>r.active&&r.position===POOL.position&&Math.abs(r.lower-state.onchain.lower)<.01&&Math.abs(r.upper-state.onchain.upper)<.01);
+        const start=trailEnabled&&active?chart.timeScale().logicalToCoordinate(trailLogical(active.time,state.candles,perMs[state.tf]/1000)):0;
+        ctx.moveTo(Math.max(0,Math.min(x-radius,start??0)), y);
         ctx.lineTo(x - radius, y);
         ctx.lineTo(x, centerY);
         ctx.stroke();
@@ -3684,8 +3822,85 @@ function rangeQuantityDelta(amount,previous){
     label:sign+(absolute>0&&absolute<0.005?"<0,01":changePctFmt.format(absolute))+"%"};
 }
 const element=(tag,cls,content)=>{const n=document.createElement(tag);if(cls)n.className=cls;if(content!=null)n.textContent=content;return n};
+// Match full exits already documented in the original pool accounting to
+// their exact transaction timestamps; never treat a subsequent opening as a close.
+const exits=new Map(rangeHistory.map(r=>{
+  const e=priorReinvestments.find(f=>f.signature===r.exit);
+  return e?[e.position,{closedAt:e.time,closeSignature:e.signature,closeSource:"Retirada integral registrada na contabilidade on-chain"}]:null;
+}).filter(Boolean));
+const confirmedExits=new Map();
+let activeConfirmation=null;
+const trailCacheKey=storeKey+".confirmedExits";
+try{for(const [k,v] of JSON.parse(localStorage.getItem(trailCacheKey)||"[]"))if(Number.isFinite(v.closedAt)&&typeof v.closeSignature==="string")confirmedExits.set(k,v);}catch{}
+const trailKey=e=>e.position+":"+e.signature;
+function publishTrail(rows){
+  const last=rows.at(-1);
+  const out=rows.map((e,i)=>{
+    const next=rows.slice(i+1).find(n=>n.position===e.position);
+    const seed=exits.get(e.position);
+    const known=confirmedExits.get(trailKey(e))||(seed&&seed.closedAt>=e.time&&(!next||seed.closedAt<=next.time)?seed:null);
+    const reset=next?.kind==="reset"?{closedAt:next.time,closeSignature:next.signature,closeSource:"Redefinição de ticks confirmada"}:null;
+    const close=known&&reset?(known.closedAt<=reset.closedAt?known:reset):known||reset;
+    const isLatest=e===last;
+    const savedOpen=isLatest&&e.position===POOL.position&&e.tickLower===POOL.tickLower&&e.tickUpper===POOL.tickUpper&&ledgerState?.status==="open"&&!activeConfirmation;
+    const active=!close&&isLatest&&(activeConfirmation?.key===trailKey(e)?activeConfirmation.open:savedOpen);
+    const fees=priorReinvestments.filter(f=>f.position===e.position&&f.time>=e.time&&(!close||f.time<=close.closedAt));
+    if(e.position===ledgerState?.position)for(const f of ledgerState.events||[]){if(f.kind==="fees"&&f.time>=e.time&&(!close||f.time<=close.closedAt)&&!fees.some(x=>x.signature===f.signature))fees.push({...f,feeUsd:f.usd});}
+    const feeUsd=fees.length&&fees.every(f=>Number.isFinite(f.feeUsd))?fees.reduce((sum,f)=>sum+f.feeUsd,0):null;
+    return {...e,...close,active,activeCheckedAt:active?(activeConfirmation?.at??Date.parse(ledgerState.updatedAt)/1000):null,feeUsd};
+  });
+  updateRangeTrail(out);
+}
+const discriminator=data=>{
+  const alphabet="123456789ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnopqrstuvwxyz";let n=0n;
+  for(const c of data){const v=alphabet.indexOf(c);if(v<0)return "";n=n*58n+BigInt(v);}
+  const bytes=[];while(n){bytes.unshift(Number(n&255n));n>>=8n;}
+  for(const c of data){if(c!=="1")break;bytes.unshift(0);}
+  return bytes.slice(0,8).map(b=>b.toString(16).padStart(2,"0")).join("");
+};
+async function confirmTrailLifecycle(){
+  const rows=rangeRows(history),last=rows.at(-1);
+  if(!last)return;
+  // Read the latest NFT directly, so a new position is not confused with the
+  // fixed dashboard snapshot. Finalized liquidity and ticks must match.
+  try{
+    const result=await solanaRpc("getAccountInfo",[last.position,{encoding:"base64",commitment:"finalized"}]);
+    const account=result?.value,bytes=account?.data?.[0]?b64Bytes(account.data[0]):null;
+    let open=false;
+    if(account?.owner==="whirLbMiicVdio4qvUfM5KAg6Ct8VwpYzGff3uctyCc"&&bytes&&base58(bytes.slice(8,40))===history.pool){
+      const p=parsePosition(bytes);open=p.liquidityRaw>0n&&p.tickLower===last.tickLower&&p.tickUpper===last.tickUpper;
+    }
+    activeConfirmation={key:trailKey(last),open,at:Date.now()/1000};
+  }catch{}
+  for(const [i,row] of rows.entries()){
+    if(exits.has(row.position)&&exits.get(row.position).closedAt>=row.time||confirmedExits.has(trailKey(row)))continue;
+    if(i===rows.length-1&&(activeConfirmation?.key!==trailKey(row)||activeConfirmation.open))continue;
+    const next=rows.slice(i+1).find(n=>n.position===row.position);
+    if(next?.kind==="reset")continue;
+    try{
+      let before,found=null;
+      for(let page=0;page<3&&!found;page++){
+        const list=await solanaRpc("getSignaturesForAddress",[row.position,{limit:100,until:row.signature,...(before?{before}:{}),commitment:"finalized"}]);
+        if(!Array.isArray(list)||!list.length)break;
+        for(const item of list){
+          if(item.err||!Number.isFinite(item.blockTime)||item.blockTime<row.time||next&&item.blockTime>next.time)continue;
+          const tx=await solanaRpc("getTransaction",[item.signature,{encoding:"jsonParsed",commitment:"finalized",maxSupportedTransactionVersion:0}]);
+          if(!tx||tx.meta?.err||!Number.isFinite(tx.blockTime))continue;
+          const ix=[...(tx.transaction?.message?.instructions||[]),...(tx.meta?.innerInstructions||[]).flatMap(g=>g.instructions||[])];
+          if(ix.some(v=>v.programId==="whirLbMiicVdio4qvUfM5KAg6Ct8VwpYzGff3uctyCc"&&v.accounts?.includes(row.position)&&v.data&&["7b86510031446262","01b6873b9b1963df","2924d8f51b556743"].includes(discriminator(v.data)))){
+            found={closedAt:tx.blockTime,closeSignature:item.signature,closeSource:"Fechamento da posição Orca finalizado na Solana"};break;
+          }
+        }
+        if(list.length<100)break;before=list.at(-1).signature;
+      }
+      if(found){confirmedExits.set(trailKey(row),found);try{localStorage.setItem(trailCacheKey,JSON.stringify([...confirmedExits]));}catch{}}
+    }catch{}
+  }
+  publishTrail(rows);
+}
 function render(){
   const rows=rangeRows(history),count=rows.filter(e=>e.changed).length;
+  publishTrail(rows);
   el("rangeAdjustments").textContent=count;
   el("rangeAdjustments").title=count+" reajustes confirmados desde 03/12/2026 (não inclui abertura inicial)";
   if(!dlg.open)return;
@@ -3737,7 +3952,7 @@ async function refresh(){
   try{
     history=await scanRangeLog(history,rpc);status="Conferido automaticamente na Solana";save();
   }catch(e){status=remoteOK?"Último histórico sincronizado · nova consulta automática":"Mantendo o histórico salvo · nova consulta automática";}
-  finally{busy=false;render();}
+  finally{render();try{await confirmTrailLifecycle();}finally{busy=false;}}
 }
 el("rangeLogBtn").addEventListener("click",()=>{dlg.showModal();render();refresh();});
 el("rangeLogClose").addEventListener("click",()=>dlg.close());
