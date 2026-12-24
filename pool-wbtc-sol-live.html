@@ -1521,6 +1521,17 @@ body.recovery-open>header{display:none}
       while(hi-lo>1){const mid=(lo+hi)>>1;if(candles[mid].time<=time)lo=mid;else hi=mid;}
       return lo+(time-candles[lo].time)/(candles[hi].time-candles[lo].time);
     }
+    function trailCoordinate(scale,logical){
+      // Lightweight Charts 4.1 accepts only INTEGER logical indices in
+      // logicalToCoordinate (fractional values silently return x=0).
+      if(!Number.isFinite(logical))return null;
+      const lo=Math.floor(logical),a=scale.logicalToCoordinate(lo);
+      if(!Number.isFinite(a))return null;
+      const frac=logical-lo;
+      if(frac===0)return a;
+      const b=scale.logicalToCoordinate(lo+1);
+      return Number.isFinite(b)?a+(b-a)*frac:null;
+    }
     function trailEnd(row,now){
       if(Number.isFinite(row.closedAt))return row.closedAt;
       if(row.active)return now;
@@ -1554,7 +1565,7 @@ body.recovery-open>header{display:none}
       trailHits=[];
       if(!trailEnabled||!trailRows.length)return;
       const candles=state.candles, interval=perMs[state.tf]/1000, scale=chart.timeScale();
-      const now=Date.now()/1000, coord=t=>scale.logicalToCoordinate(trailLogical(t,candles,interval));
+      const now=Date.now()/1000, coord=t=>trailCoordinate(scale,trailLogical(t,candles,interval));
       ctx.save();ctx.beginPath();ctx.rect(0,0,width,height);ctx.clip();
       for(const row of trailRows){
         const box=trailRect(row,now,coord,p=>series.priceToCoordinate(p),width,height,candles[0].time);
@@ -2922,7 +2933,7 @@ body.recovery-open>header{display:none}
         ctx.lineWidth = 1.5;
         ctx.beginPath();
         const active=trailRows.find(r=>r.active&&r.position===POOL.position&&Math.abs(r.lower-state.onchain.lower)<.01&&Math.abs(r.upper-state.onchain.upper)<.01);
-        const start=trailEnabled&&active?chart.timeScale().logicalToCoordinate(trailLogical(active.time,state.candles,perMs[state.tf]/1000)):0;
+        const start=trailEnabled&&active?trailCoordinate(chart.timeScale(),trailLogical(active.time,state.candles,perMs[state.tf]/1000)):0;
         ctx.moveTo(Math.max(0,Math.min(x-radius,start??0)), y);
         ctx.lineTo(x - radius, y);
         ctx.lineTo(x, centerY);
