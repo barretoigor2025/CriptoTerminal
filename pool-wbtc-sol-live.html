@@ -1161,6 +1161,24 @@ body.recovery-open>header{display:none}
 #poolCard :is(#collectFeesBtn,#rangeLogBtn):hover,#poolCard :is(#collectFeesBtn,#rangeLogBtn):focus-visible{color:var(--text);border-color:var(--text)}
 @media(orientation:landscape) and (max-height:410px){#poolCard{row-gap:3px}}
 #rangeTrailControls{position:absolute;left:8px;top:8px;z-index:5;display:flex;gap:5px;align-items:center} #rangeTrailControls button{font:600 11px system-ui,sans-serif;color:#a8b4c1;background:#101820e8;border:1px solid #465364;border-radius:5px;padding:6px 9px;cursor:pointer;touch-action:manipulation} #rangeTrailToggle[aria-pressed="true"]{color:#79dace;border-color:#397d69} #rangeTrailDetail{width:min(390px,92vw);padding:0} #rangeTrailDetail .ledger-heading{padding:10px;border-bottom:1px solid var(--line)} #rangeTrailDetailBody{padding:12px;display:grid;gap:8px;font-size:13px;line-height:1.4} #rangeTrailDetailBody a{color:#79dace} #rangeTrailDetailBody strong{color:var(--text)}
+
+/* Keep the actual position's quantity, USD and JPY grouped in equal rows. */
+#allocationCard{grid-template-columns:repeat(2,minmax(0,1fr));grid-template-rows:auto auto 1fr;column-gap:6px;row-gap:3px;min-width:0;align-self:center;}
+#allocationCard .alloc-line{display:grid;grid-template-columns:minmax(0,1fr);grid-template-rows:auto auto auto auto;align-content:start;align-items:baseline;gap:2px;padding:4px 5px;border:1px solid #ffffff12;border-radius:5px;background:#0d141d55;min-width:0;line-height:1.2;font-variant-numeric:tabular-nums;}
+#allocationCard .alloc-asset-head{display:flex;align-items:baseline;justify-content:space-between;gap:2px;min-width:0;font-size:inherit;white-space:nowrap;}
+#allocationCard .alloc-asset-head b{font-size:.95em;font-weight:600;color:var(--muted);text-align:right;}
+#allocationCard .alloc-asset-head b::before,#allocationCard .alloc-asset-head b::after{content:none}
+#allocationCard .alloc-sol .alloc-asset-head span,#allocationCard .alloc-sol .alloc-amount{color:#72d8bc}
+#allocationCard .alloc-btc .alloc-asset-head span,#allocationCard .alloc-btc .alloc-amount{color:#ffd166}
+#allocationCard .alloc-line .alloc-amount,#allocationCard .alloc-line em,#allocationCard .alloc-line .capital-yen{grid-area:auto;grid-column:1;display:block;min-width:0;text-align:right;white-space:nowrap;overflow-wrap:normal;font-variant-numeric:tabular-nums;line-height:1.2;font-size:inherit;margin:0;}
+#allocationCard .alloc-line .alloc-amount{font-weight:700;font-size:1.06em}
+#allocationCard .alloc-line em{font-weight:600;color:var(--text)}
+.detail-grid .allocation-equivalents>.equivalent-heading{display:block;color:var(--muted);font-size:9px;line-height:1.1;white-space:normal;letter-spacing:0;font-weight:500}
+@media(orientation:landscape) and (max-width:800px){
+ #allocationCard{column-gap:3px}
+ #allocationCard .alloc-line{padding:3px 2px;gap:1px;font-size:8px}
+ #allocationCard .alloc-asset-head{gap:1px}
+}
 </style>
 </head>
 <body>
@@ -1225,7 +1243,8 @@ body.recovery-open>header{display:none}
     <div class="detail-grid active-position">
           
           <section class="subcard contribution-card"><h2>DADOS DA ENTRADA</h2><div class="metric-row no-btn"><span class="label">Compra de 69,141 SOL</span><span class="value">4.763,16 USDT</span><span class="capital-yen" id="migrationYen">¥ —</span><span class="label" id="averageSolPurchase">—</span></div><section class="contributions" aria-label="Aportes e taxas reinvestidas"><button type="button" class="lot-open" aria-haspopup="dialog" aria-controls="depositMenu">PNL dos aportes</button><button type="button" class="lot-open" aria-haspopup="dialog" aria-controls="feeLotMenu">PNL das taxas reinvestidas</button><button class="capital-add" type="button" id="ledgerDetailsBtn">Detalhes</button></section><div class="allocation-equivalents" role="group" aria-label="Equivalentes da liquidez total" title="Equivalentes da liquidez total aos preços de mercado, antes de taxas e deslizamento.">
-              <span class="equivalent-btc"><canvas id="btcEquivalentIcon" aria-hidden="true"></canvas><span><b id="btcEquivalent">—</b> BTC</span></span>
+              <span class="equivalent-heading">Equivalentes do total</span>
+               <span class="equivalent-btc"><canvas id="btcEquivalentIcon" aria-hidden="true"></canvas><span><b id="btcEquivalent">—</b> BTC</span></span>
               <span class="equivalent-eth"><canvas id="ethEquivalentIcon" aria-hidden="true"></canvas><span><b id="ethEquivalent">—</b> ETH</span></span>
               <span class="equivalent-sol"><canvas id="solEquivalentIcon" aria-hidden="true"></canvas><span><b id="solEquivalent">—</b> SOL</span></span>
             </div><div class="metric-row no-btn" id="rowAge" title="Compra na BingX em 03/12/2026 às 14:36 JST"><span class="label">Idade da pool</span><span class="value" id="metricAge">—</span><button type="button" id="netButton" aria-haspopup="dialog" aria-controls="networkDialog" title="Taxas de rede parciais · abrir detalhes"><span class="net-label">Gastos com taxas</span><span id="netUsd"></span> <span id="netYen"></span> ›</button></div></section>
@@ -1239,8 +1258,8 @@ body.recovery-open>header{display:none}
           </div>
           <canvas id="btcAllocationIcon" title="Bitcoin"></canvas>
         </div>
-        <div class="alloc-line"><span>SOL</span><b id="solShare">--</b><em id="solValue">--</em><span class="capital-yen" id="solCompositionYen">¥ —</span></div>
-        <div class="alloc-line"><span>WBTC</span><b id="btcShare">--</b><em id="btcValue">--</em><span class="capital-yen" id="btcCompositionYen">¥ —</span></div>
+        <div class="alloc-line alloc-sol"><div class="alloc-asset-head"><span>SOL</span><b id="solShare">--</b></div><strong id="solCompositionAmount" class="alloc-amount" title="Quantidade de SOL na posição">—</strong><em id="solValue">--</em><span class="capital-yen" id="solCompositionYen">¥ —</span></div>
+        <div class="alloc-line alloc-btc"><div class="alloc-asset-head"><span>WBTC</span><b id="btcShare">--</b></div><strong id="btcCompositionAmount" class="alloc-amount" title="Quantidade de WBTC na posição">—</strong><em id="btcValue">--</em><span class="capital-yen" id="btcCompositionYen">¥ —</span></div>
         </div>
 
     </div>
@@ -2864,6 +2883,8 @@ body.recovery-open>header{display:none}
       const btcValue = amounts.btcAmount * btcPrice;
       const total = solValue + btcValue;
       return {
+        solAmount: amounts.solAmount,
+        btcAmount: amounts.btcAmount,
         solValue,
         btcValue,
         solPct: total ? solValue / total : 0,
@@ -3352,6 +3373,8 @@ body.recovery-open>header{display:none}
       ]) {
         $(id).textContent = Number.isFinite(price) && price > 0 ? (liq / price).toFixed(digits) : "—";
       }
+      $("solCompositionAmount").textContent = Number.isFinite(comp.solAmount) ? comp.solAmount.toFixed(4) : "—";
+      $("btcCompositionAmount").textContent = Number.isFinite(comp.btcAmount) ? comp.btcAmount.toFixed(8) : "—";
       $("solValue").textContent = usd(comp.solValue);
       $("btcValue").textContent = usd(comp.btcValue);
       for(const [id,value] of [
