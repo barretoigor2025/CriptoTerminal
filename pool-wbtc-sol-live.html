@@ -1180,9 +1180,166 @@ body.recovery-open>header{display:none}
  #allocationCard .alloc-asset-head{gap:1px}
 }
 </style>
+<script>try{const l=localStorage.getItem("wbtc_sol_pool_layout_v1");document.documentElement.dataset.poolLayout=["original","terminal","premium"].includes(l)?l:"original"}catch{document.documentElement.dataset.poolLayout="original"}</script>
+<style id="pool-layout-styles">
+/* Presentation only. Original keeps its existing styles. */
+#layoutCycle {
+  margin-left:auto; flex:none; display:inline-flex; align-items:center; gap:6px;
+  padding:5px 9px; min-height:32px; border:1px solid #56677d; border-radius:8px;
+  color:var(--text); background:var(--panel); font-size:11px; font-weight:700;
+  cursor:pointer; touch-action:manipulation; white-space:nowrap;
+}
+#layoutCycle svg{width:15px;height:15px;flex:none}
+#layoutCycle:focus-visible{outline:2px solid #79dace;outline-offset:2px}
+.pool-tabs{align-items:center;flex-wrap:wrap}
+@media(max-width:380px){.pool-tabs{gap:2px;padding-inline:5px}.pool-tabs button[role=tab]{padding-inline:8px}#layoutCycle{gap:4px;padding-inline:6px;font-size:10px}}
+/* Common layout infrastructure for the alternatives. No financial state is changed. */
+html:is([data-pool-layout=terminal],[data-pool-layout=premium]) {
+  --pool-font: "Segoe UI", system-ui, sans-serif;
+}
+[data-pool-layout]:not([data-pool-layout=original]) #poolOverview{overflow:auto;overscroll-behavior:contain;min-height:0}
+[data-pool-layout]:not([data-pool-layout=original]) .dashboard{height:auto;min-height:0;align-content:start;align-items:start}
+[data-pool-layout]:not([data-pool-layout=original]) .dashboard .stage{height:clamp(300px,60dvh,720px);min-height:0;grid-area:auto}
+[data-pool-layout]:not([data-pool-layout=original]) .dashboard .side-panel{display:block;overflow:visible;max-height:none;min-width:0;grid-area:auto}
+[data-pool-layout]:not([data-pool-layout=original]) .dashboard .side-content{display:grid;grid-template-columns:minmax(0,1fr);gap:10px}
+[data-pool-layout]:not([data-pool-layout=original]) #poolCard{grid-area:auto;zoom:1;min-width:0;align-self:stretch}
+[data-pool-layout]:not([data-pool-layout=original]) #poolCard .primary-pair,
+[data-pool-layout]:not([data-pool-layout=original]) #poolCard .pnl-stack{display:contents}
+[data-pool-layout]:not([data-pool-layout=original]) #poolCard :is(.metric-row,.position-basis){grid-area:auto;min-width:0;align-content:start;align-self:stretch}
+[data-pool-layout]:not([data-pool-layout=original]) #poolCard :is(.metric-row,.position-basis) :is(.label,.value,.yen-value,.capital-yen){white-space:normal;overflow:visible;text-overflow:clip;overflow-wrap:anywhere}
+[data-pool-layout]:not([data-pool-layout=original]) #poolCard :is(#rowLiquidity,#rowPoolPnl,#rowCapital){grid-template-rows:auto auto auto}
+[data-pool-layout]:not([data-pool-layout=original]) #poolCard :is(#liquidityYen,#investedCapitalYen,#poolPnlYen){grid-row:auto}
+[data-pool-layout]:not([data-pool-layout=original]) #poolCard .pnl-inline{flex-wrap:wrap;white-space:normal}
+[data-pool-layout]:not([data-pool-layout=original]) #poolCard .pool-status{margin-left:0;flex-wrap:wrap}
+[data-pool-layout]:not([data-pool-layout=original]) #poolCard #poolRangeBadge{display:inline-block}
+[data-pool-layout]:not([data-pool-layout=original]) #poolCard #feeReinvestmentPreview{grid-column:1/-1}
+[data-pool-layout]:not([data-pool-layout=original]) .side-content>.detail-grid{grid-area:auto;zoom:1;grid-template-columns:minmax(0,1fr);align-items:start;min-width:0}
+[data-pool-layout]:not([data-pool-layout=original]) .detail-grid .contribution-card{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px;min-width:0}
+[data-pool-layout]:not([data-pool-layout=original]) .detail-grid .contribution-card h2{display:block;grid-column:1/-1;margin:0;font-size:12px;color:var(--muted)}
+[data-pool-layout]:not([data-pool-layout=original]) .detail-grid .contribution-card>.metric-row{grid-area:auto;align-content:start}
+[data-pool-layout]:not([data-pool-layout=original]) .detail-grid .contributions{grid-area:auto;grid-column:1/-1;grid-template-columns:1fr 1fr;gap:6px}
+[data-pool-layout]:not([data-pool-layout=original]) .detail-grid .contributions #ledgerDetailsBtn{grid-area:auto;grid-column:1/-1;min-height:34px}
+[data-pool-layout]:not([data-pool-layout=original]) .detail-grid .allocation-equivalents{grid-area:auto;grid-column:1/-1;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+[data-pool-layout]:not([data-pool-layout=original]) .detail-grid .allocation-equivalents>.equivalent-heading{grid-column:1/-1;font-size:12px}
+[data-pool-layout]:not([data-pool-layout=original]) .detail-grid .allocation-equivalents>span{white-space:normal;overflow-wrap:anywhere}
+[data-pool-layout]:not([data-pool-layout=original]) .detail-grid #rowAge{grid-area:auto;grid-column:2;container-type:normal}
+[data-pool-layout]:not([data-pool-layout=original]) .detail-grid #rowAge #netButton{font-size:11px;overflow-wrap:anywhere}
+[data-pool-layout]:not([data-pool-layout=original]) .detail-grid #rowAge #metricAge{font-size:14px;white-space:normal}
+[data-pool-layout]:not([data-pool-layout=original]) #allocationCard{grid-area:auto;grid-column:1/-1;align-self:start;padding:10px;min-width:0}
+[data-pool-layout]:not([data-pool-layout=original]) #allocationCard .card-title,
+[data-pool-layout]:not([data-pool-layout=original]) #allocationCard .alloc-scale{grid-column:1/-1}
+[data-pool-layout]:not([data-pool-layout=original]) #allocationCard .alloc-line{grid-template-rows:repeat(4,auto);gap:4px;font-size:clamp(11px,1.2vw,15px);padding:8px;min-width:0}
+[data-pool-layout]:not([data-pool-layout=original]) #allocationCard .alloc-line :is(.alloc-amount,em,.capital-yen){text-align:right;white-space:normal;overflow-wrap:anywhere}
+[data-pool-layout]:not([data-pool-layout=original]) #allocationCard .alloc-asset-head{flex-wrap:wrap}
+[data-pool-layout]:not([data-pool-layout=original]) #closedSummary{grid-area:auto}
+/* Trading Terminal: chart-first, compact quote rail and tabular metrics. */
+html[data-pool-layout=terminal]{--bg:#070f17;--panel:#101c29;--line:#2b4054;--text:#e6f4ff;--muted:#9eb2c5;--amber:#65d7ff;--green:#45d8aa;--red:#ff7280}
+[data-pool-layout=terminal] header,[data-pool-layout=terminal] .pool-tabs{background:#0c1824;border-color:var(--line)}
+[data-pool-layout=terminal] .pool-tabs button[aria-selected=true]{background:#173445;color:#8fe4ff;border-color:#355a72}
+[data-pool-layout=terminal] #layoutCycle{color:#8fe4ff;border-color:#355a72;background:#102b3b}
+[data-pool-layout=terminal] .dashboard{grid-template-columns:minmax(0,1.8fr) minmax(340px,1fr);grid-template-rows:auto;gap:8px}
+[data-pool-layout=terminal] .dashboard .stage{border-radius:3px;position:sticky;top:0;height:clamp(360px,calc(100dvh - 118px),900px);background:#070f17}
+[data-pool-layout=terminal] :is(#poolCard,#closedSummary .pool-card,.side-content>.detail-grid,.rec-card,.fed-panel,.pool-dialog,#ledgerDialog){border:1px solid var(--line);border-radius:4px;background:#101c29;box-shadow:none}
+[data-pool-layout=terminal] #poolCard{grid-template-columns:minmax(0,1fr);grid-template-rows:auto;padding:8px;gap:0;container-type:normal}
+[data-pool-layout=terminal] #poolCard>.card-title{padding:8px 3px;border-bottom:1px solid var(--line);color:#8fe4ff;font-size:12px}
+[data-pool-layout=terminal] #poolCard .metric-row,[data-pool-layout=terminal] #poolCard .position-basis{
+  display:grid;grid-template-columns:minmax(90px,1fr) minmax(0,1fr) minmax(0,1fr);grid-template-rows:auto;align-items:center;gap:5px;
+  min-height:39px;padding:7px 3px;border-bottom:1px solid #25384b;margin:0;font-size:12px;
+}
+[data-pool-layout=terminal] #poolCard .metric-row>.label,[data-pool-layout=terminal] #poolCard .position-basis>span:first-child{font-size:11px;color:var(--muted)}
+[data-pool-layout=terminal] #poolCard :is(.value,#metricLiquidity,#currentPoolPnl,#metricCapital,#ledgerCollected,#ledgerReinvested,#metricFeeApr,#poolCostBasis){font-size:14px;line-height:1.2;text-align:right;justify-self:end}
+[data-pool-layout=terminal] #poolCard :is(.yen-value,.capital-yen){font-size:11px;line-height:1.2;text-align:right;justify-self:end}
+[data-pool-layout=terminal] #poolCard .pnl-inline{justify-content:flex-end}
+[data-pool-layout=terminal] #poolCard .fee-today-inline{justify-content:flex-end}
+[data-pool-layout=terminal] #poolCard :is(#rowLiquidity,#rowPoolPnl,#rowCapital){grid-template-columns:minmax(90px,1fr) minmax(0,1fr) minmax(0,1fr);grid-template-rows:auto}
+[data-pool-layout=terminal] #poolCard #poolPnlPct,[data-pool-layout=terminal] #poolCard #impactPct{font-size:10px}
+[data-pool-layout=terminal] #poolCard #rowRangeChanges .value{justify-content:flex-end}
+[data-pool-layout=terminal] .detail-grid .contributions button{background:#112a3b;border-radius:3px;min-height:34px;color:#b2e4ff}
+[data-pool-layout=terminal] #allocationCard{background:#0b1621;border:1px solid var(--line);border-radius:4px}
+[data-pool-layout=terminal] #allocationCard .alloc-line{border-color:#30485c;background:#101e2c;border-radius:3px}
+[data-pool-layout=terminal] #allocationCard .card-title{color:#8fe4ff}
+@media(max-width:850px){
+ [data-pool-layout=terminal] .dashboard{grid-template-columns:minmax(0,1fr)}
+ [data-pool-layout=terminal] .dashboard .stage{position:relative;height:clamp(250px,43dvh,440px)}
+}
+/* Premium Finance: portfolio-first, high contrast, wide rounded cards. */
+html[data-pool-layout=premium]{--bg:#14101e;--panel:#221b32;--line:#403653;--text:#f9f5ff;--muted:#c5b6d7;--amber:#cfb5ff;--green:#70e8be;--red:#ff92aa}
+[data-pool-layout=premium] header,[data-pool-layout=premium] .pool-tabs{background:#21182f;border-color:#49395e}
+[data-pool-layout=premium] .pool-tabs button[aria-selected=true]{background:#3c2b56;color:#f5eaff;border-color:#6b528c}
+[data-pool-layout=premium] #layoutCycle{border-color:#9972cf;color:#f9eaff;background:#4a306c;border-radius:999px}
+[data-pool-layout=premium] #poolOverview{padding:clamp(10px,2vw,24px)}
+[data-pool-layout=premium] .dashboard{max-width:1550px;margin:auto;grid-template-columns:minmax(0,1.65fr) minmax(310px,1fr);grid-template-rows:auto auto;gap:16px}
+[data-pool-layout=premium] .dashboard .side-panel,[data-pool-layout=premium] .dashboard .side-content{display:contents}
+[data-pool-layout=premium] #poolCard,[data-pool-layout=premium] #closedSummary{grid-area:1/1/2/-1}
+[data-pool-layout=premium] .dashboard .stage{grid-area:2/1;min-height:420px;height:clamp(420px,64dvh,720px);border-radius:22px;background:#191426;box-shadow:0 12px 30px #08050f55}
+[data-pool-layout=premium] .side-content>.detail-grid{grid-area:2/2}
+[data-pool-layout=premium] :is(#poolCard,#closedSummary .pool-card,.side-content>.detail-grid,.rec-card,.fed-panel,.pool-dialog,#ledgerDialog){border:1px solid var(--line);border-radius:20px;background:#221b32;box-shadow:0 10px 28px #08050f44}
+[data-pool-layout=premium] #poolCard{grid-template-columns:repeat(6,minmax(0,1fr));grid-template-rows:auto;padding:16px;gap:10px;align-content:start;container-type:normal}
+[data-pool-layout=premium] #poolCard>.card-title{font-size:14px;color:#e5d4ff;padding:0 3px 5px}
+[data-pool-layout=premium] #poolCard :is(.metric-row,.position-basis){display:grid;grid-template-columns:minmax(0,1fr);grid-template-rows:auto auto auto;gap:5px;padding:11px;min-height:0;background:#2b233c;border:1px solid #4c3c62;border-radius:13px;margin:0}
+[data-pool-layout=premium] #poolCard :is(#rowLiquidity,#rowPoolPnl,#rowCapital){grid-column:span 2;background:linear-gradient(140deg,#47336c,#302341 85%);padding:16px;border-color:#705693}
+[data-pool-layout=premium] #poolCard .position-basis{grid-column:span 1}
+[data-pool-layout=premium] #poolCard .metric-row>.label,[data-pool-layout=premium] #poolCard .position-basis>span:first-child{font-size:12px;color:#e0cfee}
+[data-pool-layout=premium] #poolCard :is(.value,#ledgerCollected,#ledgerReinvested,#metricFeeApr,#poolCostBasis){font-size:clamp(15px,1.5vw,24px);text-align:left;justify-self:start;line-height:1.15}
+[data-pool-layout=premium] #poolCard :is(#metricLiquidity,#currentPoolPnl,#metricCapital){font-size:clamp(23px,2.9vw,42px);line-height:1.06;letter-spacing:-.04em}
+[data-pool-layout=premium] #poolCard :is(.yen-value,.capital-yen){font-size:12px;color:#efdb9c}
+[data-pool-layout=premium] #poolCard :is(#poolPnlPct,#impactPct){font-size:12px}
+[data-pool-layout=premium] #poolCard #rowRangeChanges .value{justify-content:flex-start;font-size:17px}
+[data-pool-layout=premium] .side-content>.detail-grid{padding:16px;gap:16px}
+[data-pool-layout=premium] .detail-grid .contributions button{border:1px solid #705693;background:#3a2c53;color:#f3e6ff;border-radius:10px;min-height:42px}
+[data-pool-layout=premium] #allocationCard{padding:12px;background:#1b1429;border:1px solid #59466e;border-radius:16px;gap:9px}
+[data-pool-layout=premium] #allocationCard .alloc-line{border-color:#59466e;background:#2b223b;border-radius:12px;font-size:14px}
+[data-pool-layout=premium] #allocationCard .alloc-amount{font-size:18px}
+[data-pool-layout=premium] #allocationCard .card-title{color:#e5d4ff;font-size:13px}
+[data-pool-layout=premium] #allocationCard .alloc-bar{height:12px}
+[data-pool-layout=premium] .detail-grid .allocation-equivalents > span{font-size:12px}
+[data-pool-layout=premium] .rec-cell{background:#302546;border-radius:12px;border-color:#59466e}
+@media(max-width:1000px){[data-pool-layout=premium] #poolCard{grid-template-columns:repeat(3,minmax(0,1fr))}[data-pool-layout=premium] #poolCard :is(#rowLiquidity,#rowPoolPnl,#rowCapital){grid-column:span 1}}
+@media(max-width:760px){
+ [data-pool-layout=premium] .dashboard{grid-template-columns:minmax(0,1fr);grid-template-rows:auto auto auto;gap:12px}
+ [data-pool-layout=premium] #poolCard,[data-pool-layout=premium] #closedSummary{grid-area:1/1}
+ [data-pool-layout=premium] .dashboard .stage{grid-area:2/1;height:clamp(280px,45dvh,460px);min-height:0}
+ [data-pool-layout=premium] .side-content>.detail-grid{grid-area:3/1}
+ [data-pool-layout=premium] #poolCard{grid-template-columns:repeat(2,minmax(0,1fr));padding:10px;gap:7px}
+ [data-pool-layout=premium] #poolCard #rowLiquidity{grid-column:1/-1}
+ [data-pool-layout=premium] #poolCard :is(#rowLiquidity,#rowPoolPnl,#rowCapital){padding:12px}
+ [data-pool-layout=premium] #poolCard #metricLiquidity{font-size:36px}
+ [data-pool-layout=premium] #poolCard :is(#currentPoolPnl,#metricCapital){font-size:clamp(19px,5.7vw,33px)}
+ [data-pool-layout=premium] .side-content>.detail-grid{padding:12px}
+}
+@media(max-width:350px){[data-pool-layout=premium] #poolCard{gap:5px;padding:8px}[data-pool-layout=premium] #poolCard .metric-row,[data-pool-layout=premium] #poolCard .position-basis{padding:8px}[data-pool-layout=premium] #allocationCard .alloc-line{font-size:12px}}
+/* Override legacy per-ID cell positions, which otherwise collide in alternate grids. */
+html:is([data-pool-layout=terminal],[data-pool-layout=premium]) #poolCard :is(#rowLiquidity,#rowPoolPnl,#rowCapital,#rowUncollected,#rowFeeApr,#rowRangeChanges,#feeValueToday),
+html:is([data-pool-layout=terminal],[data-pool-layout=premium]) #poolCard .metric-row:has(> :is(#ledgerCollected,#ledgerReinvested)){
+  grid-area:auto;align-content:start;align-self:stretch;min-width:0;
+}
+html[data-pool-layout=terminal] #poolCard :is(#rowLiquidity,#rowPoolPnl,#rowCapital,#rowUncollected,#rowFeeApr,#rowRangeChanges,#feeValueToday),
+html[data-pool-layout=terminal] #poolCard .metric-row:has(> :is(#ledgerCollected,#ledgerReinvested)){
+  grid-template-columns:minmax(90px,1fr) minmax(0,1fr) minmax(0,1fr);grid-template-rows:auto;align-content:center;gap:5px;min-height:39px;padding:7px 3px;border-bottom:1px solid #25384b;
+}
+html[data-pool-layout=premium] #poolCard :is(#rowLiquidity,#rowPoolPnl,#rowCapital,#rowUncollected,#rowFeeApr,#rowRangeChanges,#feeValueToday),
+html[data-pool-layout=premium] #poolCard .metric-row:has(> :is(#ledgerCollected,#ledgerReinvested)){
+  grid-template-columns:minmax(0,1fr);grid-template-rows:auto auto auto;gap:5px;min-height:0;padding:11px;border:1px solid #4c3c62;border-radius:13px;
+}
+html[data-pool-layout=premium] #poolCard :is(#rowLiquidity,#rowPoolPnl,#rowCapital){grid-column:span 2;padding:16px;border-color:#705693}
+html:is([data-pool-layout=terminal],[data-pool-layout=premium]) #poolCard:not([hidden]) :is(#rowLiquidity,#rowPoolPnl,#rowCapital) :is(#liquidityYen,#poolPnlYen,#investedCapitalYen){grid-area:auto}
+html[data-pool-layout=terminal] #poolCard #rowRangeChanges .value{font-size:14px}
+html[data-pool-layout=premium] #poolCard #rowRangeChanges .value{font-size:17px}
+html[data-pool-layout=premium] #poolCard #rowUncollected .value{font-size:clamp(15px,1.5vw,24px)}
+html:is([data-pool-layout=terminal],[data-pool-layout=premium]) .detail-grid #rowAge #metricAge{font-size:14px}
+html:is([data-pool-layout=terminal],[data-pool-layout=premium]) .detail-grid .allocation-equivalents b{font-size:inherit}
+@media(max-width:1000px){html[data-pool-layout=premium] #poolCard :is(#rowLiquidity,#rowPoolPnl,#rowCapital){grid-column:span 1}}
+@media(max-width:760px){html[data-pool-layout=premium] #poolCard #rowLiquidity{grid-column:1/-1}html[data-pool-layout=premium] #poolCard :is(#rowLiquidity,#rowPoolPnl,#rowCapital){padding:12px}}
+/* Keep the visual switch separate from tab controls semantically. */
+.pool-topbar{display:flex;align-items:center;gap:4px;padding-right:6px;background:#0b1017;border-bottom:1px solid var(--line)}
+.pool-topbar .pool-tabs{flex:1;min-width:0;border:0}
+[data-pool-layout=terminal] .pool-topbar{background:#0c1824}
+[data-pool-layout=premium] .pool-topbar{background:#21182f}
+@media(max-width:330px){.pool-topbar .pool-tabs button[role=tab]{padding-inline:5px}}
+</style>
 </head>
 <body>
-  <nav class="pool-tabs" role="tablist" aria-label="Painéis da pool"><button id="overviewTab" role="tab" aria-selected="true" aria-controls="poolOverview">Pool</button><button id="recTab" role="tab" aria-selected="false" aria-controls="recoveryPage">Recuperação</button><button id="fedTab" role="tab" aria-selected="false" aria-controls="fedPage">Fed</button></nav>
+  <div class="pool-topbar"><nav class="pool-tabs" role="tablist" aria-label="Painéis da pool"><button id="overviewTab" role="tab" aria-selected="true" aria-controls="poolOverview">Pool</button><button id="recTab" role="tab" aria-selected="false" aria-controls="recoveryPage">Recuperação</button><button id="fedTab" role="tab" aria-selected="false" aria-controls="fedPage">Fed</button></nav><button id="layoutCycle" type="button" title="Alternar visual"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="3"/><path d="M3 9h18M11 9v12"/></svg><span id="layoutName" aria-live="polite">Original</span></button></div>
   <header>
     <div class="pair"><span class="dot"></span><span>WBTC/SOL</span></div>
     <div class="price" id="ratio">--</div>
@@ -3995,6 +4152,41 @@ render();refresh();
 setInterval(()=>{if(document.visibilityState!=="hidden")refresh();},60000);
 document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="visible")refresh();});
 
+</script>
+<script id="pool-layout-controller">
+(() => {
+  const key = "wbtc_sol_pool_layout_v1";
+  const layouts = ["original", "terminal", "premium"];
+  const labels = {original:"Original",terminal:"Terminal",premium:"Premium"};
+  const chartThemes = {
+    original: {background:"#080c12", text:"#8e98a8", grid:"rgba(255,255,255,.045)", horizontal:"rgba(255,255,255,.055)"},
+    terminal: {background:"#070f17", text:"#a2b9cd", grid:"#1d3042", horizontal:"#26394d"},
+    premium: {background:"#191426", text:"#c5b6d7", grid:"#2d2441", horizontal:"#392e4e"}
+  };
+  const button = document.getElementById("layoutCycle");
+  const name = document.getElementById("layoutName");
+  let current = document.documentElement.dataset.poolLayout;
+  if (!layouts.includes(current)) current = "original";
+  function renderLayout(next, persist) {
+    current = next;
+    document.documentElement.dataset.poolLayout = next;
+    name.textContent = labels[next];
+    const following = layouts[(layouts.indexOf(next)+1)%layouts.length];
+    const title = "Visual atual: " + labels[next] + ". Alternar para " + labels[following];
+    button.title = title;
+    button.setAttribute("aria-label", title);
+    if (persist) try { localStorage.setItem(key, next); } catch {}
+    const theme = chartThemes[next];
+    if (typeof chart !== "undefined" && chart) {
+      chart.applyOptions({layout:{background:{type:"solid",color:theme.background},textColor:theme.text},grid:{vertLines:{color:theme.grid},horzLines:{color:theme.horizontal}}});
+    }
+    if (typeof resize === "function" && !document.getElementById("poolOverview").hidden) {
+      requestAnimationFrame(() => { resize(); if (typeof syncMetricSize === "function") syncMetricSize(); });
+    }
+  }
+  button.addEventListener("click", () => renderLayout(layouts[(layouts.indexOf(current)+1)%layouts.length], true));
+  renderLayout(current, false);
+})();
 </script>
 </body>
 </html>
