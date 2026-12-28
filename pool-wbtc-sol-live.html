@@ -1336,6 +1336,28 @@ html:is([data-pool-layout=terminal],[data-pool-layout=premium]) .detail-grid .al
 [data-pool-layout=terminal] .pool-topbar{background:#0c1824}
 [data-pool-layout=premium] .pool-topbar{background:#21182f}
 @media(max-width:330px){.pool-topbar .pool-tabs button[role=tab]{padding-inline:5px}}
+
+/* Final layout precedence: the old dashboard has orientation-specific grid rules. */
+html[data-pool-layout=premium][data-pool-layout=premium] .dashboard .side-panel,
+html[data-pool-layout=premium][data-pool-layout=premium] .dashboard .side-content{display:contents}
+html[data-pool-layout=premium][data-pool-layout=premium] #poolCard,
+html[data-pool-layout=premium][data-pool-layout=premium] #closedSummary{grid-area:1/1/2/-1}
+html[data-pool-layout=premium][data-pool-layout=premium] .dashboard .stage{grid-area:2/1;height:clamp(420px,64dvh,720px);min-height:0}
+html[data-pool-layout=premium][data-pool-layout=premium] .side-content>.detail-grid{grid-area:2/2}
+html[data-pool-layout=premium] #poolCard #rowPoolPnl #currentPoolPnl{font-size:clamp(23px,2.9vw,42px)}
+html[data-pool-layout=terminal][data-pool-layout=terminal] .dashboard .stage{position:sticky;top:0;height:clamp(360px,calc(100dvh - 118px),900px)}
+@media(max-width:850px){html[data-pool-layout=terminal][data-pool-layout=terminal] .dashboard .stage{position:relative;height:clamp(250px,43dvh,440px)}}
+@media(max-width:760px){
+ html[data-pool-layout=premium][data-pool-layout=premium] #poolCard,
+ html[data-pool-layout=premium][data-pool-layout=premium] #closedSummary{grid-area:1/1}
+ html[data-pool-layout=premium][data-pool-layout=premium] .dashboard .stage{grid-area:2/1;height:clamp(280px,45dvh,460px);min-height:0}
+ html[data-pool-layout=premium][data-pool-layout=premium] .side-content>.detail-grid{grid-area:3/1}
+ html[data-pool-layout=premium] #poolCard #rowPoolPnl #currentPoolPnl{font-size:clamp(19px,5.7vw,33px)}
+}
+/* Financial values should stay readable without breaking digits; allow a second line for change %. */
+html[data-pool-layout=premium] #poolCard :is(#metricLiquidity,#currentPoolPnl,#metricCapital,#ledgerCollected,#ledgerReinvested,#poolCostBasis){white-space:nowrap;overflow-wrap:normal}
+html[data-pool-layout=premium] #poolCard #rowPoolPnl .pnl-inline{display:flex;flex-wrap:wrap;gap:4px}
+@media(max-width:340px){html[data-pool-layout=premium] #poolCard :is(#rowPoolPnl,#rowCapital) .value{font-size:17px}}
 </style>
 </head>
 <body>
