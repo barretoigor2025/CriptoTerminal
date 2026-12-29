@@ -14,11 +14,18 @@ export async function initialize(env,request=fetch){
   const config=privateJSON(env,'POOL_CONFIG');
   if(!config.position||!config.positionMint||!config.wallets?.length||!config.rangeSeed?.length||!config.tickArrays||!config.whirlpool||!Array.isArray(config.externalDeposits)||!Array.isArray(config.pastPositions))throw Error('Incomplete private configuration');
   const alias=await createAlias(env.POOL_ALIAS_KEY);
+  // Optional authenticated endpoint is runtime-only and never echoed in errors or health.
+  let endpoints=defaultRpc;
+  if(env.POOL_RPC_URL){
+    const endpoint=new URL(env.POOL_RPC_URL);
+    if(endpoint.protocol!=='https:'||endpoint.hostname!=='mainnet.helius-rpc.com'||endpoint.username||endpoint.password||!endpoint.searchParams.get('api-key'))throw Error('Invalid RPC configuration');
+    endpoints=[endpoint.href,...defaultRpc];
+  }
   const l=createLedger(config),r=createRanges(config);
   let lastLedger=privateJSON(env,'POOL_LEDGER'),lastRanges=privateJSON(env,'POOL_RANGES');
   async function rpc(method,params){
     let failure='RPC_TRANSPORT';
-    for(const endpoint of defaultRpc){
+    for(const endpoint of endpoints){
       try{
         const res=await request(endpoint,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({jsonrpc:'2.0',id:1,method,params}),signal:AbortSignal.timeout(8000)});
         if(!res.ok){failure='RPC_HTTP_'+res.status;continue;}
