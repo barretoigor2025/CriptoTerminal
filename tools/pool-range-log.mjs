@@ -283,7 +283,7 @@ async function fetchOpening(entry,rpc){
   for(const row of rows){
     if(row.err)continue;
     if(first!==null && row.blockTime>first+OPENING_SECONDS)break;
-    const tx=await rpc("getTransaction",[row.signature,{encoding:"jsonParsed",maxSupportedTransactionVersion:0,commitment:"finalized"}]);
+    const tx=await rpc("getTransaction",[row.signature,{encoding:"jsonParsed",maxSupportedTransactionVersion:1,commitment:"finalized"}]);
     if(!tx)throw Error("Transação de abertura indisponível");
     if(row.signature!==entry.signature&&parseRangeTransaction(tx,row.signature).some(e=>e.position===entry.position&&e.kind==="reset"))break;
     const decoded=rangeFundingEvents(tx,entry.position,row.signature);
@@ -371,7 +371,7 @@ export async function scanRangeLog(previous,rpc){
     const changes=[];
     for(const row of all.reverse()){
       if(row.err||row.slot<cursor.slot||row.signature===cursor.signature)continue;
-      const tx=await rpc("getTransaction",[row.signature,{encoding:"jsonParsed",maxSupportedTransactionVersion:0,commitment:"finalized"}]);
+      const tx=await rpc("getTransaction",[row.signature,{encoding:"jsonParsed",maxSupportedTransactionVersion:1,commitment:"finalized"}]);
       if(!tx)throw Error("Transação ainda indisponível; tentativa posterior");
       changes.push(...parseRangeTransaction(tx,row.signature));
     }
