@@ -1267,7 +1267,7 @@ body.recovery-open>header{display:none}
     </div>
   </main>
 <section id="recoveryPage" role="tabpanel" aria-labelledby="recTab" hidden><div class="rec-wrap">
-<div class="rec-top"><div><h1>Recuperação do ciclo</h1><p class="rec-meta">03/12/2026 · 14:40–14:43 JST · <span id="recSource">entrada aproximada; leitura salva</span></p></div><div class="rec-controls"><button id="recVerify" type="button">Conferir abertura / swap</button><a class="rec-chain-button" href="https://solscan.io/tx/mLrHVXL73UKqxNkrrvTQBmLU1skTydo7f31ri8ZmB4XCNxLQdLmcDqJTXmHGU5L3Y2MhFEn5Ug793T89s9Un6YV" target="_blank" rel="noopener noreferrer" aria-label="Verificar primeiro depósito na blockchain pelo Solscan"><span>Ver na blockchain</span><span aria-hidden="true">↗</span></a></div></div>
+<div class="rec-top"><div><h1>Recuperação do ciclo</h1><p class="rec-meta">03/12/2026 · 14:40–14:43 JST · <span id="recSource">entrada aproximada; leitura salva</span></p></div><div class="rec-controls"><button id="recVerify" type="button">Conferir abertura / swap</button><a class="rec-chain-button" href="#" id="recPrivateReceipt" target="_blank" rel="noopener noreferrer" aria-label="Consultar referência protegida do primeiro depósito"><span>Registro confirmado</span><span aria-hidden="true">↗</span></a></div></div>
 <div class="rec-cols"><article class="rec-card"><h2 class="rec-sol"><canvas id="recSolIcon"></canvas> Solana · SOL</h2><div class="rec-price-grid"><div class="rec-cell"><span>Entrada · estimada</span><strong id="recSolEntry">—</strong></div><div class="rec-cell"><span>Preço atual</span><strong id="recSolNow">—</strong></div></div><div class="rec-line"><span>Falta para voltar à entrada</span><b id="recSolGap">—</b></div><div class="rec-progress"><i id="recSolProgress" style="background:#70b7ff;width:0%"></i></div><div class="rec-break"><div><span class="rec-caption">Preço para PNL zero¹</span><b id="recSolZero">—</b><small id="recSolZeroGap" class="rec-caption">—</small></div><div><span class="rec-caption">Se só esta moeda subir²</span><b id="recSolSolo">—</b><small id="recSolSoloGap" class="rec-caption">—</small></div></div></article><article class="rec-card"><h2 class="rec-btc"><canvas id="recBtcIcon"></canvas> Bitcoin · BTC/WBTC</h2><div class="rec-price-grid"><div class="rec-cell"><span>Entrada · estimada</span><strong id="recBtcEntry">—</strong></div><div class="rec-cell"><span>Preço atual</span><strong id="recBtcNow">—</strong></div></div><div class="rec-line"><span>Falta para voltar à entrada</span><b id="recBtcGap">—</b></div><div class="rec-progress"><i id="recBtcProgress" style="background:#f5a33b;width:0%"></i></div><div class="rec-break"><div><span class="rec-caption">Preço para PNL zero¹</span><b id="recBtcZero">—</b><small id="recBtcZeroGap" class="rec-caption">—</small></div><div><span class="rec-caption">Se só esta moeda subir²</span><b id="recBtcSolo">—</b><small id="recBtcSoloGap" class="rec-caption">—</small></div></div></article></div>
 <div class="rec-summary">
 <article class="rec-card"><h2>Capital do ciclo</h2><div class="rec-main" id="recBasis">—</div><div class="rec-yen" id="recBasisYen">—</div><div class="rec-line"><span>Capital anterior</span><b id="recBase">—</b></div><div class="rec-line"><span>Aporte #1 · custo → retorno</span><b id="recLot1">—</b></div><div class="rec-line"><span>Aporte #2 · custo → retorno</span><b id="recLot2">—</b></div><div class="rec-line"><span>PNL atual da posição</span><b id="recPnl">—</b></div><div class="rec-line"><span>Falta recuperar</span><b id="recMissing">—</b></div></article>
@@ -1392,9 +1392,8 @@ body.recovery-open>header{display:none}
       collectedFees: 0,
       reinvestedFees: 0,
       newExternalCapital: 0,
-      whirlpool: "B5EwJVDuAauzUEEdwvbuXzbFFgEYnUqqS37TUM1c4PQA",
-      position: "aTXd8GgJ46ynKksj3xuv5jbiLunkddB6JgBnJw8oAaN",
-      positionMint: "6DA2HaMv9m9yTxrgyZHNw12HwKCmJYi23DFL4sLJwDG4",
+      whirlpool: "ref_18c7bd18be0db6c4531adda1e99593f997f0299ba35e557c8fa15816793b1836",
+      position: "ref_d9229bbe7941c4a1107d203ab0ada2f2cc097d2b0eeb1ae259c161cc842c2fe7",
       snapshotBalance: 3848.65558647064,
       snapshotPoolPnl: 0,
       snapshotPoolPnlPct: 0,
@@ -1408,24 +1407,22 @@ body.recovery-open>header{display:none}
       reserveWbtc: 2.6e-7,
       feeTier: 0.05,
       snapshotAt: "2026-12-11T18:02:52+09:00",
-      rpc: ["https://api.mainnet-beta.solana.com", "https://solana-rpc.publicnode.com"]
     };
 
     const STORAGE_KEY = "wbtc_sol_pool_20261211_v1";
-    const LEDGER_KEY="pool_confirmed_ledger_"+POOL.position;
-    const LEDGER_URL="https://raw.githubusercontent.com/barretoigor2025/CriptoTerminal/market-data/pool-ledger.json";
-    const REPORTED_EXIT={"id":"user-reported-net-exit-8dqY7JSP-20261126","time":1795624654,"timeSource":"Horário do crédito concluído na corretora, conforme comprovante","baseUsd":4100,"proceedsUsd":4340.123273,"pnlUsd":240.123273,"pnlPercent":5.856665195121952,"stageCostUsd":4319.06,"stagePnlUsd":21.063273,"unpriced":0,"source":"exchange-deposit-confirmed","valuation":"Crédito confirmado de 4.340,123273 USDC na BingX, conciliado com transferência Solana. Referência contábil USDC≈USD; não descontar taxas novamente.","asset":"USDC","signature":"64cAXeWNZYAi3FUpNMhHqMvETHxhk7bo5NLWZh2jBBPLb5PX2Xxo9XPQun8RCKMpiVZYBb5cMB9ndYVQDHB2XD6w"};
+    const LEDGER_KEY="pool_private_ledger_v2_"+POOL.position;
+    const REPORTED_EXIT={"id":"user-reported-net-exit-20261126","time":1795624654,"timeSource":"Horário do crédito concluído na corretora, conforme comprovante","baseUsd":4100,"proceedsUsd":4340.123273,"pnlUsd":240.123273,"pnlPercent":5.856665195121952,"stageCostUsd":4319.06,"stagePnlUsd":21.063273,"unpriced":0,"source":"exchange-deposit-confirmed","valuation":"Crédito confirmado de 4.340,123273 USDC na BingX, conciliado com transferência Solana. Referência contábil USDC≈USD; não descontar taxas novamente.","asset":"USDC","signature":"ref_4f63b388ff38a782a47ee52606934e9c4f0dc4639227cc59eb31dfb361af166d"};
     const salaryCapital = POOL.currentBuyUsd - REPORTED_EXIT.proceedsUsd;
     const salaryShare = salaryCapital / POOL.currentBuyUsd;
-    const externalLots = [{"number":2,"costUsd":45.505571,"liquidityRaw":82654731,"reserveSol":0,"signature":"5hWmLsCzEMUVypU5ZeXQd5VEWXwHm9jTw59aGgNAGCwFxXRhwgSXZmY6t72TQ3M9e5MsgoCDEofHMgTsELPsPwkd","purchaseSignature":"UfyYZv4NNd21CVWwy3SFUAu4xDJzfXHLhjRCVbSYiQ6mBCxUmERg7xBX7WNGmVrVoxRSqmertsMciti7Dap32Y2","solBought":0.676036617,"sol":0.420778825,"btc":0.00030948,"time":1796373339}];
+    const externalLots = [{"number":2,"costUsd":45.505571,"liquidityRaw":82654731,"reserveSol":0,"signature":"ref_8db6f4af1f3f4f69aca820a8a82570f1040f44c4f42423e9cf4f0688ba9a027b","purchaseSignature":"ref_1f0f0078ecc25a18b6410d2c88d7fd529f2f9c42a3c8f7f9e500c8fdb43dcfef","solBought":0.676036617,"sol":0.420778825,"btc":0.00030948,"time":1796373339}];
     const externalLotsCost = externalLots.reduce((sum, lot) => sum + lot.costUsd, 0);
     const externalDepositSignatures = new Set(externalLots.map(lot => lot.signature));
     const averageSolPurchase = POOL.currentBuyUsd / POOL.currentBuySol;
-    const priorReinvestments = [{"position":"3fb8PbNf6ugC2PcVYjuZXjXJqWtQfdcTQagYM3aiSUFy","signature":"35SyW9fvKMpBUqZ3YQcgBxxv9wBFCQiUSBTsv1uFVjp27gDNnkiHyMVFZPGAW3iq6712Bo4ctXnonJhiPiNMt77w","time":1796900229,"feeSol":0.345290043,"feeWbtc":0.00043854,"feeUsd":41.53,"reinvestedUsd":41.48206,"kind":"fee-reinvestment"},{"position":"3fb8PbNf6ugC2PcVYjuZXjXJqWtQfdcTQagYM3aiSUFy","signature":"53fkQeMEPq8TTNeGtGvt8rpked21BAHXGYhkmJj3KiyxmYxZ2ezuG5Fz2TqrQGBCtCJVpiZ2KDZm3EfCmoc7kAhu","time":1796979732,"feeSol":0.058899075,"feeWbtc":0.00007015,"feeUsd":6.6,"kind":"range-migration"},{"position":"3eqeZtxh8XYKWmQTTfN3Jr1A7DLmktoVbrVhcsrrXVNM","signature":"3E1vACYt73A4Y29qzEaEhNGxFvqsKeXGjNqUvNrXDYfuJq5N5RuaWcJensWt3DMSWq3WHVpUXCZfYjrUw3rpuPDA","time":1796564900,"feeSol":0.017080018,"feeWbtc":0.00002011,"feeUsd":1.956,"kind":"wallet-migration","archive":"data/pool-history/3eqeZtxh8XYKWmQTTfN3Jr1A7DLmktoVbrVhcsrrXVNM.json"}, ...[{"position":"9c3AdwdVuuYao853L5dy3P3kpRQNdgWgUR7LuQ4BRYG4","signature":"2Uj1ZQQE8XvkBWRSzQURVmVHNYfGktE842LxcPNz2fnH2wypB5ojfK2DpHATrDyvKq1Y4fLHK4wUbmr2aJpbtkWo","time":1796470003,"feeSol":0.460328175,"feeWbtc":0.000585,"feeUsd":51.764645776500004,"kind":"fee-reinvestment"},{"position":"9c3AdwdVuuYao853L5dy3P3kpRQNdgWgUR7LuQ4BRYG4","signature":"5momJAyAmrUriWda6Ri43yUsDVftdpfhpRdHQvwgHkA51s81VGxfh5S5vb1nXU6kvQStWirCRK6UZDnXNaJDS5Bk","time":1796509372,"feeSol":0.138567049,"feeWbtc":0.00018443,"feeUsd":15.944693492519999,"kind":"fee-reinvestment"},{"position":"9c3AdwdVuuYao853L5dy3P3kpRQNdgWgUR7LuQ4BRYG4","signature":"wbh3Cgaxq7qkCbuNyycihevgG3Pf3e1RWEmgUuavhT9sLbfxtBWZ1YSdTjN92bJUhDdbz9GzgWo1cDsH8MhJPeb","time":1796549331,"feeSol":0.073684511,"feeWbtc":0.00010649,"feeUsd":9.01408495479,"kind":"fee-reinvestment"},{"position":"9c3AdwdVuuYao853L5dy3P3kpRQNdgWgUR7LuQ4BRYG4","signature":"5pqhn1oQx8bfBpbk6w3rivHgXeUjJu1UF4KJqMHe1v6brXRBm3n53KuZT2UPMQLYdBnPr5W4ZGuq6XbFCLojF5H","time":1796557759,"feeSol":0.01037473,"feeWbtc":0.00001275,"feeUsd":1.1975,"kind":"range-migration"}],{"position":"7Qfm87VYruLmnnFQ6xUn7M6Ba7r31paBABaPbX3wpUEj","signature":"5RzFdANPzpBZ8eCz7EifwDEEXQ4mRXzzvRBUEPYUwQGVJN4iWuctW19i8ShizgjZRyAMkq1JmDrRR4PCFFek1FpY","feeSol":0.068717779,"feeWbtc":0.00007491,"feeUsd":8.491161647310001,"kind":"range-migration","time":1796391200},{"position":"78Mx8Gq5tNfzYVUGUpxJSdWF7eRwVVv6hsHdJArgwtw2","signature":"3w9Twj2FJXQWcaULcfKe87eCG21CvS9Bw4LFunE1VfxqC6GwB812HT88C1K7qWtJV1pV94W7xPCFMN3d77e8Br7p","feeSol":0.201081821,"feeWbtc":0.00026908,"feeUsd":27.97,"time":1796319440},{"position":"Cpm1tBQftghkhNA2FpEh4MB7fLensxgxoM4qopVAhugx","signature":"3Kjp3aqemPkUsXPMbHawu2TY5AX8mag4Ncbm5tYYB6oTHMrDMgRYDCdVDz1P7tri3Lmcgf6qt1dzckS2zPuUxLCJ","feeSol":0.136918044,"feeWbtc":0.00018552,"feeUsd":19.67,"kind":"fee-reinvestment","time":1796337350},{"position":"Cpm1tBQftghkhNA2FpEh4MB7fLensxgxoM4qopVAhugx","signature":"3VFuSDvNH42wcGcFaiWU1spStaLGfZRcta4NrY2QSusSzs97MBM6i6QBSqhHKfhkZxXB7CzbL4pFVH4rgeKjHnCR","feeSol":0.091396578,"feeWbtc":0.0001241,"feeUsd":12.38,"kind":"range-migration","time":1796371401}];
-    const archivedFeeCollections = [{"signature":"2ubpRAUo4ypJo3Hw5eyzdyZ8WwKn9McZ3iF1VzmXoaHfB6bSpvcwQoWAig22pSEFNndaZ9HpqDeei2zHyUrmNHZT","feeSol":0.032612544,"feeWbtc":0.00003627,"feeUsd":4.4800148682,"time":1795268507}];
+    const priorReinvestments = [{"position":"ref_1e0e1a58aa457ebcfff581b5529798ea95561bc2e9623e2da036ed94ccea21fb","signature":"ref_e6e9385084a7f7d19fe44f4212adaa6dff51d1af81e822dde4e4f282139c30a8","time":1796900229,"feeSol":0.345290043,"feeWbtc":0.00043854,"feeUsd":41.53,"reinvestedUsd":41.48206,"kind":"fee-reinvestment"},{"position":"ref_1e0e1a58aa457ebcfff581b5529798ea95561bc2e9623e2da036ed94ccea21fb","signature":"ref_f621b7984ceebbfe227c43c147e7be40d9f364c62dd2a73d30977d4f50b8d7e2","time":1796979732,"feeSol":0.058899075,"feeWbtc":0.00007015,"feeUsd":6.6,"kind":"range-migration"},{"position":"ref_6ff91d85bed9c4474c5d67b468ec458e3e6883227aa5ac4ed74a03d4d7ea7a50","signature":"ref_a5a1dc5bea65503785c692bc4015abd44bcf4b3b632215bcdce71e968cc8fd7c","time":1796564900,"feeSol":0.017080018,"feeWbtc":0.00002011,"feeUsd":1.956,"kind":"wallet-migration",}, ...[{"position":"ref_cfd6854c83cccda4618a2afab9eca8b5c339a7c4098cf8fa8c34b6903f6c534a","signature":"ref_ed3faa2af12a5a6cdf09275bab5fe152000f67401334ee2101b12484ca1120ad","time":1796470003,"feeSol":0.460328175,"feeWbtc":0.000585,"feeUsd":51.764645776500004,"kind":"fee-reinvestment"},{"position":"ref_cfd6854c83cccda4618a2afab9eca8b5c339a7c4098cf8fa8c34b6903f6c534a","signature":"ref_3a6e1c527762bc75d80fc580d678b59cdd45cdbadb46c53518650f1eb4674986","time":1796509372,"feeSol":0.138567049,"feeWbtc":0.00018443,"feeUsd":15.944693492519999,"kind":"fee-reinvestment"},{"position":"ref_cfd6854c83cccda4618a2afab9eca8b5c339a7c4098cf8fa8c34b6903f6c534a","signature":"ref_a29f6e81459df32edde3a40fe9b627c745c384be31d71d3673a02201e5423197","time":1796549331,"feeSol":0.073684511,"feeWbtc":0.00010649,"feeUsd":9.01408495479,"kind":"fee-reinvestment"},{"position":"ref_cfd6854c83cccda4618a2afab9eca8b5c339a7c4098cf8fa8c34b6903f6c534a","signature":"ref_b866ce95f9eaa2f87c697a22a02622e576955703348a415f1df1cd69aab39a1d","time":1796557759,"feeSol":0.01037473,"feeWbtc":0.00001275,"feeUsd":1.1975,"kind":"range-migration"}],{"position":"ref_3f71fb3815d71c1b5e4703b851185aedea6e1e2e12ca836a6515000b9151a18b","signature":"ref_2a0448b00f1ca7b30bb5b2b82a625a4223fcb966fe5b6c5f3ea27a8288e2bcb0","feeSol":0.068717779,"feeWbtc":0.00007491,"feeUsd":8.491161647310001,"kind":"range-migration","time":1796391200},{"position":"ref_92d4ecdd74ea192efa087b6550283de68e898314e056b8b91a5e9a840135e8c6","signature":"ref_fd62342804e3053a94703d1627bb78d6dcab722652397393ef8445f46e49613c","feeSol":0.201081821,"feeWbtc":0.00026908,"feeUsd":27.97,"time":1796319440},{"position":"ref_93daed4c089793f4b0427e411307955c088711128b087dfe8da8795fc03ed5bd","signature":"ref_81c16086f234daa5f4867927a8f333d38f845363d04055ba6654061f5d33e228","feeSol":0.136918044,"feeWbtc":0.00018552,"feeUsd":19.67,"kind":"fee-reinvestment","time":1796337350},{"position":"ref_93daed4c089793f4b0427e411307955c088711128b087dfe8da8795fc03ed5bd","signature":"ref_6967f28e3b7b4879245b51033185964d75ffaa34e1a6e2b7ef721b661b9d2bbc","feeSol":0.091396578,"feeWbtc":0.0001241,"feeUsd":12.38,"kind":"range-migration","time":1796371401}];
+    const archivedFeeCollections = [{"signature":"ref_b0e49a3fee8ee96674c11c9a87c2f287f0d28515a551df0acba63952194b98fc","feeSol":0.032612544,"feeWbtc":0.00003627,"feeUsd":4.4800148682,"time":1795268507}];
     const archivedCollectedUsd = archivedFeeCollections.reduce((sum, entry) => sum + entry.feeUsd, 0);
     const priorCollectedUsd = priorReinvestments.reduce((sum, entry) => sum + entry.feeUsd, 0);
-    let ledgerState={"version":3,"position":"aTXd8GgJ46ynKksj3xuv5jbiLunkddB6JgBnJw8oAaN","pool":"B5EwJVDuAauzUEEdwvbuXzbFFgEYnUqqS37TUM1c4PQA","updatedAt":"2026-12-16T18:38:36.744Z","events":[{"id":"dWw6MsYZLkVqGe6adJbczK5G5emwd9jgComXUVyjPqEZee99f2qXc4fQKdB8EX61skTTyMc6bTnnVyBfs39VEet:9:0","signature":"dWw6MsYZLkVqGe6adJbczK5G5emwd9jgComXUVyjPqEZee99f2qXc4fQKdB8EX61skTTyMc6bTnnVyBfs39VEet","slot":480144831,"time":1796979772,"order":90000,"kind":"deposit","sol":35.465816273,"btc":0.03908701,"transactionFeeSol":0.000027583},{"id":"3h93RTTWmSgeNM48A27XE2gURk55ip3ZJ6zk4XyZFzb3s2Kw7HJFj2Q9hnqPBeQ2TqWXHU2P4XtgkNkyawBvUngP:8:0","signature":"3h93RTTWmSgeNM48A27XE2gURk55ip3ZJ6zk4XyZFzb3s2Kw7HJFj2Q9hnqPBeQ2TqWXHU2P4XtgkNkyawBvUngP","slot":480144974,"time":1796979802,"order":80000,"kind":"deposit","sol":0.187892614,"btc":0.00020682,"transactionFeeSol":0.000016271},{"id":"4Tz95pXfaFRgn4nqvS969bNrhuwTk7ori71QjTVBkTcaNZ5hn2fFokDmvptgbYftNApYwjp5w4M8SuDycUG88bAH:6:0","signature":"4Tz95pXfaFRgn4nqvS969bNrhuwTk7ori71QjTVBkTcaNZ5hn2fFokDmvptgbYftNApYwjp5w4M8SuDycUG88bAH","slot":480815788,"time":1797123678,"order":60000,"kind":"fees","sol":0.062250188,"btc":0.0000733,"transactionFeeSol":0.000011268,"usd":7.0696453658000005,"valuation":"Referência horária USD; estimativa"},{"id":"3utqK4mVB3CxFuCdfghmm3imUVS6HND7TSE1gkG9skVszhG4D2pSniPTe5jp9w46euKEn2fZuB7XLAHAPYKpwNMq:8:0","signature":"3utqK4mVB3CxFuCdfghmm3imUVS6HND7TSE1gkG9skVszhG4D2pSniPTe5jp9w46euKEn2fZuB7XLAHAPYKpwNMq","slot":480815885,"time":1797123699,"order":80000,"kind":"deposit","sol":0.074875241,"btc":0.00005843,"transactionFeeSol":0.000016,"usd":7.08374660775,"valuation":"Referência horária USD; estimativa"},{"id":"3dUiUq164MrM1e9EtyMp48kQwmEp66ZmwRupnockXJExemTQ8CXRrA61hi8eD4tir7CxP7Q3o7dbjUuxSC7MSczJ:6:0","signature":"3dUiUq164MrM1e9EtyMp48kQwmEp66ZmwRupnockXJExemTQ8CXRrA61hi8eD4tir7CxP7Q3o7dbjUuxSC7MSczJ","slot":482305767,"time":1797446077,"order":60000,"kind":"fees","sol":0.158277467,"btc":0.0002025,"transactionFeeSol":0.0000133,"usd":17.09622954044,"valuation":"Referência horária USD; estimativa"},{"id":"UzgtB7n4LBFAPnNipdEFMWB66GujeKkKpNPvod5XyeXyudusniACFtvNKAX9rdT9DsggHQUVATM9AX1PRfTusVj:4:0","signature":"UzgtB7n4LBFAPnNipdEFMWB66GujeKkKpNPvod5XyeXyudusniACFtvNKAX9rdT9DsggHQUVATM9AX1PRfTusVj","slot":482305857,"time":1797446097,"order":40000,"kind":"deposit","sol":0.124654546,"btc":0.00020201,"transactionFeeSol":0.000013792,"usd":15.28250789272,"valuation":"Referência horária USD; estimativa"},{"id":"63fgVc8t1DL6ciGR2tJ995SwnJCTwpyGmthGMPHF2Rok9daSRCHVWqF48aMDKb7iwQ63NUwjgXrCFzv2AjEp88bh:8:0","signature":"63fgVc8t1DL6ciGR2tJ995SwnJCTwpyGmthGMPHF2Rok9daSRCHVWqF48aMDKb7iwQ63NUwjgXrCFzv2AjEp88bh","slot":482305946,"time":1797446117,"order":80000,"kind":"deposit","sol":0.014725159,"btc":0.00002385,"transactionFeeSol":0.000016481,"usd":1.80473297788,"valuation":"Referência horária USD; estimativa"}],"signatures":["dWw6MsYZLkVqGe6adJbczK5G5emwd9jgComXUVyjPqEZee99f2qXc4fQKdB8EX61skTTyMc6bTnnVyBfs39VEet","3h93RTTWmSgeNM48A27XE2gURk55ip3ZJ6zk4XyZFzb3s2Kw7HJFj2Q9hnqPBeQ2TqWXHU2P4XtgkNkyawBvUngP","4Tz95pXfaFRgn4nqvS969bNrhuwTk7ori71QjTVBkTcaNZ5hn2fFokDmvptgbYftNApYwjp5w4M8SuDycUG88bAH","3utqK4mVB3CxFuCdfghmm3imUVS6HND7TSE1gkG9skVszhG4D2pSniPTe5jp9w46euKEn2fZuB7XLAHAPYKpwNMq","3dUiUq164MrM1e9EtyMp48kQwmEp66ZmwRupnockXJExemTQ8CXRrA61hi8eD4tir7CxP7Q3o7dbjUuxSC7MSczJ","UzgtB7n4LBFAPnNipdEFMWB66GujeKkKpNPvod5XyeXyudusniACFtvNKAX9rdT9DsggHQUVATM9AX1PRfTusVj","63fgVc8t1DL6ciGR2tJ995SwnJCTwpyGmthGMPHF2Rok9daSRCHVWqF48aMDKb7iwQ63NUwjgXrCFzv2AjEp88bh"],"prices":{"1797123600":{"sol":57.35,"btc":47743.48},"1797444000":{"sol":53.32,"btc":42750}},"summary":{"collectedSol":0.220527655,"collectedBtc":0.0002758,"collectedUsd":24.16587490624,"depositedSol":0.214254946,"depositedBtc":0.00028429000000000003,"depositedUsd":24.17098747835,"externalCapitalUsd":0,"withdrawnUsd":0,"netFlowUsd":-0.005112572110002045,"reinvestmentCompatibleUsd":24.156886236400002,"unpriced":0},"opening":{"count":2,"sol":35.653708887,"btc":0.03929383,"signatures":["dWw6MsYZLkVqGe6adJbczK5G5emwd9jgComXUVyjPqEZee99f2qXc4fQKdB8EX61skTTyMc6bTnnVyBfs39VEet","3h93RTTWmSgeNM48A27XE2gURk55ip3ZJ6zk4XyZFzb3s2Kw7HJFj2Q9hnqPBeQ2TqWXHU2P4XtgkNkyawBvUngP"],"time":1796979772,"completedAt":1796979802},"pastPositions":[{"position":"3fb8PbNf6ugC2PcVYjuZXjXJqWtQfdcTQagYM3aiSUFy","signature":"35SyW9fvKMpBUqZ3YQcgBxxv9wBFCQiUSBTsv1uFVjp27gDNnkiHyMVFZPGAW3iq6712Bo4ctXnonJhiPiNMt77w","time":1796900229,"feeSol":0.345290043,"feeWbtc":0.00043854,"feeUsd":41.53,"reinvestedUsd":41.48206,"kind":"fee-reinvestment"},{"position":"3fb8PbNf6ugC2PcVYjuZXjXJqWtQfdcTQagYM3aiSUFy","signature":"53fkQeMEPq8TTNeGtGvt8rpked21BAHXGYhkmJj3KiyxmYxZ2ezuG5Fz2TqrQGBCtCJVpiZ2KDZm3EfCmoc7kAhu","time":1796979732,"feeSol":0.058899075,"feeWbtc":0.00007015,"feeUsd":6.6,"kind":"range-migration"},{"position":"3eqeZtxh8XYKWmQTTfN3Jr1A7DLmktoVbrVhcsrrXVNM","signature":"3E1vACYt73A4Y29qzEaEhNGxFvqsKeXGjNqUvNrXDYfuJq5N5RuaWcJensWt3DMSWq3WHVpUXCZfYjrUw3rpuPDA","time":1796564900,"feeSol":0.017080018,"feeWbtc":0.00002011,"feeUsd":1.956,"kind":"wallet-migration","archive":"data/pool-history/3eqeZtxh8XYKWmQTTfN3Jr1A7DLmktoVbrVhcsrrXVNM.json"},{"position":"9c3AdwdVuuYao853L5dy3P3kpRQNdgWgUR7LuQ4BRYG4","signature":"2Uj1ZQQE8XvkBWRSzQURVmVHNYfGktE842LxcPNz2fnH2wypB5ojfK2DpHATrDyvKq1Y4fLHK4wUbmr2aJpbtkWo","time":1796470003,"feeSol":0.460328175,"feeWbtc":0.000585,"feeUsd":51.764645776500004,"kind":"fee-reinvestment"},{"position":"9c3AdwdVuuYao853L5dy3P3kpRQNdgWgUR7LuQ4BRYG4","signature":"5momJAyAmrUriWda6Ri43yUsDVftdpfhpRdHQvwgHkA51s81VGxfh5S5vb1nXU6kvQStWirCRK6UZDnXNaJDS5Bk","time":1796509372,"feeSol":0.138567049,"feeWbtc":0.00018443,"feeUsd":15.944693492519999,"kind":"fee-reinvestment"},{"position":"9c3AdwdVuuYao853L5dy3P3kpRQNdgWgUR7LuQ4BRYG4","signature":"wbh3Cgaxq7qkCbuNyycihevgG3Pf3e1RWEmgUuavhT9sLbfxtBWZ1YSdTjN92bJUhDdbz9GzgWo1cDsH8MhJPeb","time":1796549331,"feeSol":0.073684511,"feeWbtc":0.00010649,"feeUsd":9.01408495479,"kind":"fee-reinvestment"},{"position":"9c3AdwdVuuYao853L5dy3P3kpRQNdgWgUR7LuQ4BRYG4","signature":"5pqhn1oQx8bfBpbk6w3rivHgXeUjJu1UF4KJqMHe1v6brXRBm3n53KuZT2UPMQLYdBnPr5W4ZGuq6XbFCLojF5H","time":1796557759,"feeSol":0.01037473,"feeWbtc":0.00001275,"feeUsd":1.1975,"kind":"range-migration"},{"position":"7Qfm87VYruLmnnFQ6xUn7M6Ba7r31paBABaPbX3wpUEj","signature":"5RzFdANPzpBZ8eCz7EifwDEEXQ4mRXzzvRBUEPYUwQGVJN4iWuctW19i8ShizgjZRyAMkq1JmDrRR4PCFFek1FpY","feeSol":0.068717779,"feeWbtc":0.00007491,"feeUsd":8.491161647310001,"kind":"range-migration","time":1796391200},{"position":"Cpm1tBQftghkhNA2FpEh4MB7fLensxgxoM4qopVAhugx","signature":"3Kjp3aqemPkUsXPMbHawu2TY5AX8mag4Ncbm5tYYB6oTHMrDMgRYDCdVDz1P7tri3Lmcgf6qt1dzckS2zPuUxLCJ","feeSol":0.136918044,"feeWbtc":0.00018552,"feeUsd":19.67,"kind":"fee-reinvestment"},{"position":"Cpm1tBQftghkhNA2FpEh4MB7fLensxgxoM4qopVAhugx","signature":"3VFuSDvNH42wcGcFaiWU1spStaLGfZRcta4NrY2QSusSzs97MBM6i6QBSqhHKfhkZxXB7CzbL4pFVH4rgeKjHnCR","feeSol":0.091396578,"feeWbtc":0.0001241,"feeUsd":12.38,"kind":"range-migration"},{"position":"78Mx8Gq5tNfzYVUGUpxJSdWF7eRwVVv6hsHdJArgwtw2","signature":"3w9Twj2FJXQWcaULcfKe87eCG21CvS9Bw4LFunE1VfxqC6GwB812HT88C1K7qWtJV1pV94W7xPCFMN3d77e8Br7p","feeSol":0.201081821,"feeWbtc":0.00026908,"feeUsd":27.97,"kind":"range-migration"},{"id":"user-reported-net-exit-8dqY7JSP-20261126","time":1795624654,"timeSource":"Horário do crédito concluído na corretora, conforme comprovante","baseUsd":4100,"proceedsUsd":4340.123273,"pnlUsd":240.123273,"pnlPercent":5.856665195121952,"stageCostUsd":4319.06,"stagePnlUsd":21.063273,"unpriced":0,"source":"exchange-deposit-confirmed","valuation":"Crédito confirmado de 4.340,123273 USDC na BingX, conciliado com transferência Solana. Referência contábil USDC≈USD; não descontar taxas novamente.","asset":"USDC","signature":"64cAXeWNZYAi3FUpNMhHqMvETHxhk7bo5NLWZh2jBBPLb5PX2Xxo9XPQun8RCKMpiVZYBb5cMB9ndYVQDHB2XD6w","position":"8dqY7JSPJxMcH7qQ5CYohXJHMR382igki1FDcJLbV325","netExitUsd":4340.123273},{"position":"FtWGNzUnykfnNKfVrLvu9k9BCNBQTv66rKgGXwGCm33M","netExitUsd":4320,"baseUsd":4100,"pnlUsd":220,"pnlPercent":5.365853658536586,"source":"user-reported-net","archive":"data/pool-history/FtWGNzUnykfnNKfVrLvu9k9BCNBQTv66rKgGXwGCm33M.json"}],"status":"open","closure":null,"closures":[]};
+    let ledgerState={"version":3,"position":"ref_d9229bbe7941c4a1107d203ab0ada2f2cc097d2b0eeb1ae259c161cc842c2fe7","updatedAt":"2026-12-16T18:38:36.744Z","status":"open","events":[{"time":1796979772,"slot":480144831,"order":90000,"sol":35.465816273,"btc":0.03908701,"transactionFeeSol":0.000027583,"id":"ref_ac9b5be90d47fdef5b7b881f56c68a55c5ba7eec76e343381f6d32d103b45dac","signature":"ref_b8409fc66b008e2770de3a8a7c6be5be0cd661b585411839c35b0c668ee77035","kind":"deposit"},{"time":1796979802,"slot":480144974,"order":80000,"sol":0.187892614,"btc":0.00020682,"transactionFeeSol":0.000016271,"id":"ref_d456bf003d452a2223bfe7cc1246305fcfedc104434e3a0dfae6b67ca56fc96a","signature":"ref_ac50f7043fd1cb36f894c9ce67c1e8a67bd1ad58167d41744449b3ac2976ac1b","kind":"deposit"},{"time":1797123678,"slot":480815788,"order":60000,"sol":0.062250188,"btc":0.0000733,"usd":7.0696453658000005,"transactionFeeSol":0.000011268,"id":"ref_af96adc2a06868fd07296f032cf2bb6fee2aa54a11fe34b47d22b01cb466c9ac","signature":"ref_057a6d95b22d925ad162e28dfc7f8c5069c53257f3a36756475e958c8fe5d23d","kind":"fees"},{"time":1797123699,"slot":480815885,"order":80000,"sol":0.074875241,"btc":0.00005843,"usd":7.08374660775,"transactionFeeSol":0.000016,"id":"ref_c0412d54d145e728f84dbb4754575ca6ce3ed5462d4a7eac93d41278719794e4","signature":"ref_7ec3715e0d0ff2421be288bfeee5fcd3fb6b01901d21b0e7ed862e232ef111ef","kind":"deposit"},{"time":1797446077,"slot":482305767,"order":60000,"sol":0.158277467,"btc":0.0002025,"usd":17.09622954044,"transactionFeeSol":0.0000133,"id":"ref_a5e98e4270d9b91932bf7cc4169aabeae2ac63d86d3f3dc5bd62b36863776e8d","signature":"ref_ba4d0736e63189c14f633cbdf1a35d51009f194841cbfc6f1dbb4eec2f3c717c","kind":"fees"},{"time":1797446097,"slot":482305857,"order":40000,"sol":0.124654546,"btc":0.00020201,"usd":15.28250789272,"transactionFeeSol":0.000013792,"id":"ref_5f1e38f9829fdb886b344e4a26b825a7055bcd4330056970f9359169ef508e03","signature":"ref_596e2b03fc916146a0cecc5a86aaef52b8243b100e64b51ae3ed456becc13353","kind":"deposit"},{"time":1797446117,"slot":482305946,"order":80000,"sol":0.014725159,"btc":0.00002385,"usd":1.80473297788,"transactionFeeSol":0.000016481,"id":"ref_28c3983741559b81fffdf0dfd461244ed5814475376d379adb2a872ccdc0c46a","signature":"ref_cd95e7e5899705c6c91f42d4543cc8d796246e19e06e5de56882b1014644ebfb","kind":"deposit"}],"pastPositions":[{"time":1796900229,"feeSol":0.345290043,"feeWbtc":0.00043854,"feeUsd":41.53,"reinvestedUsd":41.48206,"signature":"ref_e6e9385084a7f7d19fe44f4212adaa6dff51d1af81e822dde4e4f282139c30a8","position":"ref_1e0e1a58aa457ebcfff581b5529798ea95561bc2e9623e2da036ed94ccea21fb","kind":"fee-reinvestment"},{"time":1796979732,"feeSol":0.058899075,"feeWbtc":0.00007015,"feeUsd":6.6,"signature":"ref_f621b7984ceebbfe227c43c147e7be40d9f364c62dd2a73d30977d4f50b8d7e2","position":"ref_1e0e1a58aa457ebcfff581b5529798ea95561bc2e9623e2da036ed94ccea21fb","kind":"range-migration"},{"time":1796564900,"feeSol":0.017080018,"feeWbtc":0.00002011,"feeUsd":1.956,"signature":"ref_a5a1dc5bea65503785c692bc4015abd44bcf4b3b632215bcdce71e968cc8fd7c","position":"ref_6ff91d85bed9c4474c5d67b468ec458e3e6883227aa5ac4ed74a03d4d7ea7a50","kind":"wallet-migration"},{"time":1796470003,"feeSol":0.460328175,"feeWbtc":0.000585,"feeUsd":51.764645776500004,"signature":"ref_ed3faa2af12a5a6cdf09275bab5fe152000f67401334ee2101b12484ca1120ad","position":"ref_cfd6854c83cccda4618a2afab9eca8b5c339a7c4098cf8fa8c34b6903f6c534a","kind":"fee-reinvestment"},{"time":1796509372,"feeSol":0.138567049,"feeWbtc":0.00018443,"feeUsd":15.944693492519999,"signature":"ref_3a6e1c527762bc75d80fc580d678b59cdd45cdbadb46c53518650f1eb4674986","position":"ref_cfd6854c83cccda4618a2afab9eca8b5c339a7c4098cf8fa8c34b6903f6c534a","kind":"fee-reinvestment"},{"time":1796549331,"feeSol":0.073684511,"feeWbtc":0.00010649,"feeUsd":9.01408495479,"signature":"ref_a29f6e81459df32edde3a40fe9b627c745c384be31d71d3673a02201e5423197","position":"ref_cfd6854c83cccda4618a2afab9eca8b5c339a7c4098cf8fa8c34b6903f6c534a","kind":"fee-reinvestment"},{"time":1796557759,"feeSol":0.01037473,"feeWbtc":0.00001275,"feeUsd":1.1975,"signature":"ref_b866ce95f9eaa2f87c697a22a02622e576955703348a415f1df1cd69aab39a1d","position":"ref_cfd6854c83cccda4618a2afab9eca8b5c339a7c4098cf8fa8c34b6903f6c534a","kind":"range-migration"},{"time":1796391200,"feeSol":0.068717779,"feeWbtc":0.00007491,"feeUsd":8.491161647310001,"signature":"ref_2a0448b00f1ca7b30bb5b2b82a625a4223fcb966fe5b6c5f3ea27a8288e2bcb0","position":"ref_3f71fb3815d71c1b5e4703b851185aedea6e1e2e12ca836a6515000b9151a18b","kind":"range-migration"},{"feeSol":0.136918044,"feeWbtc":0.00018552,"feeUsd":19.67,"signature":"ref_81c16086f234daa5f4867927a8f333d38f845363d04055ba6654061f5d33e228","position":"ref_93daed4c089793f4b0427e411307955c088711128b087dfe8da8795fc03ed5bd","kind":"fee-reinvestment"},{"feeSol":0.091396578,"feeWbtc":0.0001241,"feeUsd":12.38,"signature":"ref_6967f28e3b7b4879245b51033185964d75ffaa34e1a6e2b7ef721b661b9d2bbc","position":"ref_93daed4c089793f4b0427e411307955c088711128b087dfe8da8795fc03ed5bd","kind":"range-migration"},{"feeSol":0.201081821,"feeWbtc":0.00026908,"feeUsd":27.97,"signature":"ref_fd62342804e3053a94703d1627bb78d6dcab722652397393ef8445f46e49613c","position":"ref_92d4ecdd74ea192efa087b6550283de68e898314e056b8b91a5e9a840135e8c6","kind":"range-migration"},{"time":1795624654,"netExitUsd":4340.123273,"baseUsd":4100,"pnlUsd":240.123273,"pnlPercent":5.856665195121952,"proceedsUsd":4340.123273,"stageCostUsd":4319.06,"stagePnlUsd":21.063273,"unpriced":0,"id":"ref_13488ab44a23df0ef5d4058b3bb4c2e8074220ce8063258ad895fad5c622cb41","signature":"ref_4f63b388ff38a782a47ee52606934e9c4f0dc4639227cc59eb31dfb361af166d","position":"ref_fa7ae96051cb4e88be36a726b84bf8101f5e5f766a9d91878dad240671b69d4b","source":"exchange-deposit-confirmed"},{"netExitUsd":4320,"baseUsd":4100,"pnlUsd":220,"pnlPercent":5.365853658536586,"position":"ref_23df9ec3e35a1262aa67df0d7b5530c3a82e52f8a231663daf9eff223bfe49ba","source":"user-reported-net"}],"summary":{"collectedSol":0.220527655,"collectedBtc":0.0002758,"collectedUsd":24.16587490624,"depositedSol":0.214254946,"depositedBtc":0.00028429000000000003,"depositedUsd":24.17098747835,"externalCapitalUsd":0,"withdrawnUsd":0,"netFlowUsd":-0.005112572110002045,"reinvestmentCompatibleUsd":24.156886236400002,"unpriced":0},"opening":{"count":2,"sol":35.653708887,"btc":0.03929383,"time":1796979772,"completedAt":1796979802},"closure":null,"closures":[]};
     try{
       const cached=JSON.parse(localStorage.getItem(LEDGER_KEY)||"null");
       if(cached?.position===POOL.position && Array.isArray(cached.events) && cached.summary && cached.events.length>=ledgerState.events.length)ledgerState=cached;
@@ -1433,7 +1430,7 @@ body.recovery-open>header{display:none}
 
 
     let ledgerBusy = false;
-    let ledgerModule = null;
+    const ledgerModule = {OPENING_END:1796979802};
     let ledgerMessage = "Consultando transações confirmadas…";
 
     const PREVIOUS_STORAGE_KEY = "wbtc_sol_pool_20261121_afternoon_v1";
@@ -1617,7 +1614,7 @@ body.recovery-open>header{display:none}
       const body=$("rangeTrailDetailBody"),dlg=$("rangeTrailDetail");
       body.replaceChildren();
       const line=(label,value)=>{const p=document.createElement("div"),b=document.createElement("strong");b.textContent=label+": ";p.append(b,document.createTextNode(value));body.append(p);};
-      const link=(sig,label)=>{if(!sig)return;const a=document.createElement("a");a.href="https://solscan.io/tx/"+encodeURIComponent(sig);a.target="_blank";a.rel="noopener noreferrer";a.textContent=label;body.append(a);};
+      const link=(sig,label)=>{if(!sig)return;const a=document.createElement("a");privateReceipt(a,encodeURIComponent(sig));a.target="_blank";a.rel="noopener noreferrer";a.textContent=label;body.append(a);};
       $("rangeTrailTitle").textContent=row.active?"Range atual":row.initial?"Abertura inicial":row.changed?"Reajuste "+row.number:"Reabertura";
       line("Limites",trailPrice.format(row.lower)+" – "+trailPrice.format(row.upper)+" SOL/WBTC");
       line("Abertura",trailDate.format(new Date(row.time*1000))+" JST");
@@ -1628,7 +1625,7 @@ body.recovery-open>header{display:none}
       if(Number.isFinite(row.feeUsd))line("Taxas registradas",usd(row.feeUsd)+" (valoração histórica estimada)");
       else line("Taxas registradas","Valor por faixa indisponível");
       if(row.closeSource)line("Fonte do encerramento",row.closeSource);
-      link(row.signature,"Ver abertura na Solscan");link(row.closeSignature,"Ver encerramento na Solscan");
+      link(row.signature,"Registro da abertura");link(row.closeSignature,"Registro do encerramento");
       dlg.showModal();
     }
     syncTrailToggle();
@@ -2018,29 +2015,6 @@ body.recovery-open>header{display:none}
       return Math.floor(nowMs / step) * step / 1000;
     }
 
-    function b64Bytes(value) {
-      const bin = atob(value);
-      const out = new Uint8Array(bin.length);
-      for (let i = 0; i < bin.length; i++) out[i] = bin.charCodeAt(i);
-      return out;
-    }
-
-    function view(bytes) {
-      return new DataView(bytes.buffer, bytes.byteOffset, bytes.byteLength);
-    }
-
-    function u128(bytes, offset) {
-      let n = 0n;
-      for (let i = 15; i >= 0; i--) n = (n << 8n) + BigInt(bytes[offset + i]);
-      return n;
-    }
-
-    function u64(bytes, offset) {
-      let n = 0n;
-      for (let i = 7; i >= 0; i--) n = (n << 8n) + BigInt(bytes[offset + i]);
-      return n;
-    }
-
     function sqrtPriceX64AtTick(tick) {
       return BigInt(Math.floor(Math.pow(1.0001, tick / 2) * 2 ** 64));
     }
@@ -2083,88 +2057,20 @@ body.recovery-open>header{display:none}
       };
     }
 
-    async function solanaRpc(method, params) {
-      let failure;
-      for (const endpoint of POOL.rpc) {
-        try {
-          const res = await fetch(endpoint, {
-            method: "POST",
-            headers: { "Content-Type": "application/json" },
-            body: JSON.stringify({ jsonrpc: "2.0", id: Date.now(), method, params }),
-            signal: AbortSignal.timeout(8000)
-          });
-          if (!res.ok) throw new Error("RPC " + res.status);
-          const data = await res.json();
-          if (data.error) throw new Error(data.error.message || "Falha RPC");
-          return data.result;
-        } catch (error) {
-          failure = error;
-        }
-      }
-      throw failure;
+    const POOL_API = "https://pool-wbtc-sol-api.igorbarretodearaujo.chatgpt.site";
+    async function poolApi(path,timeout=25000){
+      const r=await fetch(POOL_API+path,{cache:"no-store",signal:AbortSignal.timeout(timeout)});
+      if(!r.ok)throw Error("Consulta on-chain indisponível");
+      return r.json();
     }
-
-    function parsePosition(bytes) {
-      const dv = view(bytes);
-      let p = 8 + 32 + 32;
-      const liquidityRaw = u128(bytes, p); p += 16;
-      const tickLower = dv.getInt32(p, true); p += 4;
-      const tickUpper = dv.getInt32(p, true); p += 4;
-      const feeCheckpointA = u128(bytes, p); p += 16;
-      const feeOwedSolRaw = u64(bytes, p); p += 8;
-      const feeCheckpointB = u128(bytes, p); p += 16;
-      const feeOwedWbtcRaw = u64(bytes, p);
-      return { liquidityRaw, tickLower, tickUpper, feeOwedSolRaw, feeOwedWbtcRaw, feeCheckpointA, feeCheckpointB };
+    function privateReceipt(a,reference){
+      a.removeAttribute("target");
+      a.href="#";
+      a.title="Referência protegida; o comprovante é consultado no servidor.";
+      a.onclick=e=>{e.preventDefault();if(reference)window.alert("Referência privada do registro: "+reference);else window.alert("O comprovante é consultado no servidor. O identificador da blockchain não é divulgado.");};
+      return a;
     }
-
-    function parsePool(bytes) {
-      const dv = view(bytes);
-      let p = 8 + 32 + 1 + 2 + 2 + 2 + 2;
-      const poolLiquidityRaw = u128(bytes, p); p += 16;
-      const sqrtPriceX64 = u128(bytes, p); p += 16;
-      const tickCurrent = dv.getInt32(p, true);
-      return { poolLiquidityRaw, sqrtPriceX64, tickCurrent, feeGrowthA: u128(bytes,165), feeGrowthB: u128(bytes,245), tickSpacing: dv.getUint16(41,true) };
-    }
-
-
-    function base58(bytes) {
-      const alphabet="123456789ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnopqrstuvwxyz";
-      let n=0n,out=""; for(const b of bytes)n=(n<<8n)+BigInt(b);
-      while(n){out=alphabet[Number(n%58n)]+out;n/=58n;}
-      for(const b of bytes){if(b!==0)break;out="1"+out;} return out;
-    }
-    async function orcaToken(mint){
-      const res=await fetch("https://api.orca.so/v2/solana/tokens/"+mint,{signal:AbortSignal.timeout(12000)});
-      if(!res.ok)throw new Error("preço Orca "+res.status);
-      const j=await res.json(),p=Number(j.data?.priceUsdc);
-      if(!(p>0))throw new Error("preço Orca indisponível"); return p;
-    }
-    async function positionFees(position,pool){
-      const addresses={"-91520":"HnAhe3mi2RUtkcCWhRKT8RJJKcDzgEysZTmMQNdXMf6t","-89408":"CV5hg42XUPT6akAqVrBAAnZVuDSJNeGun4P8L8CaAU3X"};
-      const starts=[position.tickLower,position.tickUpper].map(t=>Math.floor(t/(88*pool.tickSpacing))*88*pool.tickSpacing);
-      if(starts.some(t=>!addresses[t]))throw new Error("range alterado: reconectar tick arrays");
-      const result=await solanaRpc("getMultipleAccounts",[starts.map(t=>addresses[t]),{encoding:"base64"}]);
-      const readTick=async tick=>{
-        const index=tick===position.tickLower?0:1,start=starts[index],account=result?.value?.[index];
-        if(!account || account.owner!=="whirLbMiicVdio4qvUfM5KAg6Ct8VwpYzGff3uctyCc")throw new Error("tick array indisponível");
-        const b=b64Bytes(account.data[0]);
-        if(b.length!==9988 || view(b).getInt32(8,true)!==start || base58(b.slice(9956,9988))!==POOL.whirlpool)throw new Error("tick array inválido");
-        const o=12+((tick-start)/pool.tickSpacing)*113;
-        if(!b[o])throw new Error("tick não inicializado");
-        return {a:u128(b,o+33),b:u128(b,o+49)};
-      };
-      const [lo,hi]=await Promise.all([readTick(position.tickLower),readTick(position.tickUpper)]);
-      const wrap=n=>BigInt.asUintN(128,n);
-      const fee=(global,l,h,checkpoint,owed)=>{
-        const below=pool.tickCurrent>=position.tickLower?l:wrap(global-l);
-        const above=pool.tickCurrent<position.tickUpper?h:wrap(global-h);
-        const inside=wrap(global-below-above);
-        return owed+position.liquidityRaw*wrap(inside-checkpoint)/(1n<<64n);
-      };
-      return {a:fee(pool.feeGrowthA,lo.a,hi.a,position.feeCheckpointA,position.feeOwedSolRaw),
-              b:fee(pool.feeGrowthB,lo.b,hi.b,position.feeCheckpointB,position.feeOwedWbtcRaw)};
-    }
-
+    privateReceipt($("recPrivateReceipt"),null);
     const FEE_REFRESH_MS = 5000;
     let nextFeeRefreshAt = 0;
     let feeRefreshTimer;
@@ -2194,39 +2100,10 @@ body.recovery-open>header{display:none}
       clearTimeout(feeRefreshTimer);
       state.onchainLoading = true;
       try {
-        const result = await solanaRpc("getMultipleAccounts", [[POOL.position, POOL.whirlpool], { encoding: "base64" }]);
-        const accounts = result && result.value;
-        if (!accounts || !accounts[0] || !accounts[1]) throw new Error("conta da pool nao encontrada");
-        const posBytes = b64Bytes(accounts[0].data[0]);
-        const program = "whirLbMiicVdio4qvUfM5KAg6Ct8VwpYzGff3uctyCc";
-        if(accounts.some(a=>a.owner!==program) || base58(posBytes.slice(8,40))!==POOL.whirlpool || base58(posBytes.slice(40,72))!==POOL.positionMint) throw new Error("posição não pertence à pool");
-        const position = parsePosition(posBytes);
-        const poolBytes = b64Bytes(accounts[1].data[0]);
-        if(base58(poolBytes.slice(101,133))!=="So11111111111111111111111111111111111111112" || base58(poolBytes.slice(181,213))!=="3NZ9JMVBmGAqocybic2c7LQCJScmgsAZ6vQqTDzcqmJh")throw new Error("Tokens da pool incompatíveis");
-        const pool = parsePool(poolBytes);
-        const amounts = positionAmounts(position.liquidityRaw, position.tickLower, position.tickUpper, pool.sqrtPriceX64);
-        const lowerA = solPerWbtcFromTick(position.tickLower);
-        const upperA = solPerWbtcFromTick(position.tickUpper);
-
-        const nextOnchain = {
-          solAmount: amounts.solAmount,
-          btcAmount: amounts.btcAmount,
-          lower: Math.min(lowerA, upperA),
-          upper: Math.max(lowerA, upperA),
-          poolRatio: solPerWbtcFromSqrtX64(pool.sqrtPriceX64),
-          tickCurrent: pool.tickCurrent,
-          liquidityRaw: position.liquidityRaw.toString(),
-          feeOwedSolRaw: position.feeOwedSolRaw.toString(),
-          feeOwedWbtcRaw: position.feeOwedWbtcRaw.toString(),
-          source: "onchain"
-        };
-        const [solToken, btcToken, feesRaw] = await Promise.all([
-          orcaToken("So11111111111111111111111111111111111111112"),
-          orcaToken("3NZ9JMVBmGAqocybic2c7LQCJScmgsAZ6vQqTDzcqmJh"),
-          positionFees(position,pool)
-        ]);
-        state.onchain = nextOnchain;
-        state.positionValuation = {solUsd:solToken,btcUsd:btcToken,feesUsd:Number(feesRaw.a)/1e9*solToken+Number(feesRaw.b)/1e8*btcToken};
+        const data=await poolApi("/api/position");
+        if(!data?.onchain||!data.positionValuation)throw Error("Resposta on-chain inválida");
+        state.onchain=data.onchain;
+        state.positionValuation=data.positionValuation;
         state.lastOnchainUpdate = new Date();
         $("positionStatus").textContent = "on-chain · "+state.lastOnchainUpdate.toLocaleTimeString("pt-BR",{timeZone:"Asia/Tokyo",hour:"2-digit",minute:"2-digit"});
         $("positionStatus").title = "Saldos e taxas on-chain; preços USD da Orca. Nova faixa confirmada na Solana em 11/12.";
@@ -2318,45 +2195,22 @@ body.recovery-open>header{display:none}
       return externalCapital();
     }
 
-    function mergeLedgers(local,remote){
-      if(remote?.position!==POOL.position||!Array.isArray(remote.events))return local;
-      if(!local)return remote;
-      const events=new Map(local.events.map(event=>[event.id,event]));
-      for(const event of remote.events){
-        const current=events.get(event.id);
-        if(!current||Number.isFinite(event.usd))events.set(event.id,event);
-      }
-      const merged=[...events.values()].sort((a,b)=>a.slot-b.slot||a.order-b.order||a.id.localeCompare(b.id));
-      const latest=Date.parse(local.updatedAt)>Date.parse(remote.updatedAt)?local:remote;
-      return {...latest,events:merged,signatures:[...new Set([...(local.signatures||[]),...(remote.signatures||[])])],
-        prices:{...local.prices,...remote.prices},summary:ledgerModule.summarize(merged)};
-    }
-
     async function refreshLedger(){
       if(ledgerBusy)return;
       ledgerBusy=true;
       try{
-        ledgerModule=await import("./tools/pool-ledger.mjs?v=range20261211-1803");
-        try{
-          const response=await fetch(LEDGER_URL+"?v="+Math.floor(Date.now()/30000),{signal:AbortSignal.timeout(9000)});
-          if(response.ok)ledgerState=mergeLedgers(ledgerState,await response.json());
-        }catch(error){}
-        try{
-          ledgerState=await ledgerModule.scanLedger(ledgerState,solanaRpc,ledgerModule.hourlyPrices);
-          ledgerMessage="Histórico conferido na blockchain";
-        }catch(error){
-          ledgerMessage=ledgerState ? "Último histórico salvo · nova consulta em 30s" : "Histórico indisponível · nova consulta em 30s";
+        const remote=await poolApi("/api/ledger");
+        if(remote?.position!==POOL.position||!Array.isArray(remote.events)||!remote.summary)throw Error("Histórico inválido");
+        if(Date.parse(remote.updatedAt)>=Date.parse(ledgerState.updatedAt)&&remote.events.length>=ledgerState.events.length){
+          ledgerState=remote;
+          try{localStorage.setItem(LEDGER_KEY,JSON.stringify(ledgerState));}catch{}
         }
-        if(ledgerState){
-          ledgerState.summary=ledgerModule.summarize(ledgerState.events);
-          try{localStorage.setItem(LEDGER_KEY,JSON.stringify(ledgerState));}catch(error){}
-        }
-      }catch(error){ledgerMessage="Leitura automática indisponível · tentando novamente";}
+        ledgerMessage="Histórico conferido no servidor";
+      }catch{ledgerMessage=ledgerState?"Último histórico salvo · nova consulta em 30s":"Histórico indisponível · tentando novamente";}
       finally{
         ledgerBusy=false; addLedgerCosts(); renderCosts(true);
-        renderLedger();
-        renderFeeLots();
-        if ($("feeHistoryDialog").open) renderFeeHistory();
+        renderLedger();renderFeeLots();
+        if($("feeHistoryDialog").open)renderFeeHistory();
         if(state.candles.length)drawOverlay();
       }
     }
@@ -2397,7 +2251,7 @@ body.recovery-open>header{display:none}
       row.textContent = feeDate.format(event.time * 1000) + " · " + amount(event.sol) +
         " SOL + " + amount(event.btc) + " WBTC · " + valuation + " · ";
       const link = document.createElement("a");
-      link.href = "https://solscan.io/tx/" + event.signature;
+      privateReceipt(link,event.signature);
       link.target = "_blank";
       link.rel = "noopener noreferrer";
       link.textContent = "Transação";
@@ -2489,13 +2343,13 @@ body.recovery-open>header{display:none}
         const label = archivedFeeCollections.includes(entry) ? "REAPLICADA · ARQUIVO" : "COLETA REAPLICADA";
         reinvested.textContent = label + " · " + when + " JST · " + format(entry.feeSol) + " SOL + " + format(entry.feeWbtc) + " WBTC (" + usd(entry.feeUsd) + " estimados).";
         const receipt = document.createElement("a");
-        receipt.href = "https://solscan.io/tx/" + entry.signature;
-        receipt.textContent = " Ver coleta";
+        privateReceipt(receipt,entry.signature);
+        receipt.textContent = " Registro da coleta";
         reinvested.append(receipt);
         totals.append(reinvested);
       }
       const migrationLink=document.createElement("a");
-      migrationLink.href="https://solscan.io/tx/4BguGzaqYawum8mv7JrGHu23SGJfJhHXLHpvLsJh2vJ9SwT9YcUmL48JmRqE4keagpDUY2wcH1JugTayschnQHae";
+      privateReceipt(migrationLink,"ref_8217841f3480e28f371135c28bea91c65ba30824797923b92c3e25041f9f5169");
       migrationLink.target="_blank";
       migrationLink.rel="noopener noreferrer";
       migrationLink.textContent="Migração de carteira · transferência interna de 65,56 SOL";
@@ -2525,8 +2379,8 @@ body.recovery-open>header{display:none}
         description.textContent=(opening ? "Montagem inicial" : externalDepositSignatures.has(event.signature) && event.kind === "deposit" ? "Aporte externo" : names[event.kind])+" · "+new Date(event.time*1000).toLocaleString("pt-BR",{timeZone:"Asia/Tokyo"})+" JST";
         detail.textContent=event.sol.toLocaleString("pt-BR",{maximumFractionDigits:9})+" SOL + "+event.btc.toLocaleString("pt-BR",{maximumFractionDigits:8})+" WBTC"+
           (Number.isFinite(event.usd)?" · ≈ "+usd(event.usd):opening?"":" · USD pendente")+(Number.isFinite(event.transactionFeeSol)?" · rede "+event.transactionFeeSol+" SOL/tx":"");
-        link.href="https://solscan.io/tx/"+event.signature;
-        link.target="_blank";link.rel="noopener noreferrer";link.textContent="Ver transação";
+        privateReceipt(link,event.signature);
+        link.target="_blank";link.rel="noopener noreferrer";link.textContent="Registro da transação";
         item.append(description,detail,document.createElement("br"),link);
         events.append(item);
       }
@@ -2598,7 +2452,7 @@ body.recovery-open>header{display:none}
       return value * lot.liquidityRaw / Math.max(currentRaw || referenceRaw, externalLots.reduce((sum, entry) => sum + entry.liquidityRaw, 0));
     }
 
-    const archivedFeeDeposits = [{"time": 1796337364, "signature": "4sakzqSYraxBrPZLCpLNKL3Bh1BRZNdTKvFfGKGZoEV3MZdEW2ZzaUXME3EBjCiGyKMoevTsdX3TvZfC8uJd5EF3", "sol": 0.013932487, "btc": 0.00016869, "usd": 10.01848553415}, {"time": 1796337380, "signature": "3fYUkZbNp68DdyaiASfciRFYg2xgkwyK1Avt1tNrba57ZAfJSDeE9fd17DmPJszAvRY5HfEAR3gajUDy9Pp5FLPE", "sol": 0.013523299, "btc": 0.00016527, "usd": 9.80653311495},{"kind":"deposit","slot":479774428,"time":1796900314,"sol":0.539408601,"btc":0.00019529,"usd":41.42,"signature":"3LyWwxmBbPVfF8ZDV82csY87Xvn71EeQgVoNWjDSy7i15vyQBTBxjrNG3nJAKp33Uimba1D8igLNjbHBqa9YQDoa","id":"3LyWwxmBbPVfF8ZDV82csY87Xvn71EeQgVoNWjDSy7i15vyQBTBxjrNG3nJAKp33Uimba1D8igLNjbHBqa9YQDoa","order":0},{"kind":"deposit","slot":479774558,"time":1796900342,"sol":0.000810383,"btc":2.9e-7,"usd":0.06206,"signature":"3Fi6zipQqFhgRhj9AGZjHbSMtYmM95xkYdD87ATWu78yKST86je9UHxP9vsPvVcpuZXhkD5V9Fnny7bpWt53m9vY","id":"3Fi6zipQqFhgRhj9AGZjHbSMtYmM95xkYdD87ATWu78yKST86je9UHxP9vsPvVcpuZXhkD5V9Fnny7bpWt53m9vY","order":0},{"time":1796470021,"signature":"5vw8QaAkcQsjVGj5tuVbwgLQ4je9ofojyRfSTyCMZzzyQkn4tPdAhnvmo5cvxBb1NWgQeBT9JK7Gva5iimdxKMTE","sol":0.429965543,"btc":0.00058728,"usd":50.14053594754},{"time":1796470033,"signature":"eSsq5iSrbSc8iDAqyqMqZZJMjTEDM2gKJeBDMi5ArxkhDWUatEHjL4kzA1BfR325kC6RFV9xV4FEz9ZXq669mvc","sol":0.014858164,"btc":0.00002024,"usd":1.73030427992},{"time":1796509387,"signature":"3GzVvsQz9syiQiNJCcvAhuZY5kSwH4fpxLoUqdkUv7fWtKSk9V3suG5SXZeEonSVJd9UANczg8NfTzuE36QrJv1y","sol":0.086691984,"btc":0.00025707,"usd":16.159105232819996},{"time":1796549344,"signature":"5VkFpbCNaZzo1V7QGuZP3msycYNKvqE5ZhYkRnuhWBUVXQFp6buihDWGavoktWA9bsXSmGP2bo5XLHHvG2vuqdQf","sol":0.019380905,"btc":0.00017902,"usd":9.01058877875}];
+    const archivedFeeDeposits = [{"time": 1796337364, "signature": "ref_c698ef3a18ec326fc1130e0f16ceb3fff15e008a2720e3a63f9b65742bde8688", "sol": 0.013932487, "btc": 0.00016869, "usd": 10.01848553415}, {"time": 1796337380, "signature": "ref_a0f55a4634768bd38f552afd9994bab452b5cbf934be466a33d0bb47f74c30ac", "sol": 0.013523299, "btc": 0.00016527, "usd": 9.80653311495},{"kind":"deposit","slot":479774428,"time":1796900314,"sol":0.539408601,"btc":0.00019529,"usd":41.42,"signature":"ref_815f60be14172a415c243fb29cb68848c78a35ed154e889a74f18e8321891acc","id":"ref_815f60be14172a415c243fb29cb68848c78a35ed154e889a74f18e8321891acc","order":0},{"kind":"deposit","slot":479774558,"time":1796900342,"sol":0.000810383,"btc":2.9e-7,"usd":0.06206,"signature":"ref_48d8e4c6e88566691b168e2f546cf9c44716cc32d3b6974e8cb8bb6ccb5bef69","id":"ref_48d8e4c6e88566691b168e2f546cf9c44716cc32d3b6974e8cb8bb6ccb5bef69","order":0},{"time":1796470021,"signature":"ref_f79b32fcdadaf34a219fb82ea0fa902bccc95fcd2cd4ba7f1f716c6a5d651683","sol":0.429965543,"btc":0.00058728,"usd":50.14053594754},{"time":1796470033,"signature":"ref_c46f415f3191570b96dc3ee7271746b076c432da4470abb7a7829b9c0345656d","sol":0.014858164,"btc":0.00002024,"usd":1.73030427992},{"time":1796509387,"signature":"ref_5de66c07a943f7077136c9a6c83402c758973e78ce7ce31749273922e94c960e","sol":0.086691984,"btc":0.00025707,"usd":16.159105232819996},{"time":1796549344,"signature":"ref_a6357bbdddf863bae7693152334d827874e8cab498f151d3c9458ed3a5f6ee0a","sol":0.019380905,"btc":0.00017902,"usd":9.01058877875}];
 
     function feeReinvestmentLots(events) {
       const operations = [...events]
@@ -2640,12 +2494,12 @@ body.recovery-open>header{display:none}
     // Orca LiquidityIncreased/Decreased, em ordem de encerramento.
     // Preços de fechamento da hora UTC na Coinbase, apenas para dividir a migração.
     const rangeHistory = [
-      {"exit":"3w9Twj2FJXQWcaULcfKe87eCG21CvS9Bw4LFunE1VfxqC6GwB812HT88C1K7qWtJV1pV94W7xPCFMN3d77e8Br7p","raw":12756823622,"sol":0.0,"btc":0.08374041,"solUsd":67.62,"btcUsd":52733.76,"adds":{}},
-      {"exit":"3VFuSDvNH42wcGcFaiWU1spStaLGfZRcta4NrY2QSusSzs97MBM6i6QBSqhHKfhkZxXB7CzbL4pFVH4rgeKjHnCR","raw":12889718646,"sol":0.0,"btc":0.08496653,"solUsd":66.88,"btcUsd":51069.12,"adds":{"4sakzqSYraxBrPZLCpLNKL3Bh1BRZNdTKvFfGKGZoEV3MZdEW2ZzaUXME3EBjCiGyKMoevTsdX3TvZfC8uJd5EF3":28354193,"3fYUkZbNp68DdyaiASfciRFYg2xgkwyK1Avt1tNrba57ZAfJSDeE9fd17DmPJszAvRY5HfEAR3gajUDy9Pp5FLPE":27755209}},
-      {"exit":"5RzFdANPzpBZ8eCz7EifwDEEXQ4mRXzzvRBUEPYUwQGVJN4iWuctW19i8ShizgjZRyAMkq1JmDrRR4PCFFek1FpY","raw":15177869340,"sol":60.40733419,"btc":0.00712484,"solUsd":65.83,"btcUsd":51826.28,"adds":{"5hWmLsCzEMUVypU5ZeXQd5VEWXwHm9jTw59aGgNAGCwFxXRhwgSXZmY6t72TQ3M9e5MsgoCDEofHMgTsELPsPwkd":152305268}},
-      {"exit":"5pqhn1oQx8bfBpbk6w3rivHgXeUjJu1UF4KJqMHe1v6brXRBm3n53KuZT2UPMQLYdBnPr5W4ZGuq6XbFCLojF5H","raw":11038148715,"sol":10.207822646,"btc":0.0732909,"solUsd":59.92,"btcUsd":44936.11,"adds":{"5vw8QaAkcQsjVGj5tuVbwgLQ4je9ofojyRfSTyCMZzzyQkn4tPdAhnvmo5cvxBb1NWgQeBT9JK7Gva5iimdxKMTE":146202816,"eSsq5iSrbSc8iDAqyqMqZZJMjTEDM2gKJeBDMi5ArxkhDWUatEHjL4kzA1BfR325kC6RFV9xV4FEz9ZXq669mvc":5044721,"3GzVvsQz9syiQiNJCcvAhuZY5kSwH4fpxLoUqdkUv7fWtKSk9V3suG5SXZeEonSVJd9UANczg8NfTzuE36QrJv1y":47247168,"5VkFpbCNaZzo1V7QGuZP3msycYNKvqE5ZhYkRnuhWBUVXQFp6buihDWGavoktWA9bsXSmGP2bo5XLHHvG2vuqdQf":26020332}},
-      {"exit":"3E1vACYt73A4Y29qzEaEhNGxFvqsKeXGjNqUvNrXDYfuJq5N5RuaWcJensWt3DMSWq3WHVpUXCZfYjrUw3rpuPDA","raw":7689397318,"sol":38.650032935,"btc":0.03544624,"solUsd":60.68,"btcUsd":46017.09,"adds":{}},
-      {"exit":"53fkQeMEPq8TTNeGtGvt8rpked21BAHXGYhkmJj3KiyxmYxZ2ezuG5Fz2TqrQGBCtCJVpiZ2KDZm3EfCmoc7kAhu","raw":7075819136,"sol":58.996363001,"btc":0.01066263,"solUsd":57.29,"btcUsd":46825.98,"adds":{"3LyWwxmBbPVfF8ZDV82csY87Xvn71EeQgVoNWjDSy7i15vyQBTBxjrNG3nJAKp33Uimba1D8igLNjbHBqa9YQDoa":72984639,"3Fi6zipQqFhgRhj9AGZjHbSMtYmM95xkYdD87ATWu78yKST86je9UHxP9vsPvVcpuZXhkD5V9Fnny7bpWt53m9vY":109364}}
+      {"exit":"ref_fd62342804e3053a94703d1627bb78d6dcab722652397393ef8445f46e49613c","raw":12756823622,"sol":0.0,"btc":0.08374041,"solUsd":67.62,"btcUsd":52733.76,"adds":{}},
+      {"exit":"ref_6967f28e3b7b4879245b51033185964d75ffaa34e1a6e2b7ef721b661b9d2bbc","raw":12889718646,"sol":0.0,"btc":0.08496653,"solUsd":66.88,"btcUsd":51069.12,"adds":{"ref_c698ef3a18ec326fc1130e0f16ceb3fff15e008a2720e3a63f9b65742bde8688":28354193,"ref_a0f55a4634768bd38f552afd9994bab452b5cbf934be466a33d0bb47f74c30ac":27755209}},
+      {"exit":"ref_2a0448b00f1ca7b30bb5b2b82a625a4223fcb966fe5b6c5f3ea27a8288e2bcb0","raw":15177869340,"sol":60.40733419,"btc":0.00712484,"solUsd":65.83,"btcUsd":51826.28,"adds":{"ref_8db6f4af1f3f4f69aca820a8a82570f1040f44c4f42423e9cf4f0688ba9a027b":152305268}},
+      {"exit":"ref_b866ce95f9eaa2f87c697a22a02622e576955703348a415f1df1cd69aab39a1d","raw":11038148715,"sol":10.207822646,"btc":0.0732909,"solUsd":59.92,"btcUsd":44936.11,"adds":{"ref_f79b32fcdadaf34a219fb82ea0fa902bccc95fcd2cd4ba7f1f716c6a5d651683":146202816,"ref_c46f415f3191570b96dc3ee7271746b076c432da4470abb7a7829b9c0345656d":5044721,"ref_5de66c07a943f7077136c9a6c83402c758973e78ce7ce31749273922e94c960e":47247168,"ref_a6357bbdddf863bae7693152334d827874e8cab498f151d3c9458ed3a5f6ee0a":26020332}},
+      {"exit":"ref_a5a1dc5bea65503785c692bc4015abd44bcf4b3b632215bcdce71e968cc8fd7c","raw":7689397318,"sol":38.650032935,"btc":0.03544624,"solUsd":60.68,"btcUsd":46017.09,"adds":{}},
+      {"exit":"ref_f621b7984ceebbfe227c43c147e7be40d9f364c62dd2a73d30977d4f50b8d7e2","raw":7075819136,"sol":58.996363001,"btc":0.01066263,"solUsd":57.29,"btcUsd":46825.98,"adds":{"ref_815f60be14172a415c243fb29cb68848c78a35ed154e889a74f18e8321891acc":72984639,"ref_48d8e4c6e88566691b168e2f546cf9c44716cc32d3b6974e8cb8bb6ccb5bef69":109364}}
     ];
     const migratedLots = priorReinvestments.map(entry => ({...entry, archived:true,
       deposits:archivedFeeDeposits.filter(d => d.time >= entry.time && d.time-entry.time <= 120)}));
@@ -2676,7 +2530,7 @@ body.recovery-open>header{display:none}
     const archivedUnits = migratedUnits();
 
 
-    const feeMigrationOpeningDates = {"78Mx8Gq5tNfzYVUGUpxJSdWF7eRwVVv6hsHdJArgwtw2":1796319611,"Cpm1tBQftghkhNA2FpEh4MB7fLensxgxoM4qopVAhugx":1796371445,"7Qfm87VYruLmnnFQ6xUn7M6Ba7r31paBABaPbX3wpUEj":1796391258,"9c3AdwdVuuYao853L5dy3P3kpRQNdgWgUR7LuQ4BRYG4":1796557831,"3eqeZtxh8XYKWmQTTfN3Jr1A7DLmktoVbrVhcsrrXVNM":1796565059,"3fb8PbNf6ugC2PcVYjuZXjXJqWtQfdcTQagYM3aiSUFy":1796979772};
+    const feeMigrationOpeningDates = {"ref_92d4ecdd74ea192efa087b6550283de68e898314e056b8b91a5e9a840135e8c6":1796319611,"ref_93daed4c089793f4b0427e411307955c088711128b087dfe8da8795fc03ed5bd":1796371445,"ref_3f71fb3815d71c1b5e4703b851185aedea6e1e2e12ca836a6515000b9151a18b":1796391258,"ref_cfd6854c83cccda4618a2afab9eca8b5c339a7c4098cf8fa8c34b6903f6c534a":1796557831,"ref_6ff91d85bed9c4474c5d67b468ec458e3e6883227aa5ac4ed74a03d4d7ea7a50":1796565059,"ref_1e0e1a58aa457ebcfff581b5529798ea95561bc2e9623e2da036ed94ccea21fb":1796979772};
     const feeDateShort = new Intl.DateTimeFormat("pt-BR",{timeZone:"Asia/Tokyo",day:"2-digit",month:"2-digit"});
     const feeDateFull = new Intl.DateTimeFormat("pt-BR",{timeZone:"Asia/Tokyo",dateStyle:"short",timeStyle:"short"});
     function createCompactFeeCard(lot, base, value, withdrawnLater) {
@@ -3114,8 +2968,6 @@ body.recovery-open>header{display:none}
 
     // Recovery: separate market-price benchmarks from position break-even.
     const recOpening={time:1796276412,btc:57500,sol:68.5,approx:true};
-    const recSig="mLrHVXL73UKqxNkrrvTQBmLU1skTydo7f31ri8ZmB4XCNxLQdLmcDqJTXmHGU5L3Y2MhFEn5Ug793T89s9Un6YV";
-    const recWbtc="3NZ9JMVBmGAqocybic2c7LQCJScmgsAZ6vQqTDzcqmJh",recWsol="So11111111111111111111111111111111111111112";
     let recEntry={...recOpening};
     const recText=(id,val)=>{$(id).textContent=val;};
     const recUsd=n=>Number.isFinite(n)?usd(n):"—";
@@ -3218,65 +3070,16 @@ body.recovery-open>header{display:none}
     $("overviewTab").addEventListener("click",()=>recSwitch(false));
     $("recTab").addEventListener("click",()=>recSwitch(true));
     $("fedTab").addEventListener("click",()=>recSwitch("fed"));
-    // Confirm the original swap's relative execution price from owner-level SPL token transfers.
-    function recSwapRatio(tx,owner){
-      if(!tx?.meta||tx.meta.err||!(/swap|route/i.test((tx.meta.logMessages||[]).join(" "))))return null;
-      const keys=tx.transaction.message.accountKeys.map(k=>typeof k==="string"?k:k.pubkey);
-      const instructions=[...tx.transaction.message.instructions,...(tx.meta.innerInstructions||[]).flatMap(i=>i.instructions)];
-      const accounts=new Map();
-      for(const balance of [...(tx.meta.preTokenBalances||[]),...(tx.meta.postTokenBalances||[])])accounts.set(keys[balance.accountIndex],{mint:balance.mint,owner:balance.owner});
-      for(const ix of instructions){
-        const p=ix.parsed;if(!p||!/^initializeAccount/.test(p.type))continue;
-        const info=p.info;if(info.account&&info.mint&&info.owner)accounts.set(info.account,{mint:info.mint,owner:info.owner});
-      }
-      const totals=new Map([[recWsol,0],[recWbtc,0]]);
-      for(const ix of instructions){
-        const p=ix.parsed;if(!p||!["transfer","transferChecked"].includes(p.type))continue;
-        const x=p.info,src=accounts.get(x.source),dst=accounts.get(x.destination),mint=x.mint||src?.mint||dst?.mint;
-        if(!totals.has(mint))continue;
-        const amount=Number(x.tokenAmount?.amount??x.amount)/(mint===recWsol?1e9:1e8);
-        if(!Number.isFinite(amount))continue;
-        totals.set(mint,totals.get(mint)+amount*((dst?.owner===owner?1:0)-(src?.owner===owner?1:0)));
-      }
-      const sol=totals.get(recWsol),btc=totals.get(recWbtc);
-      return sol<0&&btc>0?{sol:-sol,btc,ratio:-sol/btc}:null;
-    }
-    async function recMinute(symbol,time){
-      const bucket=Math.floor(time/60)*60;
-      const start=new Date(bucket*1000).toISOString(),end=new Date((bucket+60)*1000).toISOString();
-      const url="https://api.exchange.coinbase.com/products/"+symbol+"-USD/candles?granularity=60&start="+encodeURIComponent(start)+"&end="+encodeURIComponent(end);
-      const response=await fetch(url,{signal:AbortSignal.timeout(7000)});
-      if(!response.ok)throw Error("Preço histórico indisponível");
-      const rows=await response.json(),row=rows.find(r=>r[0]===bucket);
-      if(!(Number(row?.[4])>0))throw Error("Vela de 1 min indisponível");
-      return Number(row[4]);
-    }
     $("recVerify").addEventListener("click",async()=>{
-      const button=$("recVerify"),status=$("recVerifyStatus");
-      button.disabled=true;status.textContent="Consultando o primeiro depósito e os swaps anteriores…";
-      let time=recOpening.time,swap=null,sig="";
+      const button=$("recVerify"),status=$("recVerifyStatus");button.disabled=true;
+      status.textContent="Consultando o primeiro depósito e os swaps anteriores…";
       try{
-        const tx=await solanaRpc("getTransaction",[recSig,{encoding:"jsonParsed",commitment:"finalized",maxSupportedTransactionVersion:0}]);
-        if(tx?.meta&&!tx.meta.err&&tx.blockTime){
-          time=tx.blockTime;const owner=tx.transaction.message.accountKeys[0]?.pubkey;
-          swap=recSwapRatio(tx,owner);if(swap)sig=recSig;
-          if(!swap&&owner){
-            const history=await solanaRpc("getSignaturesForAddress",[owner,{before:recSig,limit:15,commitment:"finalized"}]);
-            for(const row of (history||[]).filter(r=>!r.err&&r.blockTime>=time-900&&r.blockTime<=time)){
-              const old=await solanaRpc("getTransaction",[row.signature,{encoding:"jsonParsed",commitment:"finalized",maxSupportedTransactionVersion:0}]);
-              const candidate=recSwapRatio(old,owner);
-              if(candidate){swap=candidate;sig=row.signature;time=old.blockTime||time;break;}
-            }
-          }
-        }
-      }catch(error){}
-      try{
-        const [btc,sol]=await Promise.all([recMinute("BTC",time),recMinute("SOL",time)]);
-        recEntry={btc,sol,time,approx:false};
-      }catch(error){recEntry={...recOpening};}
-      status.replaceChildren(document.createTextNode((swap?"Swap SOL→WBTC encontrado: "+swap.sol.toFixed(6)+" SOL → "+swap.btc.toFixed(8)+" WBTC · "+swap.ratio.toFixed(4)+" SOL/WBTC. ":"Swap original não confirmado pela RPC; não inventamos a razão executada. ")+(recEntry.approx?"Mantidas as referências USD aproximadas.":"Cotações USD: fechamento do minuto "+new Date(time*1000).toLocaleTimeString("pt-BR",{timeZone:"Asia/Tokyo",hour:"2-digit",minute:"2-digit"})+" JST. Não é preço de execução em USD.")));
-      if(sig){const a=document.createElement("a");a.href="https://solscan.io/tx/"+sig;a.target="_blank";a.rel="noopener";a.className="rec-chain-button";a.textContent="Ver swap na blockchain ↗";status.append(a);}
-      button.disabled=false;renderRecovery();
+        const result=await poolApi("/api/recovery",60000),swap=result.swap;
+        recEntry=result.entry||{...recOpening};
+        const time=recEntry.time;
+        status.textContent=(swap?"Swap SOL→WBTC encontrado: "+swap.sol.toFixed(6)+" SOL → "+swap.btc.toFixed(8)+" WBTC · "+swap.ratio.toFixed(4)+" SOL/WBTC. ":"Swap original não confirmado pela consulta; não inventamos a razão executada. ")+(recEntry.approx?"Mantidas as referências USD aproximadas.":"Cotações USD: fechamento do minuto "+new Date(time*1000).toLocaleTimeString("pt-BR",{timeZone:"Asia/Tokyo",hour:"2-digit",minute:"2-digit"})+" JST. Não é preço de execução em USD.");
+      }catch{status.textContent="Consulta temporariamente indisponível. Mantida a leitura anterior.";}
+      finally{button.disabled=false;renderRecovery();}
     });
 
     function updatePoolCard() {
@@ -3536,13 +3339,12 @@ body.recovery-open>header{display:none}
       saveState();
     }
     // Histórico cumulativo de meta.fee em lamports. Ao trocar de faixa ou atualizar o painel, preservar todas as assinaturas anteriores.
-    const networkSeeds = [["mLrHVXL73UKqxNkrrvTQBmLU1skTydo7f31ri8ZmB4XCNxLQdLmcDqJTXmHGU5L3Y2MhFEn5Ug793T89s9Un6YV",1796276412,23972,"deposit","78Mx8Gq5tNfzYVUGUpxJSdWF7eRwVVv6hsHdJArgwtw2"],["oUzygXsCtaP4UJe2Hokk2sCP1EURPDHm3dzwpsxf9W8qXVWZAzj2tZvZkt4d7NnBMNeG7vHy2sUHExqYTq9PS7x",1796276429,22473,"deposit","78Mx8Gq5tNfzYVUGUpxJSdWF7eRwVVv6hsHdJArgwtw2"],["3NbnReTmLhDVLcnnDEJUuT7vNxgvQ3HBEkmquWbEB8qDdoL7PpPEH9E3ZV6tynCVz3X1QoDq799XCFyWTfMDjBwQ",1796276541,17017,"deposit","78Mx8Gq5tNfzYVUGUpxJSdWF7eRwVVv6hsHdJArgwtw2"],["3jRa1zvZ4fAQPUTBoTf4HJ1L7EiWhkayQ8tujXmvZjmQLNdkSxn3s9seJGamdynoUF1wkooQVvgHdQZ3pLi3N1Wv",1796276605,24995,"deposit","78Mx8Gq5tNfzYVUGUpxJSdWF7eRwVVv6hsHdJArgwtw2"],["3w9Twj2FJXQWcaULcfKe87eCG21CvS9Bw4LFunE1VfxqC6GwB812HT88C1K7qWtJV1pV94W7xPCFMN3d77e8Br7p",1796319440,11927,"deposit","78Mx8Gq5tNfzYVUGUpxJSdWF7eRwVVv6hsHdJArgwtw2"],["3eHEWyECdz763RynU8ZKYRuBQNAo1vYQHcbAr2tiQCdzoehcPAR28QKH62hA4LyWLj56iS5PeGNgRkH3JhAYRHTM",1796319611,445010,"deposit","Cpm1tBQftghkhNA2FpEh4MB7fLensxgxoM4qopVAhugx"],["48HjrCkGt9tURTaPPYE76stXV5UGVSXmHnHZQPQS3h8yDpb2aEkg5UXsUgSN1QmzSRox9ZGaNshD8YK766zoVGw9",1796319641,16621,"deposit","Cpm1tBQftghkhNA2FpEh4MB7fLensxgxoM4qopVAhugx"],["3Kjp3aqemPkUsXPMbHawu2TY5AX8mag4Ncbm5tYYB6oTHMrDMgRYDCdVDz1P7tri3Lmcgf6qt1dzckS2zPuUxLCJ",1796337350,11000,"deposit","Cpm1tBQftghkhNA2FpEh4MB7fLensxgxoM4qopVAhugx"],["4sakzqSYraxBrPZLCpLNKL3Bh1BRZNdTKvFfGKGZoEV3MZdEW2ZzaUXME3EBjCiGyKMoevTsdX3TvZfC8uJd5EF3",1796337364,16000,"deposit","Cpm1tBQftghkhNA2FpEh4MB7fLensxgxoM4qopVAhugx"],["3fYUkZbNp68DdyaiASfciRFYg2xgkwyK1Avt1tNrba57ZAfJSDeE9fd17DmPJszAvRY5HfEAR3gajUDy9Pp5FLPE",1796337380,20859,"deposit","Cpm1tBQftghkhNA2FpEh4MB7fLensxgxoM4qopVAhugx"],["3VFuSDvNH42wcGcFaiWU1spStaLGfZRcta4NrY2QSusSzs97MBM6i6QBSqhHKfhkZxXB7CzbL4pFVH4rgeKjHnCR",1796371401,69142,"deposit","Cpm1tBQftghkhNA2FpEh4MB7fLensxgxoM4qopVAhugx"],["32K17Pp1xWtTdT9Mahj3g1hwdYMyYYESqBsZfjYtPy4TiN2mc43EM6pLiYmmcikPfShdCBNRCdALbBE2W1X7EQEs",1796371445,27412,"deposit","7Qfm87VYruLmnnFQ6xUn7M6Ba7r31paBABaPbX3wpUEj"],["2QdfiRmzu73a2DrT15vzRu4xT8rSSYPYVw516JAhYkT3GQ5PBgbFYKMNMqrzt5eYt2hxsYTFJqWAL7bUbCusKMv4",1796371468,71115,"deposit","7Qfm87VYruLmnnFQ6xUn7M6Ba7r31paBABaPbX3wpUEj"],["fPF6K12tjsLmkUEh68psZSj51pkVoNcpZtWGNN2xA1bH5WxeU8HPg1UDn3uXrTvDSSGpRva2TNUj54GrTV7hA3x",1796371490,16000,"deposit","7Qfm87VYruLmnnFQ6xUn7M6Ba7r31paBABaPbX3wpUEj"],["4prL6rgxLLGnCpLcjX9iLragZX696NDcv5tAx4LtTW8sSJicwxZrLuKgDcyZSdcVTDD1RzmoG4yhjxsYMmg4zVCh",1796371515,11000,"deposit","7Qfm87VYruLmnnFQ6xUn7M6Ba7r31paBABaPbX3wpUEj"],["5hWmLsCzEMUVypU5ZeXQd5VEWXwHm9jTw59aGgNAGCwFxXRhwgSXZmY6t72TQ3M9e5MsgoCDEofHMgTsELPsPwkd",1796373339,19788,"deposit","7Qfm87VYruLmnnFQ6xUn7M6Ba7r31paBABaPbX3wpUEj"],["5RzFdANPzpBZ8eCz7EifwDEEXQ4mRXzzvRBUEPYUwQGVJN4iWuctW19i8ShizgjZRyAMkq1JmDrRR4PCFFek1FpY",1796391200,17161,"deposit","7Qfm87VYruLmnnFQ6xUn7M6Ba7r31paBABaPbX3wpUEj"],["3cKZzdRQeznzEgAZNfZYRXurEp4QuSGTs6cQPsjDqRaJcSectWuEb6KPTRDo4mMwgLLT3NbGyi7jntTP7mxVthZB",1796391258,27115,"deposit","9c3AdwdVuuYao853L5dy3P3kpRQNdgWgUR7LuQ4BRYG4"],["WVDUHHuv2sPVPjbFwKhEXdhUKkEZgdMtXciYMQz4RVb25gt5JATdyvR5jrfqMmNrPAiTz83eqgooeLMKwGi7U9G",1796391283,26277,"deposit","9c3AdwdVuuYao853L5dy3P3kpRQNdgWgUR7LuQ4BRYG4"],["kr6bVsa14HatQxUnTFTpT3d4AZA3WC4Jh2zd8adDTT12aseVaJk6KeDCTkDEW9F3RKXaycyWxJbQpL5DceHPypt",1796391329,11000,"deposit","9c3AdwdVuuYao853L5dy3P3kpRQNdgWgUR7LuQ4BRYG4"],["2Uj1ZQQE8XvkBWRSzQURVmVHNYfGktE842LxcPNz2fnH2wypB5ojfK2DpHATrDyvKq1Y4fLHK4wUbmr2aJpbtkWo",1796470003,11000,"fees","9c3AdwdVuuYao853L5dy3P3kpRQNdgWgUR7LuQ4BRYG4"],["5vw8QaAkcQsjVGj5tuVbwgLQ4je9ofojyRfSTyCMZzzyQkn4tPdAhnvmo5cvxBb1NWgQeBT9JK7Gva5iimdxKMTE",1796470021,11000,"deposit","9c3AdwdVuuYao853L5dy3P3kpRQNdgWgUR7LuQ4BRYG4"],["eSsq5iSrbSc8iDAqyqMqZZJMjTEDM2gKJeBDMi5ArxkhDWUatEHjL4kzA1BfR325kC6RFV9xV4FEz9ZXq669mvc",1796470033,16378,"deposit","9c3AdwdVuuYao853L5dy3P3kpRQNdgWgUR7LuQ4BRYG4"],["5momJAyAmrUriWda6Ri43yUsDVftdpfhpRdHQvwgHkA51s81VGxfh5S5vb1nXU6kvQStWirCRK6UZDnXNaJDS5Bk",1796509372,11000,"fees","9c3AdwdVuuYao853L5dy3P3kpRQNdgWgUR7LuQ4BRYG4"],["3GzVvsQz9syiQiNJCcvAhuZY5kSwH4fpxLoUqdkUv7fWtKSk9V3suG5SXZeEonSVJd9UANczg8NfTzuE36QrJv1y",1796509387,22164,"deposit","9c3AdwdVuuYao853L5dy3P3kpRQNdgWgUR7LuQ4BRYG4"],["wbh3Cgaxq7qkCbuNyycihevgG3Pf3e1RWEmgUuavhT9sLbfxtBWZ1YSdTjN92bJUhDdbz9GzgWo1cDsH8MhJPeb",1796549331,19714,"fees","9c3AdwdVuuYao853L5dy3P3kpRQNdgWgUR7LuQ4BRYG4"],["5VkFpbCNaZzo1V7QGuZP3msycYNKvqE5ZhYkRnuhWBUVXQFp6buihDWGavoktWA9bsXSmGP2bo5XLHHvG2vuqdQf",1796549344,71073,"deposit","9c3AdwdVuuYao853L5dy3P3kpRQNdgWgUR7LuQ4BRYG4"],["5pqhn1oQx8bfBpbk6w3rivHgXeUjJu1UF4KJqMHe1v6brXRBm3n53KuZT2UPMQLYdBnPr5W4ZGuq6XbFCLojF5H",1796557759,11000,"deposit","9c3AdwdVuuYao853L5dy3P3kpRQNdgWgUR7LuQ4BRYG4"],["5zQ92bPDM5RqQSZxLuHAJQBoCi5GMZMdhL6KFdpVxKwMSCJo9HtNemL7BYmPZPtFfxuamNYP7xTxUxuFugv5YuD2",1796557831,22379,"deposit","3eqeZtxh8XYKWmQTTfN3Jr1A7DLmktoVbrVhcsrrXVNM"],["2mukPHe1bic5hYRY579HPCqbhw5QB8mxmeLQZWy4c4g4roo25Wm1ryiVVWMZ1SvuiTQZfaPS7pWT7yearpTtsZcS",1796557853,20685,"deposit","3eqeZtxh8XYKWmQTTfN3Jr1A7DLmktoVbrVhcsrrXVNM"],["Refu6Zxp9tCDbijZoUGEH5ru86z7R2WcS9cxrXVpEuc731wu8x8Bxaq1Dp39oZW5B8o3BUiKNSX8foSTG1iivuH",1796557868,11008,"deposit","3eqeZtxh8XYKWmQTTfN3Jr1A7DLmktoVbrVhcsrrXVNM"],["YswFedpEkhP9PfEqvaGV91wwfLLUs5V4wAaX3UMU7QnYeWJjJnSjP3r9auzSLosXbTxPa13ENZxGj6GwG1MyBXS",1796557915,11000,"deposit","3eqeZtxh8XYKWmQTTfN3Jr1A7DLmktoVbrVhcsrrXVNM"],["3E1vACYt73A4Y29qzEaEhNGxFvqsKeXGjNqUvNrXDYfuJq5N5RuaWcJensWt3DMSWq3WHVpUXCZfYjrUw3rpuPDA",1796564900,45126,"deposit","3eqeZtxh8XYKWmQTTfN3Jr1A7DLmktoVbrVhcsrrXVNM"],["4BguGzaqYawum8mv7JrGHu23SGJfJhHXLHpvLsJh2vJ9SwT9YcUmL48JmRqE4keagpDUY2wcH1JugTayschnQHae",1796564966,80000,"migration",""],["3QnU5xYWATvp5cMs83hK6wtVozBBhcyVLbD8EPmkKMbku5N1oGYFxe3cAATjXeU88YQFn3edqWFbEaKuvCsAVA6v",1796565059,23798,"deposit","3fb8PbNf6ugC2PcVYjuZXjXJqWtQfdcTQagYM3aiSUFy"],["ZRxh1ji3doXS51ojrUvUzGXoaeoHiZVVXgwM7quztXRq2CiKzh1tXh7iFFy5j5CENVM8NaaxZ19kbM1fmiBP49Q",1796565113,10000,"deposit","3fb8PbNf6ugC2PcVYjuZXjXJqWtQfdcTQagYM3aiSUFy"],["2Hr2Z6d7N297R5ba22yr7LSrEk9bU5oZXRouvphqgdejpxmKgbEEYux4Deok9aaZfgz4BwqqxzJvpjC7Sn8ZnBVb",1796565146,35405,"deposit","3fb8PbNf6ugC2PcVYjuZXjXJqWtQfdcTQagYM3aiSUFy"],["57Sn8mfYaXgnscGw62sxy5TVeQbRbYGQaBjcywdHSBtSrXhmQLQ1jxiAeJERHhjrqBgwh2bJxJeyAzywEK5GUEem",1796565174,30135,"deposit","3fb8PbNf6ugC2PcVYjuZXjXJqWtQfdcTQagYM3aiSUFy"],["35SyW9fvKMpBUqZ3YQcgBxxv9wBFCQiUSBTsv1uFVjp27gDNnkiHyMVFZPGAW3iq6712Bo4ctXnonJhiPiNMt77w",1796900229,33361,"deposit","3fb8PbNf6ugC2PcVYjuZXjXJqWtQfdcTQagYM3aiSUFy"],["3LyWwxmBbPVfF8ZDV82csY87Xvn71EeQgVoNWjDSy7i15vyQBTBxjrNG3nJAKp33Uimba1D8igLNjbHBqa9YQDoa",1796900314,10000,"deposit","3fb8PbNf6ugC2PcVYjuZXjXJqWtQfdcTQagYM3aiSUFy"],["3Fi6zipQqFhgRhj9AGZjHbSMtYmM95xkYdD87ATWu78yKST86je9UHxP9vsPvVcpuZXhkD5V9Fnny7bpWt53m9vY",1796900342,14491,"deposit","3fb8PbNf6ugC2PcVYjuZXjXJqWtQfdcTQagYM3aiSUFy"],["53fkQeMEPq8TTNeGtGvt8rpked21BAHXGYhkmJj3KiyxmYxZ2ezuG5Fz2TqrQGBCtCJVpiZ2KDZm3EfCmoc7kAhu",1796979732,11164,"deposit","3fb8PbNf6ugC2PcVYjuZXjXJqWtQfdcTQagYM3aiSUFy"],["dWw6MsYZLkVqGe6adJbczK5G5emwd9jgComXUVyjPqEZee99f2qXc4fQKdB8EX61skTTyMc6bTnnVyBfs39VEet",1796979772,27583,"deposit","aTXd8GgJ46ynKksj3xuv5jbiLunkddB6JgBnJw8oAaN"],["3h93RTTWmSgeNM48A27XE2gURk55ip3ZJ6zk4XyZFzb3s2Kw7HJFj2Q9hnqPBeQ2TqWXHU2P4XtgkNkyawBvUngP",1796979802,16271,"deposit","aTXd8GgJ46ynKksj3xuv5jbiLunkddB6JgBnJw8oAaN"],["4Tz95pXfaFRgn4nqvS969bNrhuwTk7ori71QjTVBkTcaNZ5hn2fFokDmvptgbYftNApYwjp5w4M8SuDycUG88bAH",1797123678,11268,"fees","aTXd8GgJ46ynKksj3xuv5jbiLunkddB6JgBnJw8oAaN"],["3utqK4mVB3CxFuCdfghmm3imUVS6HND7TSE1gkG9skVszhG4D2pSniPTe5jp9w46euKEn2fZuB7XLAHAPYKpwNMq",1797123699,16000,"reinvestSwap","aTXd8GgJ46ynKksj3xuv5jbiLunkddB6JgBnJw8oAaN"]];
-    const netKey = "poolNetwork.v1." + SOL_PURCHASE_AT;
+    const networkSeeds = [["ref_0b02827d40f619c6b362cd711340601658ec37275bb4e250b357b8623d75e48c",1796276412,23972,"deposit","ref_92d4ecdd74ea192efa087b6550283de68e898314e056b8b91a5e9a840135e8c6"],["ref_6c31f2703266ab4c6b42cd1cf2c18170403334ecaf2d0929d64c29e3d4a69ca4",1796276429,22473,"deposit","ref_92d4ecdd74ea192efa087b6550283de68e898314e056b8b91a5e9a840135e8c6"],["ref_388b2a5e3c7335367ef602796b2e77b5fd87cdfeaaecbcae547f99bb84dcee34",1796276541,17017,"deposit","ref_92d4ecdd74ea192efa087b6550283de68e898314e056b8b91a5e9a840135e8c6"],["ref_0f72e4abc5cdded502dc943b9676957ead6e07255e1c973fcc7c340f0dc266d7",1796276605,24995,"deposit","ref_92d4ecdd74ea192efa087b6550283de68e898314e056b8b91a5e9a840135e8c6"],["ref_fd62342804e3053a94703d1627bb78d6dcab722652397393ef8445f46e49613c",1796319440,11927,"deposit","ref_92d4ecdd74ea192efa087b6550283de68e898314e056b8b91a5e9a840135e8c6"],["ref_a877216c8a762126b3f4cf4c1da3d7a8c41b7adf80e10172186ad0abbe0d77f5",1796319611,445010,"deposit","ref_93daed4c089793f4b0427e411307955c088711128b087dfe8da8795fc03ed5bd"],["ref_86324edb5c130066349511da1f2d3df3e341d1546b0dc32bb7461a496ffbb221",1796319641,16621,"deposit","ref_93daed4c089793f4b0427e411307955c088711128b087dfe8da8795fc03ed5bd"],["ref_81c16086f234daa5f4867927a8f333d38f845363d04055ba6654061f5d33e228",1796337350,11000,"deposit","ref_93daed4c089793f4b0427e411307955c088711128b087dfe8da8795fc03ed5bd"],["ref_c698ef3a18ec326fc1130e0f16ceb3fff15e008a2720e3a63f9b65742bde8688",1796337364,16000,"deposit","ref_93daed4c089793f4b0427e411307955c088711128b087dfe8da8795fc03ed5bd"],["ref_a0f55a4634768bd38f552afd9994bab452b5cbf934be466a33d0bb47f74c30ac",1796337380,20859,"deposit","ref_93daed4c089793f4b0427e411307955c088711128b087dfe8da8795fc03ed5bd"],["ref_6967f28e3b7b4879245b51033185964d75ffaa34e1a6e2b7ef721b661b9d2bbc",1796371401,69142,"deposit","ref_93daed4c089793f4b0427e411307955c088711128b087dfe8da8795fc03ed5bd"],["ref_e95f7cc6e1b8410929de53afe2b1d0e4b77aa395db535c893d80582c9bf1e1c0",1796371445,27412,"deposit","ref_3f71fb3815d71c1b5e4703b851185aedea6e1e2e12ca836a6515000b9151a18b"],["ref_28fd91ca335a4b3e5a5e263962a5d30d0ff3e375e8de78af951b20769868cbcb",1796371468,71115,"deposit","ref_3f71fb3815d71c1b5e4703b851185aedea6e1e2e12ca836a6515000b9151a18b"],["ref_c9d665f6d7da698b1e4d79f8e3a0cd077ee4258780686674d57c19a0bd636a4a",1796371490,16000,"deposit","ref_3f71fb3815d71c1b5e4703b851185aedea6e1e2e12ca836a6515000b9151a18b"],["ref_686e33754af16575fbb3f6a46dbc958f40b039e096fb62c041dee2889c68c386",1796371515,11000,"deposit","ref_3f71fb3815d71c1b5e4703b851185aedea6e1e2e12ca836a6515000b9151a18b"],["ref_8db6f4af1f3f4f69aca820a8a82570f1040f44c4f42423e9cf4f0688ba9a027b",1796373339,19788,"deposit","ref_3f71fb3815d71c1b5e4703b851185aedea6e1e2e12ca836a6515000b9151a18b"],["ref_2a0448b00f1ca7b30bb5b2b82a625a4223fcb966fe5b6c5f3ea27a8288e2bcb0",1796391200,17161,"deposit","ref_3f71fb3815d71c1b5e4703b851185aedea6e1e2e12ca836a6515000b9151a18b"],["ref_a77a3de324e6c22894ef8ad94dc7e48f99fad3a6167adf59fb042d13bc2f9e5e",1796391258,27115,"deposit","ref_cfd6854c83cccda4618a2afab9eca8b5c339a7c4098cf8fa8c34b6903f6c534a"],["ref_1c3022f5bb947c5911e64cd2e31b3b7ef274dfdafaaa01f73b2dbed840367d96",1796391283,26277,"deposit","ref_cfd6854c83cccda4618a2afab9eca8b5c339a7c4098cf8fa8c34b6903f6c534a"],["ref_bcaa292a35150b54c4fd79af5d6bc0bf5550900b7000c8a956c113d4f7dce85c",1796391329,11000,"deposit","ref_cfd6854c83cccda4618a2afab9eca8b5c339a7c4098cf8fa8c34b6903f6c534a"],["ref_ed3faa2af12a5a6cdf09275bab5fe152000f67401334ee2101b12484ca1120ad",1796470003,11000,"fees","ref_cfd6854c83cccda4618a2afab9eca8b5c339a7c4098cf8fa8c34b6903f6c534a"],["ref_f79b32fcdadaf34a219fb82ea0fa902bccc95fcd2cd4ba7f1f716c6a5d651683",1796470021,11000,"deposit","ref_cfd6854c83cccda4618a2afab9eca8b5c339a7c4098cf8fa8c34b6903f6c534a"],["ref_c46f415f3191570b96dc3ee7271746b076c432da4470abb7a7829b9c0345656d",1796470033,16378,"deposit","ref_cfd6854c83cccda4618a2afab9eca8b5c339a7c4098cf8fa8c34b6903f6c534a"],["ref_3a6e1c527762bc75d80fc580d678b59cdd45cdbadb46c53518650f1eb4674986",1796509372,11000,"fees","ref_cfd6854c83cccda4618a2afab9eca8b5c339a7c4098cf8fa8c34b6903f6c534a"],["ref_5de66c07a943f7077136c9a6c83402c758973e78ce7ce31749273922e94c960e",1796509387,22164,"deposit","ref_cfd6854c83cccda4618a2afab9eca8b5c339a7c4098cf8fa8c34b6903f6c534a"],["ref_a29f6e81459df32edde3a40fe9b627c745c384be31d71d3673a02201e5423197",1796549331,19714,"fees","ref_cfd6854c83cccda4618a2afab9eca8b5c339a7c4098cf8fa8c34b6903f6c534a"],["ref_a6357bbdddf863bae7693152334d827874e8cab498f151d3c9458ed3a5f6ee0a",1796549344,71073,"deposit","ref_cfd6854c83cccda4618a2afab9eca8b5c339a7c4098cf8fa8c34b6903f6c534a"],["ref_b866ce95f9eaa2f87c697a22a02622e576955703348a415f1df1cd69aab39a1d",1796557759,11000,"deposit","ref_cfd6854c83cccda4618a2afab9eca8b5c339a7c4098cf8fa8c34b6903f6c534a"],["ref_7710934318b64dae9f2c705bf3b9f1ea2159da830a4a13bdfac091b689aeb509",1796557831,22379,"deposit","ref_6ff91d85bed9c4474c5d67b468ec458e3e6883227aa5ac4ed74a03d4d7ea7a50"],["ref_4000dbecef451508f0b944d557412d6f976bfdf20ccce8645bedc5f973bae2d8",1796557853,20685,"deposit","ref_6ff91d85bed9c4474c5d67b468ec458e3e6883227aa5ac4ed74a03d4d7ea7a50"],["ref_237a56a1a8174caaa36c81b6585ed82bc5ce465515b48fa0fce66b9da6bb90af",1796557868,11008,"deposit","ref_6ff91d85bed9c4474c5d67b468ec458e3e6883227aa5ac4ed74a03d4d7ea7a50"],["ref_de8e7d98e283fbc897ad1eba2ce9719ebe3072aa3a3878f6c297755a8dc34774",1796557915,11000,"deposit","ref_6ff91d85bed9c4474c5d67b468ec458e3e6883227aa5ac4ed74a03d4d7ea7a50"],["ref_a5a1dc5bea65503785c692bc4015abd44bcf4b3b632215bcdce71e968cc8fd7c",1796564900,45126,"deposit","ref_6ff91d85bed9c4474c5d67b468ec458e3e6883227aa5ac4ed74a03d4d7ea7a50"],["ref_8217841f3480e28f371135c28bea91c65ba30824797923b92c3e25041f9f5169",1796564966,80000,"migration",""],["ref_fb4b5c7ccdde452a068bc2d02e199c5ef307a74a454a6567e68fea5355059c8b",1796565059,23798,"deposit","ref_1e0e1a58aa457ebcfff581b5529798ea95561bc2e9623e2da036ed94ccea21fb"],["ref_32ac2565b1dc1f2c179f760a10b0eb74939ffcf8f55c90a0ea1b7ecdbb905f96",1796565113,10000,"deposit","ref_1e0e1a58aa457ebcfff581b5529798ea95561bc2e9623e2da036ed94ccea21fb"],["ref_4c25240a34e643cc5c61cc848984511a4b702ecdb66e7cfbaf2ac2b8cf420ed4",1796565146,35405,"deposit","ref_1e0e1a58aa457ebcfff581b5529798ea95561bc2e9623e2da036ed94ccea21fb"],["ref_eeebdf59391cd13813bf67f831570120ccf80809f7dd700ab2d8a0ad5aa76fbb",1796565174,30135,"deposit","ref_1e0e1a58aa457ebcfff581b5529798ea95561bc2e9623e2da036ed94ccea21fb"],["ref_e6e9385084a7f7d19fe44f4212adaa6dff51d1af81e822dde4e4f282139c30a8",1796900229,33361,"deposit","ref_1e0e1a58aa457ebcfff581b5529798ea95561bc2e9623e2da036ed94ccea21fb"],["ref_815f60be14172a415c243fb29cb68848c78a35ed154e889a74f18e8321891acc",1796900314,10000,"deposit","ref_1e0e1a58aa457ebcfff581b5529798ea95561bc2e9623e2da036ed94ccea21fb"],["ref_48d8e4c6e88566691b168e2f546cf9c44716cc32d3b6974e8cb8bb6ccb5bef69",1796900342,14491,"deposit","ref_1e0e1a58aa457ebcfff581b5529798ea95561bc2e9623e2da036ed94ccea21fb"],["ref_f621b7984ceebbfe227c43c147e7be40d9f364c62dd2a73d30977d4f50b8d7e2",1796979732,11164,"deposit","ref_1e0e1a58aa457ebcfff581b5529798ea95561bc2e9623e2da036ed94ccea21fb"],["ref_b8409fc66b008e2770de3a8a7c6be5be0cd661b585411839c35b0c668ee77035",1796979772,27583,"deposit","ref_d9229bbe7941c4a1107d203ab0ada2f2cc097d2b0eeb1ae259c161cc842c2fe7"],["ref_ac50f7043fd1cb36f894c9ce67c1e8a67bd1ad58167d41744449b3ac2976ac1b",1796979802,16271,"deposit","ref_d9229bbe7941c4a1107d203ab0ada2f2cc097d2b0eeb1ae259c161cc842c2fe7"],["ref_057a6d95b22d925ad162e28dfc7f8c5069c53257f3a36756475e958c8fe5d23d",1797123678,11268,"fees","ref_d9229bbe7941c4a1107d203ab0ada2f2cc097d2b0eeb1ae259c161cc842c2fe7"],["ref_7ec3715e0d0ff2421be288bfeee5fcd3fb6b01901d21b0e7ed862e232ef111ef",1797123699,16000,"reinvestSwap","ref_d9229bbe7941c4a1107d203ab0ada2f2cc097d2b0eeb1ae259c161cc842c2fe7"]];
+    const netKey = "poolNetwork.private.v2." + SOL_PURCHASE_AT;
     const netRows = new Map();
     const netStart = SOL_PURCHASE_AT / 1000;
     const netPositions = [...new Set(networkSeeds.map(r=>r[4]).filter(Boolean).concat(POOL.position))];
-    const netPayers = new Map();
-    const netValid = s => /^[1-9A-HJ-NP-Za-km-z]{80,90}$/.test(s);
+    const netValid = s => /^(ref_|local_)[0-9a-f]{64}$/.test(s);
     function registerCost(sig,time,label,fee=null,position="",candidate=false){
       if(!netValid(sig)||!(time>=netStart))return;
       const old=netRows.get(sig);
@@ -3568,7 +3370,6 @@ body.recovery-open>header{display:none}
         registerCost(row.sig,row.time,row.label,row.fee,row.position,row.candidate);
         if(row.accepted && netRows.get(row.sig)?.candidate)netRows.get(row.sig).accepted=true;
       }
-      for(const [pos,payer] of saved.payers||[])if(netPositions.includes(pos))netPayers.set(pos,payer);
     }catch{}
     for(const [sig,time,fee,kind,pos] of networkSeeds)
       registerCost(sig,time,({fees:"Coleta",migration:"Migração de carteira",reinvestSwap:"Reaplicação com swap"})[kind] || "Montagem / liquidez",fee,pos);
@@ -3578,7 +3379,27 @@ body.recovery-open>header{display:none}
     for(const e of externalLots)if(netRows.has(e.signature))netRows.get(e.signature).label="Aporte";
     addLedgerCosts();
     function saveCosts(){
-      try{localStorage.setItem(netKey,JSON.stringify({rows:[...netRows.values()],payers:[...netPayers]}));}catch{}
+      try{localStorage.setItem(netKey,JSON.stringify({rows:[...netRows.values()]}));}catch{}
+    }
+    // Preserve the user's existing local cost review without sending raw receipts
+    // to the new API or keeping them in the replacement cache.
+    function sameLocalCost(a,b){return a.time===b.time&&a.fee===b.fee&&a.label===b.label&&!!a.candidate===!!b.candidate;}
+    async function migrateLocalCosts(){
+      try{
+        const oldKey="poolNetwork.v1."+SOL_PURCHASE_AT;
+        const old=JSON.parse(localStorage.getItem(oldKey)||"null");
+        if(!old?.rows||!Array.isArray(old.rows))return;
+        for(const r of old.rows){
+          const existing=[...netRows.values()].find(x=>sameLocalCost(x,r));
+          if(existing){if(r.accepted&&existing.candidate)existing.accepted=true;continue;}
+          if(typeof r.sig!=="string")continue;
+          const bytes=await crypto.subtle.digest("SHA-256",new TextEncoder().encode(r.sig));
+          const ref="local_"+Array.from(new Uint8Array(bytes),x=>x.toString(16).padStart(2,"0")).join("");
+          registerCost(ref,r.time,r.label,r.fee,"",r.candidate);
+          if(r.accepted&&netRows.get(ref)?.candidate)netRows.get(ref).accepted=true;
+        }
+        saveCosts();localStorage.removeItem(oldKey);renderCosts(true);
+      }catch{}
     }
     const netIncluded=r=>!r.candidate||r.accepted;
     function networkMoney(lamports){
@@ -3614,7 +3435,7 @@ body.recovery-open>header{display:none}
       for(const r of all.sort((a,b)=>Number(b.candidate)-Number(a.candidate)||b.time-a.time)){
         const line=document.createElement("div"),link=document.createElement("a");
         line.className="ledger-event";
-        link.href="https://solscan.io/tx/"+r.sig;link.target="_blank";link.rel="noopener noreferrer";
+        privateReceipt(link,r.sig);link.target="_blank";link.rel="noopener noreferrer";
         link.textContent=new Date(r.time*1000).toLocaleString("pt-BR",{timeZone:"Asia/Tokyo",dateStyle:"short",timeStyle:"short"})+" JST · "+r.label;
         line.append(link,document.createElement("br"),r.fee===null?"Tarifa pendente":(r.fee/1e9).toFixed(9)+" SOL");
         if(r.candidate){
@@ -3627,84 +3448,29 @@ body.recovery-open>header{display:none}
       }
       $("netReceipts").replaceChildren(fragment);
     }
-    const netSleep=()=>new Promise(resolve=>setTimeout(resolve,450));
-    async function netTx(sig){
-      await netSleep();
-      const tx=await solanaRpc("getTransaction",[sig,{encoding:"jsonParsed",commitment:"finalized",maxSupportedTransactionVersion:0}]);
-      if(!tx?.meta||!Number.isSafeInteger(tx.meta.fee)||tx.transaction.signatures[0]!==sig)return null;
-      return tx;
-    }
     async function scanCosts(knownOnly=false){
-      const button=$("netScan"),status=$("netStatus");
-      if(button.disabled)return;
-      button.disabled=true;
-      let failures=0;
-      const read=async(sig)=>{
-        try{return await netTx(sig);}catch{failures++;return null;}
-      };
+      const button=$("netScan"),status=$("netStatus");if(button.disabled)return;
+      button.disabled=true;status.textContent="Conferindo comprovantes da pool no servidor…";
       try{
-        addLedgerCosts();
-        for(const row of [...netRows.values()].filter(r=>r.fee===null)){
-          status.textContent="Conferindo comprovantes da pool…";
-          const tx=await read(row.sig);
-          if(tx){row.fee=tx.meta.fee;row.time=tx.blockTime||row.time;saveCosts();renderCosts(true);}
-          if(failures>=3)return;
+        const result=await poolApi(knownOnly?"/api/costs-known":"/api/costs",90000);
+        for(const r of result.rows||[]){
+          const migrated=[...netRows.values()].find(x=>x.sig.startsWith("local_")&&sameLocalCost(x,r));
+          const old=netRows.get(r.sig)||migrated;
+          const saved=old?.accepted;
+          if(migrated)netRows.delete(migrated.sig);
+          registerCost(r.sig,r.time,old&&!old.candidate&&r.candidate?old.label:r.label,r.fee,r.position,r.candidate);
+          if(saved&&netRows.get(r.sig)?.candidate)netRows.get(r.sig).accepted=true;
         }
-        if(knownOnly)return;
-        const history=async(address,limit=100)=>{
-          await netSleep();
-          try{return await solanaRpc("getSignaturesForAddress",[address,{limit,commitment:"finalized"}]);}
-          catch{failures++;return [];}
-        };
-        const payerOf=tx=>tx?.transaction.message.accountKeys[0]?.pubkey;
-        for(const [index,pos] of netPositions.entries()){
-          status.textContent="Verificando posição "+(index+1)+" de "+netPositions.length+"…";
-          const sample=networkSeeds.find(r=>r[4]===pos);
-          if(!netPayers.has(pos)&&sample){
-            const payer=payerOf(await read(sample[0]));
-            if(payer)netPayers.set(pos,payer);
-          }
-          if(failures>=3)return;
-          for(const item of await history(pos)){
-            if(!item.blockTime||item.blockTime<netStart||netRows.has(item.signature))continue;
-            const tx=await read(item.signature);
-            if(!tx||!payerOf(tx)||payerOf(tx)!==netPayers.get(pos))continue;
-            const logs=tx.meta.logMessages?.join(" ")||"";
-            const label=tx.meta.err?"Tentativa falha":/ClosePosition|DecreaseLiquidity/.test(logs)?"Retirada / faixa":/IncreaseLiquidity|OpenPosition/.test(logs)?"Montagem / liquidez":/CollectFees/.test(logs)?"Coleta":"Outra operação";
-            registerCost(item.signature,item.blockTime,label,tx.meta.fee,pos,label==="Outra operação");
-            if(failures>=3)return;
-          }
-          saveCosts();renderCosts(true);
-        }
-        status.textContent="Buscando swaps próximos às movimentações…";
-        for(const payer of new Set(netPayers.values())){
-          const times=[...netRows.values()].filter(r=>!r.candidate&&netPayers.get(r.position)===payer).map(r=>r.time);
-          const seen=new Set();
-          for(const item of await history(payer,500)){
-            if(netRows.has(item.signature)||seen.has(item.signature)||item.blockTime<netStart||
-               !times.some(time=>Math.abs(time-item.blockTime)<=1800))continue;
-            seen.add(item.signature);
-            const tx=await read(item.signature);
-            if(failures>=3)return;
-            if(!tx||payerOf(tx)!==payer)continue;
-            const logs=tx.meta.logMessages?.join(" ")||"";
-            const wbtc=[...(tx.meta.preTokenBalances||[]),...(tx.meta.postTokenBalances||[])].some(b=>b.mint==="3NZ9JMVBmGAqocybic2c7LQCJScmgsAZ6vQqTDzcqmJh");
-            if(!wbtc&&!/swap|route/i.test(logs))continue;
-            registerCost(item.signature,item.blockTime,(/swap|route/i.test(logs)?"Possível swap":"Movimento WBTC")+(tx.meta.err?" (falhou)":""),tx.meta.fee,"",true);
-          }
-        }
-      }catch{failures++;}
-      finally{
-        saveCosts();renderCosts(true);button.disabled=false;
-        status.textContent=knownOnly?"Use a busca para conferir outras operações e swaps.":failures?"Consulta incompleta. Mantivemos os comprovantes disponíveis.":"Busca encerrada. Confira os candidatos antes de incluir.";
-      }
+        status.textContent=knownOnly?"Use a busca para conferir outras operações e swaps.":result.complete?"Busca encerrada. Confira os candidatos antes de incluir.":"Consulta parcial. Mantivemos os comprovantes disponíveis; tente novamente.";
+      }catch{status.textContent="Consulta incompleta. Mantivemos os comprovantes disponíveis.";}
+      finally{saveCosts();renderCosts(true);button.disabled=false;}
     }
     $("netButton").onclick=()=>{$("networkDialog").showModal();renderCosts(true);};
     $("netScan").onclick=()=>scanCosts(false);
     setTimeout(()=>{
       if(!document.hidden && [...netRows.values()].some(r=>r.fee===null) && !$("networkDialog").open)scanCosts(true);
     },6000);
-    renderCosts();
+    renderCosts();migrateLocalCosts();
 
     $("ledgerClose").addEventListener("click",()=>$("ledgerDialog").close());
     refreshLedger();
@@ -3832,14 +3598,14 @@ document.addEventListener('visibilitychange',()=>{if(document.visibilityState===
 })();
 </script>
 <script type="module">
-import {mergeRangeLogs,rangeRows,scanRangeLog} from "./tools/pool-range-log.mjs?v=20261219-composicao";
+
 const el=id=>document.getElementById(id);
 const dlg=el("rangeLogDialog");
-const storeKey="wbtc_sol_range_log_20261203_v1";
-const remoteURL="https://raw.githubusercontent.com/barretoigor2025/CriptoTerminal/market-data/pool-range-log.json";
-let history=mergeRangeLogs(),busy=false,status="Histórico inicial confirmado na Solana.";
-try{history=mergeRangeLogs(history,JSON.parse(localStorage.getItem(storeKey)||"null"));}catch(e){}
-function save(){try{localStorage.setItem(storeKey,JSON.stringify(history));}catch(e){}}
+const storeKey="wbtc_sol_range_private_v2";
+let history={rows:[{"time":1796276412,"slot":476856934,"tickLower":-90912,"tickUpper":-89712,"lower":786.9513086274153,"upper":887.279799483788,"percent":5.99251145019991,"funded":true,"changed":false,"initial":true,"walletChanged":false,"active":false,"position":"ref_92d4ecdd74ea192efa087b6550283de68e898314e056b8b91a5e9a840135e8c6","signature":"ref_0b02827d40f619c6b362cd711340601658ec37275bb4e250b357b8623d75e48c","opening":{"sol":35.629039765,"btc":0.03984759,"completedAt":1796276605}},{"time":1796319611,"slot":477058029,"tickLower":-90552,"tickUpper":-89368,"lower":760.3418211153685,"upper":855.9073867048997,"percent":5.912798912886363,"number":1,"funded":true,"changed":true,"initial":false,"walletChanged":false,"active":false,"position":"ref_93daed4c089793f4b0427e411307955c088711128b087dfe8da8795fc03ed5bd","signature":"ref_a877216c8a762126b3f4cf4c1da3d7a8c41b7adf80e10172186ad0abbe0d77f5","opening":{"sol":16.762947421,"btc":0.06287546,"completedAt":1796319641}},{"time":1796371445,"slot":477299843,"tickLower":-89832,"tickUpper":-88832,"lower":720.6623910233841,"upper":796.4511343097339,"percent":4.995588136339936,"number":2,"closedAt":1796391200,"feeUsd":8.491161647310001,"funded":true,"changed":true,"initial":false,"walletChanged":false,"active":false,"position":"ref_3f71fb3815d71c1b5e4703b851185aedea6e1e2e12ca836a6515000b9151a18b","signature":"ref_e95f7cc6e1b8410929de53afe2b1d0e4b77aa395db535c893d80582c9bf1e1c0","closeSignature":"ref_2a0448b00f1ca7b30bb5b2b82a625a4223fcb966fe5b6c5f3ea27a8288e2bcb0","opening":{"sol":32.867307752,"btc":0.04185662,"completedAt":1796371515},"closeSource":"Fechamento confirmado na Solana"},{"time":1796391258,"slot":477392343,"tickLower":-90432,"tickUpper":-89032,"lower":735.2200018575824,"upper":845.6983850177435,"percent":6.988240764187763,"number":3,"closedAt":1796557759,"feeUsd":77.92092422381002,"funded":true,"changed":true,"initial":false,"walletChanged":false,"active":false,"position":"ref_cfd6854c83cccda4618a2afab9eca8b5c339a7c4098cf8fa8c34b6903f6c534a","signature":"ref_a77a3de324e6c22894ef8ad94dc7e48f99fad3a6167adf59fb042d13bc2f9e5e","closeSignature":"ref_b866ce95f9eaa2f87c697a22a02622e576955703348a415f1df1cd69aab39a1d","opening":{"sol":35.004558833,"btc":0.03937774,"completedAt":1796391329},"closeSource":"Fechamento confirmado na Solana"},{"time":1796557831,"slot":478171095,"tickLower":-90192,"tickUpper":-88184,"lower":675.4465423679763,"upper":825.6442387646132,"percent":10.005903592540287,"number":4,"feeUsd":1.956,"funded":true,"changed":true,"initial":false,"walletChanged":false,"active":false,"position":"ref_6ff91d85bed9c4474c5d67b468ec458e3e6883227aa5ac4ed74a03d4d7ea7a50","signature":"ref_7710934318b64dae9f2c705bf3b9f1ea2159da830a4a13bdfac091b689aeb509","opening":{"sol":34.173288609,"btc":0.04137169,"completedAt":1796557915}},{"time":1796565059,"slot":478204856,"tickLower":-90384,"tickUpper":-88176,"lower":674.906428213806,"upper":841.6489616280902,"percent":10.994819874773416,"number":5,"closedAt":1796979732,"feeUsd":48.13,"funded":true,"changed":true,"initial":false,"walletChanged":true,"active":false,"position":"ref_1e0e1a58aa457ebcfff581b5529798ea95561bc2e9623e2da036ed94ccea21fb","signature":"ref_fb4b5c7ccdde452a068bc2d02e199c5ef307a74a454a6567e68fea5355059c8b","closeSignature":"ref_f621b7984ceebbfe227c43c147e7be40d9f364c62dd2a73d30977d4f50b8d7e2","opening":{"sol":34.770275425,"btc":0.04051017,"completedAt":1796565174},"closeSource":"Fechamento confirmado na Solana"},{"time":1796979772,"slot":480144831,"tickLower":-91064,"tickUpper":-89056,"lower":736.9865605581123,"upper":900.8687876889813,"percent":10.005903592540282,"number":6,"feeUsd":24.16587490624,"funded":true,"changed":true,"initial":false,"walletChanged":false,"active":true,"position":"ref_d9229bbe7941c4a1107d203ab0ada2f2cc097d2b0eeb1ae259c161cc842c2fe7","signature":"ref_b8409fc66b008e2770de3a8a7c6be5be0cd661b585411839c35b0c668ee77035","opening":{"sol":35.653708887,"btc":0.03929383,"completedAt":1796979802}}],checkedAt:null},busy=false,status="Histórico inicial confirmado na Solana.";
+try{const old=JSON.parse(localStorage.getItem(storeKey)||"null");if(old&&Array.isArray(old.rows)&&old.rows.length>=history.rows.length)history=old;}catch{}
+const rangeRows=log=>log.rows;
+function save(){try{localStorage.setItem(storeKey,JSON.stringify(history));}catch{}}
 const dateFmt=new Intl.DateTimeFormat("pt-BR",{timeZone:"Asia/Tokyo",day:"2-digit",month:"2-digit",year:"numeric",hour:"2-digit",minute:"2-digit",second:"2-digit",hour12:false});
 const numFmt=new Intl.NumberFormat("pt-BR",{minimumFractionDigits:2,maximumFractionDigits:2});
 const pctFmt=new Intl.NumberFormat("pt-BR",{maximumFractionDigits:1});
@@ -3856,82 +3622,7 @@ function rangeQuantityDelta(amount,previous){
     label:sign+(absolute>0&&absolute<0.005?"<0,01":changePctFmt.format(absolute))+"%"};
 }
 const element=(tag,cls,content)=>{const n=document.createElement(tag);if(cls)n.className=cls;if(content!=null)n.textContent=content;return n};
-// Match full exits already documented in the original pool accounting to
-// their exact transaction timestamps; never treat a subsequent opening as a close.
-const exits=new Map(rangeHistory.map(r=>{
-  const e=priorReinvestments.find(f=>f.signature===r.exit);
-  return e?[e.position,{closedAt:e.time,closeSignature:e.signature,closeSource:"Retirada integral registrada na contabilidade on-chain"}]:null;
-}).filter(Boolean));
-const confirmedExits=new Map();
-let activeConfirmation=null;
-const trailCacheKey=storeKey+".confirmedExits";
-try{for(const [k,v] of JSON.parse(localStorage.getItem(trailCacheKey)||"[]"))if(Number.isFinite(v.closedAt)&&typeof v.closeSignature==="string")confirmedExits.set(k,v);}catch{}
-const trailKey=e=>e.position+":"+e.signature;
-function publishTrail(rows){
-  const last=rows.at(-1);
-  const out=rows.map((e,i)=>{
-    const next=rows.slice(i+1).find(n=>n.position===e.position);
-    const seed=exits.get(e.position);
-    const known=confirmedExits.get(trailKey(e))||(seed&&seed.closedAt>=e.time&&(!next||seed.closedAt<=next.time)?seed:null);
-    const reset=next?.kind==="reset"?{closedAt:next.time,closeSignature:next.signature,closeSource:"Redefinição de ticks confirmada"}:null;
-    const close=known&&reset?(known.closedAt<=reset.closedAt?known:reset):known||reset;
-    const isLatest=e===last;
-    const savedOpen=isLatest&&e.position===POOL.position&&e.tickLower===POOL.tickLower&&e.tickUpper===POOL.tickUpper&&ledgerState?.status==="open"&&!activeConfirmation;
-    const active=!close&&isLatest&&(activeConfirmation?.key===trailKey(e)?activeConfirmation.open:savedOpen);
-    const fees=priorReinvestments.filter(f=>f.position===e.position&&f.time>=e.time&&(!close||f.time<=close.closedAt));
-    if(e.position===ledgerState?.position)for(const f of ledgerState.events||[]){if(f.kind==="fees"&&f.time>=e.time&&(!close||f.time<=close.closedAt)&&!fees.some(x=>x.signature===f.signature))fees.push({...f,feeUsd:f.usd});}
-    const feeUsd=fees.length&&fees.every(f=>Number.isFinite(f.feeUsd))?fees.reduce((sum,f)=>sum+f.feeUsd,0):null;
-    return {...e,...close,active,activeCheckedAt:active?(activeConfirmation?.at??Date.parse(ledgerState.updatedAt)/1000):null,feeUsd};
-  });
-  updateRangeTrail(out);
-}
-const discriminator=data=>{
-  const alphabet="123456789ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnopqrstuvwxyz";let n=0n;
-  for(const c of data){const v=alphabet.indexOf(c);if(v<0)return "";n=n*58n+BigInt(v);}
-  const bytes=[];while(n){bytes.unshift(Number(n&255n));n>>=8n;}
-  for(const c of data){if(c!=="1")break;bytes.unshift(0);}
-  return bytes.slice(0,8).map(b=>b.toString(16).padStart(2,"0")).join("");
-};
-async function confirmTrailLifecycle(){
-  const rows=rangeRows(history),last=rows.at(-1);
-  if(!last)return;
-  // Read the latest NFT directly, so a new position is not confused with the
-  // fixed dashboard snapshot. Finalized liquidity and ticks must match.
-  try{
-    const result=await solanaRpc("getAccountInfo",[last.position,{encoding:"base64",commitment:"finalized"}]);
-    const account=result?.value,bytes=account?.data?.[0]?b64Bytes(account.data[0]):null;
-    let open=false;
-    if(account?.owner==="whirLbMiicVdio4qvUfM5KAg6Ct8VwpYzGff3uctyCc"&&bytes&&base58(bytes.slice(8,40))===history.pool){
-      const p=parsePosition(bytes);open=p.liquidityRaw>0n&&p.tickLower===last.tickLower&&p.tickUpper===last.tickUpper;
-    }
-    activeConfirmation={key:trailKey(last),open,at:Date.now()/1000};
-  }catch{}
-  for(const [i,row] of rows.entries()){
-    if(exits.has(row.position)&&exits.get(row.position).closedAt>=row.time||confirmedExits.has(trailKey(row)))continue;
-    if(i===rows.length-1&&(activeConfirmation?.key!==trailKey(row)||activeConfirmation.open))continue;
-    const next=rows.slice(i+1).find(n=>n.position===row.position);
-    if(next?.kind==="reset")continue;
-    try{
-      let before,found=null;
-      for(let page=0;page<3&&!found;page++){
-        const list=await solanaRpc("getSignaturesForAddress",[row.position,{limit:100,until:row.signature,...(before?{before}:{}),commitment:"finalized"}]);
-        if(!Array.isArray(list)||!list.length)break;
-        for(const item of list){
-          if(item.err||!Number.isFinite(item.blockTime)||item.blockTime<row.time||next&&item.blockTime>next.time)continue;
-          const tx=await solanaRpc("getTransaction",[item.signature,{encoding:"jsonParsed",commitment:"finalized",maxSupportedTransactionVersion:0}]);
-          if(!tx||tx.meta?.err||!Number.isFinite(tx.blockTime))continue;
-          const ix=[...(tx.transaction?.message?.instructions||[]),...(tx.meta?.innerInstructions||[]).flatMap(g=>g.instructions||[])];
-          if(ix.some(v=>v.programId==="whirLbMiicVdio4qvUfM5KAg6Ct8VwpYzGff3uctyCc"&&v.accounts?.includes(row.position)&&v.data&&["7b86510031446262","01b6873b9b1963df","2924d8f51b556743"].includes(discriminator(v.data)))){
-            found={closedAt:tx.blockTime,closeSignature:item.signature,closeSource:"Fechamento da posição Orca finalizado na Solana"};break;
-          }
-        }
-        if(list.length<100)break;before=list.at(-1).signature;
-      }
-      if(found){confirmedExits.set(trailKey(row),found);try{localStorage.setItem(trailCacheKey,JSON.stringify([...confirmedExits]));}catch{}}
-    }catch{}
-  }
-  publishTrail(rows);
-}
+function publishTrail(rows){updateRangeTrail(rows);}
 function render(){
   const rows=rangeRows(history),count=rows.filter(e=>e.changed).length;
   publishTrail(rows);
@@ -3947,8 +3638,8 @@ function render(){
     const date=element("time","",dateFmt.format(new Date(e.time*1000)));date.dateTime=new Date(e.time*1000).toISOString();date.title=date.textContent+" JST";
     head.append(element("strong","",e.initial?"Abertura inicial":e.changed?"Reajuste "+e.number+(e.walletChanged?" · troca de carteira":""):"Reabertura · mesma faixa"),date);
     const range=element("span","range-log-range");
-    const a=element("a","range-log-tx","i");a.href="https://solscan.io/tx/"+encodeURIComponent(e.signature);a.target="_blank";a.rel="noopener noreferrer";
-    a.title="Transação de abertura no Solscan";a.setAttribute("aria-label","Ver transação da faixa no Solscan");
+    const a=element("a","range-log-tx","i");privateReceipt(a,encodeURIComponent(e.signature));a.target="_blank";a.rel="noopener noreferrer";
+    a.title="Referência protegida de abertura";a.setAttribute("aria-label","Consultar referência protegida");
     range.append(element("b","","≈ ±"+pctFmt.format(e.percent)+"%"),a);
     const bounds=element("span","",numFmt.format(e.lower)+" – "+numFmt.format(e.upper));bounds.title=bounds.textContent+" SOL/WBTC";
     values.append(range,bounds);
@@ -3970,23 +3661,15 @@ function render(){
     card.append(meta,coins);return card;
   }));
 }
-async function rpc(method,params){
-  const response=await fetch("https://api.mainnet-beta.solana.com",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({jsonrpc:"2.0",id:1,method,params}),signal:AbortSignal.timeout(12000)});
-  if(!response.ok)throw Error("RPC HTTP "+response.status);
-  const body=await response.json();if(body.error)throw Error(body.error.message);
-  return body.result;
-}
 async function refresh(){
   if(busy)return;busy=true;
-  let remoteOK=false;
   try{
-    const response=await fetch(remoteURL+"?v="+Math.floor(Date.now()/30000),{cache:"no-store",signal:AbortSignal.timeout(10000)});
-    if(response.ok){const remote=await response.json();if(remote.pool===history.pool&&Array.isArray(remote.entries)){history=mergeRangeLogs(history,remote);remoteOK=true;save();render();}}
-  }catch(e){}
-  try{
-    history=await scanRangeLog(history,rpc);status="Conferido automaticamente na Solana";save();
-  }catch(e){status=remoteOK?"Último histórico sincronizado · nova consulta automática":"Mantendo o histórico salvo · nova consulta automática";}
-  finally{render();try{await confirmTrailLifecycle();}finally{busy=false;}}
+    const rows=await poolApi("/api/ranges",90000);
+    if(!Array.isArray(rows)||rows.length<history.rows.length)throw Error("Histórico incompleto");
+    history={rows,checkedAt:new Date().toISOString()};
+    status="Conferido automaticamente na Solana";save();
+  }catch{status="Mantendo o histórico salvo · nova consulta automática";}
+  finally{busy=false;render();}
 }
 el("rangeLogBtn").addEventListener("click",()=>{dlg.showModal();render();refresh();});
 el("rangeLogClose").addEventListener("click",()=>dlg.close());

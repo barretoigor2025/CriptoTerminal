@@ -148,6 +148,7 @@ export async function readPosition(config,solanaRpc,request=fetch){
           upper: Math.max(lowerA, upperA),
           poolRatio: solPerWbtcFromSqrtX64(pool.sqrtPriceX64),
           tickCurrent: pool.tickCurrent,
+          tickLower: position.tickLower, tickUpper: position.tickUpper,
           liquidityRaw: position.liquidityRaw.toString(),
           feeOwedSolRaw: position.feeOwedSolRaw.toString(),
           feeOwedWbtcRaw: position.feeOwedWbtcRaw.toString(),
