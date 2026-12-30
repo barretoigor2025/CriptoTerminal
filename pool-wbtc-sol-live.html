@@ -1194,7 +1194,10 @@ body.recovery-open>header{display:none}
 #withdrawalEstimate .withdrawal-main,#withdrawalEstimate .withdrawal-gain{min-width:0;display:grid;align-content:start;gap:1px}
 #withdrawalEstimate .withdrawal-gain{text-align:right;border-left:1px solid #ffffff12;padding-left:5px}
 #withdrawalEstimate .withdrawal-label,#withdrawalEstimate .withdrawal-note{color:var(--muted);font-size:9px;line-height:1.15;overflow-wrap:normal}
-#withdrawalEstimate .withdrawal-note{grid-column:1/-1;color:#a2adb7;font-size:8px}
+#withdrawalEstimate .withdrawal-note{grid-column:1/-1;color:#a2adb7;font-size:9px}
+#withdrawalEstimate .withdrawal-global{grid-column:1/-1;display:flex;align-items:baseline;flex-wrap:wrap;gap:2px 5px;border-top:1px solid #ffffff12;padding-top:3px;color:#a2adb7;font-size:9px;line-height:1.15}
+#withdrawalEstimate .withdrawal-global b{font-size:11px;color:var(--text);margin-left:auto}
+#withdrawalEstimate .withdrawal-global .capital-yen{font-size:9px}
 #withdrawalEstimate :is(strong,b){font-size:14px;font-weight:750;color:var(--green);line-height:1.15;white-space:nowrap;font-variant-numeric:tabular-nums}
 #withdrawalEstimate .withdrawal-gain b{font-size:12px}
 #withdrawalEstimate[data-tone="unavailable"] :is(strong,b),#withdrawalEstimate[data-tone="zero"] :is(strong,b){color:var(--muted)}
@@ -1313,6 +1316,7 @@ body.recovery-open>header{display:none}
           <div class="withdrawal-gain" title="Valorização acima do custo dos lotes positivos, incluída no valor estimado de retirada.">
             <span class="withdrawal-label">Ganho dos lotes</span><b id="withdrawalPositiveGain">—</b><span class="capital-yen" id="withdrawalGainYen">¥ —</span>
           </div>
+          <div class="withdrawal-global" title="Excedente da liquidez atual sobre o custo das compras e aportes, sem taxas pendentes nem custos de saída. Não é o valor dos lotes positivos."><span>Excedente da posição</span><b id="withdrawalGlobalUsd">—</b><span class="capital-yen" id="withdrawalGlobalYen">¥ —</span></div>
           <div class="withdrawal-note" id="withdrawalNote">Aguardando leitura on-chain.</div>
         </section>
         </div>
@@ -2831,12 +2835,13 @@ body.recovery-open>header{display:none}
       const available = !closed && Boolean(fresh) && consistent && valuedLots > 0;
       const mark = available && partial ? "*" : "";
       const poolPnl = liquidity() - (POOL.currentCostBasis + externalLotsCost);
+      const globalExcess = !closed && fresh && Number.isFinite(poolPnl) ? Math.max(0,poolPnl) : null;
       const positionLoss = poolPnl < 0;
       const note = closed ? "Posição encerrada." : !fresh ? "Aguardando leitura atual." :
-        !available ? "Sem lotes avaliáveis com segurança." :
+        !available ? "Sem lotes avaliáveis; saque proporcional." :
         (partial ? "* Histórico parcial. " : "") +
-        (positionLoss ? "Pool no prejuízo; saque proporcional." : "Saque proporcional · antes de custos.");
-      const key = JSON.stringify([available,mark,positiveTotal,positiveGain,hasFx?state.usdJpy:null,note]);
+        (positionLoss ? "Pool no prejuízo · saque proporcional." : "Saque proporcional · antes de custos.");
+      const key = JSON.stringify([available,mark,positiveTotal,positiveGain,globalExcess,hasFx?state.usdJpy:null,note,valuedLots,missingLots]);
       if (key === withdrawalRenderKey) return;
       withdrawalRenderKey = key;
       const panel = $("withdrawalEstimate");
@@ -2845,6 +2850,8 @@ body.recovery-open>header{display:none}
       $("withdrawalPositiveYen").textContent = available && hasFx ? jpy(positiveTotal * state.usdJpy) + mark : "¥ —";
       $("withdrawalPositiveGain").textContent = available ? (positiveGain > 0 ? "+" : "") + usd(positiveGain) + mark : "—";
       $("withdrawalGainYen").textContent = available && hasFx ? jpy(positiveGain * state.usdJpy) + mark : "¥ —";
+      $("withdrawalGlobalUsd").textContent = globalExcess === null ? "—" : usd(globalExcess);
+      $("withdrawalGlobalYen").textContent = globalExcess !== null && hasFx ? jpy(globalExcess * state.usdJpy) : "¥ —";
       $("withdrawalNote").textContent = note;
       panel.title = "Estimativa contábil das taxas reinvestidas com PnL individual positivo. Os lotes não são posições separadas: a retirada de liquidez é proporcional em SOL/WBTC e pode realizar perdas de outros lotes. Não inclui taxas pendentes, aportes ou custos de saída. " +
         (partial ? "Histórico parcial ou lotes sem avaliação. " : "") +
