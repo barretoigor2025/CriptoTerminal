@@ -943,6 +943,8 @@ body,button,input,select,textarea,dialog {
 #feeLotMenu .fee-heading-summary{min-width:0;display:flex;flex-direction:column;gap:5px}
 #feeLotMenu .fee-totals{display:flex;align-items:baseline;flex-wrap:wrap;gap:3px 12px;font-size:12px;font-weight:700;font-variant-numeric:tabular-nums}
 #feeLotMenu .fee-totals span{white-space:nowrap}
+#feeLotMenu .fee-total{display:flex;flex-direction:column;gap:2px}
+#feeLotMenu .fee-total-yen{color:#f4cf55;font-size:10px;font-weight:500;line-height:1.2}
 #feeLotsPositiveTotal{color:var(--green)}
 #feeLotsNegativeTotal{color:var(--red)}
 #feeLotMenu .ledger-heading button{flex-shrink:0}
@@ -1311,7 +1313,7 @@ body.recovery-open>header{display:none}
   </div>
   <div class="pnl-layer" hidden>
     <div role="dialog" aria-modal="true" class="pool-dialog lot-panel pnl-panel" id="feeLotMenu" aria-labelledby="feeLotMenuTitle">
-    <div class="ledger-heading"><div class="fee-heading-summary"><h2 id="feeLotMenuTitle">PNL das taxas reinvestidas</h2><div class="fee-totals" aria-label="Valor atual dos lotes por PNL"><span id="feeLotsPositiveTotal">Positivo: —</span><span id="feeLotsNegativeTotal">Negativo: —</span></div></div><button type="button" data-close-panel>Fechar</button></div>
+    <div class="ledger-heading"><div class="fee-heading-summary"><h2 id="feeLotMenuTitle">PNL das taxas reinvestidas</h2><div class="fee-totals" aria-label="Valor atual dos lotes por PNL"><div class="fee-total"><span id="feeLotsPositiveTotal">Positivo: —</span><span class="fee-total-yen" id="feeLotsPositiveTotalYen">¥ —</span></div><div class="fee-total"><span id="feeLotsNegativeTotal">Negativo: —</span><span class="fee-total-yen" id="feeLotsNegativeTotalYen">¥ —</span></div></div></div><button type="button" data-close-panel>Fechar</button></div>
     <div class="pnl-scroll"><div class="contribution-grid" id="feeLots"></div>
     <p class="fee-lot-note">USD · PNL sobre a parcela reaplicada · Totais em verde/vermelho: valor atual dos lotes com PNL positivo/negativo, sem os neutros (estimado; não garante PNL total positivo). Datas JST (C/R: coleta/reinvestimento). ≈ reaplicação estimada; * total parcial quando há lotes sem cálculo.</p>
     </div>
@@ -2760,7 +2762,12 @@ body.recovery-open>header{display:none}
       ]) {
         const total = $(id);
         const amount = valuedLots ? usd(sum) : "—";
-        total.textContent = label + ": " + amount + (valuedLots && missingLots ? "*" : "");
+        const partialMark = valuedLots && missingLots ? "*" : "";
+        total.textContent = label + ": " + amount + partialMark;
+        const yen = $(id + "Yen");
+        const hasFx = Number.isFinite(state.usdJpy) && state.usdJpy > 0;
+        yen.textContent = valuedLots && hasFx ? jpy(sum * state.usdJpy) + partialMark : "¥ —";
+        yen.title = "Conversão do total " + label.toLowerCase() + " pelo câmbio atual USD/JPY";
         total.title = "Valor atual dos lotes de taxas com PNL " + label.toLowerCase() + ": " + amount +
           (missingLots ? " · " + missingLots + " lote(s) sem cálculo, excluído(s) do total." : "");
         total.setAttribute("aria-label", total.title);
