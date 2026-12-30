@@ -1190,39 +1190,35 @@ body.recovery-open>header{display:none}
 #allocationCard .alloc-header canvas{width:16px;height:16px}
 #allocationCard .alloc-line{grid-template-rows:auto auto auto auto;gap:1px;padding:3px 4px}
 #allocationCard .alloc-line .capital-yen{font-size:.9em}
-#withdrawalEstimate{grid-column:1/-1;display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,1fr);gap:2px 7px;min-width:0;padding:5px 5px 3px;background:#0d211c66;border:1px solid #27b38d40;border-radius:5px;font-family:inherit}
-#withdrawalEstimate .withdrawal-main,#withdrawalEstimate .withdrawal-gain{min-width:0;display:grid;align-content:start;gap:1px}
-#withdrawalEstimate .withdrawal-gain{text-align:right;border-left:1px solid #ffffff12;padding-left:5px}
-#withdrawalEstimate .withdrawal-label,#withdrawalEstimate .withdrawal-note{color:var(--muted);font-size:9px;line-height:1.15;overflow-wrap:normal}
-#withdrawalEstimate .withdrawal-note{grid-column:1/-1;color:#a2adb7;font-size:9px}
-#withdrawalEstimate .withdrawal-global{grid-column:1/-1;display:flex;align-items:baseline;flex-wrap:wrap;gap:2px 5px;border-top:1px solid #ffffff12;padding-top:3px;color:#a2adb7;font-size:9px;line-height:1.15}
-#withdrawalEstimate .withdrawal-global b{font-size:11px;color:var(--text);margin-left:auto}
-#withdrawalEstimate .withdrawal-global .capital-yen{font-size:9px}
-#withdrawalEstimate :is(strong,b){font-size:14px;font-weight:750;color:var(--green);line-height:1.15;white-space:nowrap;font-variant-numeric:tabular-nums}
-#withdrawalEstimate .withdrawal-gain b{font-size:12px}
-#withdrawalEstimate[data-tone="unavailable"] :is(strong,b),#withdrawalEstimate[data-tone="zero"] :is(strong,b){color:var(--muted)}
-#withdrawalEstimate .capital-yen{font-size:9px;line-height:1.1;white-space:nowrap}
+#withdrawalEstimate{grid-column:1/-1;display:grid;grid-template-columns:minmax(0,1fr);gap:3px;min-width:0;padding:5px;background:#0d211c66;border:1px solid #27b38d40;border-radius:5px;font-family:inherit}
+#withdrawalEstimate .withdrawal-main{min-width:0;display:flex;align-items:baseline;flex-wrap:wrap;gap:2px 6px}
+#withdrawalEstimate .withdrawal-label{color:#a2adb7;font-size:10px;line-height:1.15;flex:1 1 100%}
+#withdrawalEstimate .withdrawal-note{color:#a2adb7;font-size:9px;line-height:1.15}
+#withdrawalEstimate .withdrawal-main strong{font-size:18px;font-weight:750;color:var(--green);line-height:1.15;white-space:nowrap;font-variant-numeric:tabular-nums}
+#withdrawalEstimate .capital-yen{font-size:10px;line-height:1.1;white-space:nowrap}
+#withdrawalEstimate[data-tone="unavailable"] .withdrawal-main strong,#withdrawalEstimate[data-tone="zero"] .withdrawal-main strong{color:var(--muted)}
+#withdrawalEstimate .withdrawal-breakdown{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:2px 8px;padding-top:3px;border-top:1px solid #ffffff12}
+#withdrawalEstimate .withdrawal-breakdown>div{display:flex;align-items:baseline;justify-content:space-between;gap:3px;color:#a2adb7;font-size:9px;line-height:1.2;min-width:0}
+#withdrawalEstimate .withdrawal-breakdown b{color:var(--text);font-size:10px;font-weight:650;white-space:nowrap;font-variant-numeric:tabular-nums}
+#withdrawalEstimate .withdrawal-breakdown b[data-positive="true"]{color:var(--green)}
 @container (min-width:260px){
   #allocationCard .alloc-line{grid-template-columns:minmax(0,1fr) max-content;grid-template-rows:auto auto auto;align-items:baseline;column-gap:4px}
   #allocationCard .alloc-asset-head{grid-column:1/-1}
   #allocationCard .alloc-line .alloc-amount{grid-area:2/1;text-align:left}
   #allocationCard .alloc-line em{grid-area:2/2}
   #allocationCard .alloc-line .capital-yen{grid-area:3/1/4/-1}
-  #withdrawalEstimate .withdrawal-main,#withdrawalEstimate .withdrawal-gain{grid-template-columns:minmax(0,1fr) max-content;align-items:baseline;column-gap:4px}
-  #withdrawalEstimate .withdrawal-label{grid-column:1/-1}
-  #withdrawalEstimate .capital-yen{text-align:right}
-  #withdrawalEstimate .withdrawal-gain b{text-align:left}
+  #withdrawalEstimate .withdrawal-label{flex:1 1 auto}
 }
-@container (max-width:210px){
+@container (max-width:239px){
   #allocationCard .alloc-header{gap:3px}
   #allocationCard .alloc-header .card-title{font-size:9px}
   #allocationCard .alloc-header .alloc-scale{grid-template-columns:12px minmax(0,1fr) 12px}
   #allocationCard .alloc-header canvas{width:12px;height:12px}
-  #withdrawalEstimate{padding:3px;gap:2px 4px}
-  #withdrawalEstimate .withdrawal-label{font-size:8px}
-  #withdrawalEstimate :is(strong,b){font-size:11px}
-  #withdrawalEstimate .withdrawal-gain b{font-size:10px}
-  #withdrawalEstimate .capital-yen{font-size:8px}
+  #withdrawalEstimate{padding:3px;gap:2px}
+  #withdrawalEstimate .withdrawal-main strong{font-size:15px}
+  #withdrawalEstimate .withdrawal-label,#withdrawalEstimate .withdrawal-note{font-size:9px}
+  #withdrawalEstimate .withdrawal-breakdown{grid-template-columns:minmax(0,1fr);gap:1px}
+  #withdrawalEstimate .capital-yen{font-size:9px}
 }
 @media(orientation:landscape){
   .side-content>.detail-grid{grid-template-columns:minmax(0,1fr) minmax(0,1fr) minmax(0,1.06fr) minmax(0,1.38fr) minmax(0,2fr)}
@@ -1308,15 +1304,17 @@ body.recovery-open>header{display:none}
         </div></div>
         <div class="alloc-line alloc-sol"><div class="alloc-asset-head"><span>SOL</span><b id="solShare">--</b></div><strong id="solCompositionAmount" class="alloc-amount" title="Quantidade de SOL na posição">—</strong><em id="solValue">--</em><span class="capital-yen" id="solCompositionYen">¥ —</span></div>
         <div class="alloc-line alloc-btc"><div class="alloc-asset-head"><span>WBTC</span><b id="btcShare">--</b></div><strong id="btcCompositionAmount" class="alloc-amount" title="Quantidade de WBTC na posição">—</strong><em id="btcValue">--</em><span class="capital-yen" id="btcCompositionYen">¥ —</span></div>
-        <section id="withdrawalEstimate" class="withdrawal-estimate" aria-label="Estimativa de retirada dos lotes positivos">
-          <div class="withdrawal-main" title="Soma do valor atual das taxas reinvestidas cujo PnL individual é positivo. Inclui o valor reaplicado e sua valorização.">
-            <span class="withdrawal-label">Retirada estimada · taxas PnL+</span>
+        <section id="withdrawalEstimate" class="withdrawal-estimate" aria-label="Saldo positivo estimado da pool">
+          <div class="withdrawal-main">
+            <span class="withdrawal-label">Retirada estimada · PnL+</span>
             <strong id="withdrawalPositiveUsd">—</strong><span class="capital-yen" id="withdrawalPositiveYen">¥ —</span>
           </div>
-          <div class="withdrawal-gain" title="Valorização acima do custo dos lotes positivos, incluída no valor estimado de retirada.">
-            <span class="withdrawal-label">Ganho dos lotes</span><b id="withdrawalPositiveGain">—</b><span class="capital-yen" id="withdrawalGainYen">¥ —</span>
+          <div class="withdrawal-breakdown" aria-label="Filtragem das parcelas com PnL positivo">
+            <div><span>Liquidez base</span><b id="withdrawalBaseUsd">—</b></div>
+            <div><span>Aportes</span><b id="withdrawalDepositsUsd">—</b></div>
+            <div><span>Reinvestidas</span><b id="withdrawalFeesUsd">—</b></div>
+            <div><span>Pendentes</span><b id="withdrawalPendingUsd">—</b></div>
           </div>
-          <div class="withdrawal-global" title="Excedente da liquidez atual sobre o custo das compras e aportes, sem taxas pendentes nem custos de saída. Não é o valor dos lotes positivos."><span>Excedente da posição</span><b id="withdrawalGlobalUsd">—</b><span class="capital-yen" id="withdrawalGlobalYen">¥ —</span></div>
           <div class="withdrawal-note" id="withdrawalNote">Aguardando leitura on-chain.</div>
         </section>
         </div>
@@ -2793,7 +2791,7 @@ body.recovery-open>header{display:none}
       const previous = feeLotValuationCache;
       if (previous && previous.events === events && previous.currentRaw === currentRaw &&
           previous.marketValuePerUnit === marketValuePerUnit && previous.closed === closed) return previous;
-      let positiveTotal = 0, positiveGain = 0, negativeTotal = 0, valuedLots = 0, missingLots = 0, valuedRaw = 0;
+      let positiveTotal = 0, negativeTotal = 0, valuedLots = 0, missingLots = 0, valuedRaw = 0;
       const lots = [];
       for (const lot of [...feeReinvestmentLots(events), ...migratedLots].sort((a,b) => b.time - a.time)) {
         const priced = lot.deposits.length > 0 && lot.deposits.every(event => Number.isFinite(event.usd));
@@ -2812,55 +2810,151 @@ body.recovery-open>header{display:none}
           valuedRaw += raw;
           if (value - base >= 0.005) {
             positiveTotal += value;
-            positiveGain += value - base;
           } else if (value - base <= -0.005) negativeTotal += value;
         } else {
           missingLots++;
         }
-        lots.push({lot,base,value,withdrawnLater});
+        const coveredFraction = !lot.archived && Number.isFinite(base) && depositedUsd > 0 ? base / depositedUsd : null;
+        lots.push({lot,base,value,raw,coveredFraction,withdrawnLater});
       }
       return feeLotValuationCache = {events,currentRaw,marketValuePerUnit,closed,lots,
-        positiveTotal,positiveGain,negativeTotal,valuedLots,missingLots,valuedRaw};
+        positiveTotal,negativeTotal,valuedLots,missingLots,valuedRaw};
     }
 
-    function renderWithdrawalEstimate(result) {
-      const {closed, valuedLots, missingLots, valuedRaw, currentRaw, positiveTotal, positiveGain} = result;
-      // The position is polled every 5s. Never label cached or disconnected prices as a current withdrawal estimate.
-      const fresh = state.lastOnchainUpdate && !state.onchainError &&
+    // A single decomposition of the position: base capital, contributions, fee lots.
+    // Pending fees are outside the liquidity and are added only once.
+    let positiveBreakdownCache = null;
+    function positiveWithdrawalBreakdown(result) {
+      const opening = ledgerState?.opening?.completedAt;
+      const ledgerCurrent = ledgerMessage === "Histórico conferido na blockchain";
+      const manualLots = state.newCapitalLots || [];
+      const cached = positiveBreakdownCache;
+      if (cached && cached.result === result && cached.opening === opening &&
+          cached.ledgerCurrent === ledgerCurrent && cached.manualLots === manualLots &&
+          cached.manualCapital === state.newExternalCapital) return cached.model;
+
+      const {currentRaw,marketValuePerUnit,valuedRaw,missingLots,events,closed} = result;
+      const valid = !closed && currentRaw > 0 && Number.isFinite(marketValuePerUnit) && marketValuePerUnit >= 0;
+      const withdrawn = events.some(e => e.kind === "withdrawal" && (!opening || e.time > opening));
+      const positive = (value,cost) => Number.isFinite(value) && Number.isFinite(cost) && cost > 0 && value - cost >= 0.005 ? value : 0;
+      const first = {lot:{number:1,costUsd:salaryCapital,estimated:true},poolValue:null,value:null,closed:false};
+      const contributions = [first];
+      let contributionRaw = 0;
+      let incomplete = !ledgerCurrent || missingLots > 0 || !Number.isFinite(opening) || withdrawn;
+      const feeCoverage = new Map();
+      const depositKey = e => e.id || (e.signature + ":" + (e.order || 0));
+      for (const row of result.lots) {
+        if (row.lot.archived) continue;
+        for (const deposit of row.lot.deposits) feeCoverage.set(depositKey(deposit), row.coveredFraction);
+      }
+      // Historical contributions have explicit cost and estimated units in the current range.
+      for (const lot of externalLots) {
+        const units = Number(lot.liquidityRaw);
+        const known = valid && !withdrawn && Number.isFinite(units) && units >= 0 && Number.isFinite(lot.costUsd) && lot.costUsd > 0;
+        const poolValue = known ? units * marketValuePerUnit : null;
+        if (known) contributionRaw += units; else incomplete = true;
+        contributions.push({lot,poolValue,value:poolValue,closed:false});
+      }
+      // Confirmed post-opening deposits: separate the portion attributed to fees.
+      // The remainder is a deposit lot at its actual recorded USD cost, not presumed fresh cash.
+      const seenDeposits = new Set();
+      const knownSignatures = new Set(externalLots.map(lot => lot.signature));
+      let nextNumber = Math.max(1,...externalLots.map(lot => lot.number || 1)) + 1;
+      if (valid && !withdrawn && Number.isFinite(opening)) {
+        for (const event of events) {
+          if (event.kind !== "deposit" || event.time <= opening || knownSignatures.has(event.signature)) continue;
+          const key = depositKey(event);
+          if (seenDeposits.has(key)) continue;
+          seenDeposits.add(key);
+          const feeFraction = feeCoverage.has(key) ? feeCoverage.get(key) : 0;
+          if (!Number.isFinite(feeFraction) || feeFraction < 0 || feeFraction > 1 || !Number.isFinite(event.usd) || event.usd <= 0) {
+            incomplete = true;
+            continue;
+          }
+          const remaining = 1-feeFraction;
+          if (remaining <= 1e-9) continue;
+          const units = depositedLiquidity(event.sol,event.btc,POOL.tickLower,POOL.tickUpper) * remaining;
+          const costUsd = event.usd * remaining;
+          if (!(Number.isFinite(units) && units >= 0 && Number.isFinite(costUsd) && costUsd > 0)) {
+            incomplete = true;
+            continue;
+          }
+          contributionRaw += units;
+          const value = units * marketValuePerUnit;
+          contributions.push({lot:{number:nextNumber++,title:"Depósito adicional (est.)",costUsd,estimated:true},poolValue:value,value,closed:false});
+        }
+      }
+      // Legacy manual entries without a matched transaction must not be counted twice
+      // as both a saved contribution and an on-chain deposit.
+      const currentSignatures = new Set(events.filter(e=>e.kind==="deposit").map(e=>e.signature));
+      if (manualLots.some(l=>!l.signature || (!knownSignatures.has(l.signature)&&!currentSignatures.has(l.signature))) ||
+          Number(state.newExternalCapital || 0) > manualLots.reduce((sum,l)=>sum+(Number(l.amount)||0),0)+0.005) incomplete = true;
+      const allocated = valuedRaw+contributionRaw;
+      const consistent = valid && !withdrawn && Number.isFinite(allocated) && allocated <= currentRaw + 0.000001;
+      let base = null, depositTotal = null, feeTotal = null;
+      if (consistent) {
+        feeTotal = result.valuedLots > 0 || !missingLots ? result.positiveTotal : null;
+        const baseCost = POOL.currentCostBasis-salaryCapital;
+        // Only value the residual (base and original salary contribution) when
+        // the other portions have been completely classified.
+        if (!incomplete && baseCost > 0 && salaryCapital > 0 &&
+            salaryShare >= 0 && salaryShare <= 1) {
+          const residual = Math.max(0,currentRaw-allocated)*marketValuePerUnit;
+          const salaryValue = residual*salaryShare;
+          first.poolValue = salaryValue;
+          first.value = salaryValue;
+          base = positive(residual-salaryValue,baseCost);
+        } else incomplete = true;
+        const knownContributions = contributions.filter(row=>Number.isFinite(row.poolValue));
+        depositTotal = knownContributions.length ? knownContributions.reduce((sum,row)=>sum+positive(row.poolValue,row.lot.costUsd),0) : null;
+      } else {
+        incomplete = true;
+        for (const row of contributions) {
+          row.poolValue = null;
+          row.value = null;
+        }
+      }
+      const model = {base,depositTotal,feeTotal,contributions,incomplete,consistent,withdrawn};
+      positiveBreakdownCache = {result,opening,ledgerCurrent,manualLots,manualCapital:state.newExternalCapital,model};
+      return model;
+    }
+
+    function renderWithdrawalEstimate(result, model) {
+      const fresh = state.onchain.source === "onchain" && state.lastOnchainUpdate && !state.onchainError &&
         Date.now() - Number(state.lastOnchainUpdate) <= 30000;
       const hasFx = Number.isFinite(state.usdJpy) && state.usdJpy > 0;
-      // A failed ledger scan may omit recent deposits/withdrawals: mark the estimate partial.
-      const partial = Boolean(missingLots || ledgerMessage !== "Histórico conferido na blockchain");
-      const consistent = currentRaw > 0 && valuedRaw <= currentRaw + 0.000001;
-      const available = !closed && Boolean(fresh) && consistent && valuedLots > 0;
-      const mark = available && partial ? "*" : "";
-      const poolPnl = liquidity() - (POOL.currentCostBasis + externalLotsCost);
-      const globalExcess = !closed && fresh && Number.isFinite(poolPnl) ? Math.max(0,poolPnl) : null;
-      const positionLoss = poolPnl < 0;
-      const note = closed ? "Posição encerrada." : !fresh ? "Aguardando leitura atual." :
-        !available ? "Sem lotes avaliáveis; saque proporcional." :
-        (partial ? "* Histórico parcial. " : "") +
-        (positionLoss ? "Pool no prejuízo · saque proporcional." : "Saque proporcional · antes de custos.");
-      const key = JSON.stringify([available,mark,positiveTotal,positiveGain,globalExcess,hasFx?state.usdJpy:null,note,valuedLots,missingLots]);
+      const available = !result.closed && Boolean(fresh);
+      const fees = state.positionValuation?.feesUsd;
+      const pending = available && Number.isFinite(fees) && fees >= 0 ? fees : null;
+      const components = available ? [model.base,model.depositTotal,model.feeTotal,pending] : [null,null,null,null];
+      const positiveBalance = components.some(Number.isFinite) ? components.reduce((sum,n)=>sum+(Number.isFinite(n)?n:0),0) : null;
+      const partial = available && (model.incomplete || components.some(n=>n===null));
+      const total = positiveBalance !== null && Number.isFinite(positiveBalance) && positiveBalance <= liquidity() + (pending || 0) + 0.000001 ? positiveBalance : null;
+      const mark = total !== null && partial ? "*" : "";
+      const note = result.closed ? "Posição encerrada." : !fresh ? "Aguardando leitura atual." :
+        total === null ? "Valores insuficientes para estimar." :
+        (partial ? "* Parcial · " : "") + "Saque proporcional, antes de custos.";
+      const key = JSON.stringify([components,total,mark,hasFx?state.usdJpy:null,note]);
       if (key === withdrawalRenderKey) return;
       withdrawalRenderKey = key;
       const panel = $("withdrawalEstimate");
-      panel.dataset.tone = !available ? "unavailable" : positiveTotal > 0 ? "positive" : "zero";
-      $("withdrawalPositiveUsd").textContent = available ? usd(positiveTotal) + mark : "—";
-      $("withdrawalPositiveYen").textContent = available && hasFx ? jpy(positiveTotal * state.usdJpy) + mark : "¥ —";
-      $("withdrawalPositiveGain").textContent = available ? (positiveGain > 0 ? "+" : "") + usd(positiveGain) + mark : "—";
-      $("withdrawalGainYen").textContent = available && hasFx ? jpy(positiveGain * state.usdJpy) + mark : "¥ —";
-      $("withdrawalGlobalUsd").textContent = globalExcess === null ? "—" : usd(globalExcess);
-      $("withdrawalGlobalYen").textContent = globalExcess !== null && hasFx ? jpy(globalExcess * state.usdJpy) : "¥ —";
-      $("withdrawalNote").textContent = note;
-      panel.title = "Estimativa contábil das taxas reinvestidas com PnL individual positivo. Os lotes não são posições separadas: a retirada de liquidez é proporcional em SOL/WBTC e pode realizar perdas de outros lotes. Não inclui taxas pendentes, aportes ou custos de saída. " +
-        (partial ? "Histórico parcial ou lotes sem avaliação. " : "") +
-        (available ? valuedLots + " lote(s) avaliados, " + missingLots + " sem cálculo." : "");
+      panel.dataset.tone = total === null ? "unavailable" : total > 0 ? "positive" : "zero";
+      $("withdrawalPositiveUsd").textContent = total === null ? "—" : usd(total) + mark;
+      $("withdrawalPositiveYen").textContent = total !== null && hasFx ? jpy(total * state.usdJpy) + mark : "¥ —";
+      for (const [id,value] of [["withdrawalBaseUsd",components[0]],["withdrawalDepositsUsd",components[1]],["withdrawalFeesUsd",components[2]],["withdrawalPendingUsd",components[3]]]) {
+        const field = $(id);
+        field.textContent = Number.isFinite(value) ? usd(value) : "—";
+        field.dataset.positive = String(Number.isFinite(value) && value > 0);
+      }
+      panel.title = "Soma do valor atual integral das parcelas contábeis com PnL individual positivo: capital base, aportes/depósitos e taxas reinvestidas, mais as taxas pendentes. As parcelas de liquidez não se sobrepõem. " +
+        "Os lotes não são posições separadas: retirar liquidez é proporcional em SOL/WBTC e pode realizar perdas de outros lotes; não garante PnL global positivo. " +
+        "Taxas pendentes podem ser coletadas separadamente. Não inclui reservas fora da pool nem custos de saída. " +
+        (partial ? "Subtotal parcial: histórico ou parcelas sem avaliação. " : "");
     }
 
     function renderFeeLots() {
       const result = feeLotValuations();
-      renderWithdrawalEstimate(result);
+      renderWithdrawalEstimate(result, positiveWithdrawalBreakdown(result));
       const menu = $("feeLotMenu");
       if (menu.parentElement.hidden) return;
       if (renderedFeeLots === result && renderedFeeLotsFx === state.usdJpy) return;
@@ -2973,9 +3067,10 @@ body.recovery-open>header{display:none}
       const container = $("externalLots");
       lots.forEach(({lot, value, poolValue, closed}, index) => {
         if (!container.children[index]) container.append(createLotCard("Aportado"));
-        fillLotCard(container.children[index], "Aporte " + lot.number, lot.costUsd, value,
+        fillLotCard(container.children[index], lot.title || "Aporte " + lot.number, lot.costUsd, value,
           closed ? "Parte da saída" : "Na liquidez", poolValue, lot.estimated);
       });
+      while (container.children.length > lots.length) container.lastElementChild.remove();
     }
 
     function totalPositionValue() {
@@ -3475,12 +3570,14 @@ body.recovery-open>header{display:none}
       const lotsValue = lots.reduce((sum, entry) => sum + entry.value, 0);
       const lotsPoolValue = lots.reduce((sum, entry) => sum + entry.poolValue, 0);
       const firstValue = (positionValue - lotsValue) * salaryShare;
-      renderExternalLots([{
-        lot: {number: 1, costUsd: salaryCapital, estimated: true},
-        value: firstValue,
-        poolValue: closed ? firstValue : (liq - lotsPoolValue) * salaryShare,
-        closed
-      }, ...lots.map(entry => ({...entry, closed}))]);
+      if (closed) {
+        renderExternalLots([{
+          lot: {number:1,costUsd:salaryCapital,estimated:true},
+          value:firstValue,poolValue:firstValue,closed
+        },...lots.map(entry=>({...entry,closed}))]);
+      } else {
+        renderExternalLots(positiveWithdrawalBreakdown(feeLotValuations()).contributions);
+      }
       $("averageSolPurchase").textContent = "Média: " + averageSolPurchase.toFixed(2).replace(".", ",") + " USDT/SOL";
 
       setMetric("rowUncollected", "metricUncollected", pendingLabel, "positive");
