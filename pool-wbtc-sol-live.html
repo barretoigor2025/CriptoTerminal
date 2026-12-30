@@ -1181,6 +1181,49 @@ body.recovery-open>header{display:none}
  #allocationCard .alloc-line{padding:3px 2px;gap:1px;font-size:8px}
  #allocationCard .alloc-asset-head{gap:1px}
 }
+
+/* Compact composition; withdrawal estimates reuse the fee-lot accounting. */
+#allocationCard{container-type:inline-size;grid-template-rows:auto auto auto;row-gap:4px}
+#allocationCard .alloc-header{grid-column:1/-1;display:flex;align-items:center;gap:6px;min-width:0}
+#allocationCard .alloc-header .card-title{flex:0 0 auto;white-space:nowrap;font-size:10px}
+#allocationCard .alloc-header .alloc-scale{flex:1;grid-template-columns:16px minmax(0,1fr) 16px;min-width:0;gap:2px}
+#allocationCard .alloc-header canvas{width:16px;height:16px}
+#allocationCard .alloc-line{grid-template-rows:auto auto auto auto;gap:1px;padding:3px 4px}
+#allocationCard .alloc-line .capital-yen{font-size:.9em}
+#withdrawalEstimate{grid-column:1/-1;display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,1fr);gap:2px 7px;min-width:0;padding:5px 5px 3px;background:#0d211c66;border:1px solid #27b38d40;border-radius:5px;font-family:inherit}
+#withdrawalEstimate .withdrawal-main,#withdrawalEstimate .withdrawal-gain{min-width:0;display:grid;align-content:start;gap:1px}
+#withdrawalEstimate .withdrawal-gain{text-align:right;border-left:1px solid #ffffff12;padding-left:5px}
+#withdrawalEstimate .withdrawal-label,#withdrawalEstimate .withdrawal-note{color:var(--muted);font-size:9px;line-height:1.15;overflow-wrap:normal}
+#withdrawalEstimate .withdrawal-note{grid-column:1/-1;color:#a2adb7;font-size:8px}
+#withdrawalEstimate :is(strong,b){font-size:14px;font-weight:750;color:var(--green);line-height:1.15;white-space:nowrap;font-variant-numeric:tabular-nums}
+#withdrawalEstimate .withdrawal-gain b{font-size:12px}
+#withdrawalEstimate[data-tone="unavailable"] :is(strong,b),#withdrawalEstimate[data-tone="zero"] :is(strong,b){color:var(--muted)}
+#withdrawalEstimate .capital-yen{font-size:9px;line-height:1.1;white-space:nowrap}
+@container (min-width:260px){
+  #allocationCard .alloc-line{grid-template-columns:minmax(0,1fr) max-content;grid-template-rows:auto auto auto;align-items:baseline;column-gap:4px}
+  #allocationCard .alloc-asset-head{grid-column:1/-1}
+  #allocationCard .alloc-line .alloc-amount{grid-area:2/1;text-align:left}
+  #allocationCard .alloc-line em{grid-area:2/2}
+  #allocationCard .alloc-line .capital-yen{grid-area:3/1/4/-1}
+  #withdrawalEstimate .withdrawal-main,#withdrawalEstimate .withdrawal-gain{grid-template-columns:minmax(0,1fr) max-content;align-items:baseline;column-gap:4px}
+  #withdrawalEstimate .withdrawal-label{grid-column:1/-1}
+  #withdrawalEstimate .capital-yen{text-align:right}
+  #withdrawalEstimate .withdrawal-gain b{text-align:left}
+}
+@container (max-width:210px){
+  #allocationCard .alloc-header{gap:3px}
+  #allocationCard .alloc-header .card-title{font-size:9px}
+  #allocationCard .alloc-header .alloc-scale{grid-template-columns:12px minmax(0,1fr) 12px}
+  #allocationCard .alloc-header canvas{width:12px;height:12px}
+  #withdrawalEstimate{padding:3px;gap:2px 4px}
+  #withdrawalEstimate .withdrawal-label{font-size:8px}
+  #withdrawalEstimate :is(strong,b){font-size:11px}
+  #withdrawalEstimate .withdrawal-gain b{font-size:10px}
+  #withdrawalEstimate .capital-yen{font-size:8px}
+}
+@media(orientation:landscape){
+  .side-content>.detail-grid{grid-template-columns:minmax(0,1fr) minmax(0,1fr) minmax(0,1.06fr) minmax(0,1.38fr) minmax(0,2fr)}
+}
 </style>
 </head>
 <body>
@@ -1251,7 +1294,7 @@ body.recovery-open>header{display:none}
               <span class="equivalent-sol"><canvas id="solEquivalentIcon" aria-hidden="true"></canvas><span><b id="solEquivalent">—</b> SOL</span></span>
             </div><div class="metric-row no-btn" id="rowAge" title="Compra na BingX em 03/12/2026 às 14:36 JST"><span class="label">Idade da pool</span><span class="value" id="metricAge">—</span><button type="button" id="netButton" aria-haspopup="dialog" aria-controls="networkDialog" title="Taxas de rede parciais · abrir detalhes"><span class="net-label">Gastos com taxas</span><span id="netUsd"></span> <span id="netYen"></span> ›</button></div></section>
                   <div class="allocation-card subcard" id="allocationCard" aria-label="Composição da pool">
-        <div class="card-title">Composição</div>
+        <div class="alloc-header"><div class="card-title">Composição</div>
         <div class="alloc-scale" aria-hidden="true">
           <canvas id="solAllocationIcon" title="Solana"></canvas>
           <div class="alloc-bar">
@@ -1259,9 +1302,19 @@ body.recovery-open>header{display:none}
             <div class="alloc-fill btc" id="btcFill"></div>
           </div>
           <canvas id="btcAllocationIcon" title="Bitcoin"></canvas>
-        </div>
+        </div></div>
         <div class="alloc-line alloc-sol"><div class="alloc-asset-head"><span>SOL</span><b id="solShare">--</b></div><strong id="solCompositionAmount" class="alloc-amount" title="Quantidade de SOL na posição">—</strong><em id="solValue">--</em><span class="capital-yen" id="solCompositionYen">¥ —</span></div>
         <div class="alloc-line alloc-btc"><div class="alloc-asset-head"><span>WBTC</span><b id="btcShare">--</b></div><strong id="btcCompositionAmount" class="alloc-amount" title="Quantidade de WBTC na posição">—</strong><em id="btcValue">--</em><span class="capital-yen" id="btcCompositionYen">¥ —</span></div>
+        <section id="withdrawalEstimate" class="withdrawal-estimate" aria-label="Estimativa de retirada dos lotes positivos">
+          <div class="withdrawal-main" title="Soma do valor atual das taxas reinvestidas cujo PnL individual é positivo. Inclui o valor reaplicado e sua valorização.">
+            <span class="withdrawal-label">Retirada estimada · taxas PnL+</span>
+            <strong id="withdrawalPositiveUsd">—</strong><span class="capital-yen" id="withdrawalPositiveYen">¥ —</span>
+          </div>
+          <div class="withdrawal-gain" title="Valorização acima do custo dos lotes positivos, incluída no valor estimado de retirada.">
+            <span class="withdrawal-label">Ganho dos lotes</span><b id="withdrawalPositiveGain">—</b><span class="capital-yen" id="withdrawalGainYen">¥ —</span>
+          </div>
+          <div class="withdrawal-note" id="withdrawalNote">Aguardando leitura on-chain.</div>
+        </section>
         </div>
 
     </div>
@@ -2242,6 +2295,7 @@ body.recovery-open>header{display:none}
         state.onchainError = err.message || "falha on-chain";
         $("positionStatus").textContent = state.positionValuation ? "última leitura · sem conexão" : "Sem conexão · estimativa";
         $("positionStatus").title = state.onchainError;
+        renderFeeLots();
       } finally {
         state.onchainLoading = false;
         nextFeeRefreshAt = performance.now() + FEE_REFRESH_MS;
@@ -2723,19 +2777,21 @@ body.recovery-open>header{display:none}
       pnlRow.append(returned);tile.append(pnlRow);
       return tile;
     }
-    function renderFeeLots() {
-      const menu = $("feeLotMenu");
-      if (menu.parentElement.hidden) return;
-      const target = $("feeLots");
+    let feeLotValuationCache = null;
+    let withdrawalRenderKey = "";
+    let renderedFeeLots = null, renderedFeeLotsFx = null;
+    function feeLotValuations() {
       const events = ledgerState?.events || [];
-      const active = feeReinvestmentLots(events);
-      const archived = migratedLots;
       const currentRaw = Number(state.onchain.liquidityRaw);
-      const marketValuePerUnit = ledgerState?.status !== "closed" && state.onchain.source === "onchain" &&
+      const closed = ledgerState?.status === "closed";
+      const marketValuePerUnit = !closed && state.onchain.source === "onchain" &&
         state.positionValuation && currentRaw > 0 ? liquidity() / currentRaw : null;
-      const fragment = document.createDocumentFragment();
-      let positiveTotal = 0, negativeTotal = 0, valuedLots = 0, missingLots = 0;
-      for (const lot of [...active, ...archived].sort((a,b) => b.time - a.time)) {
+      const previous = feeLotValuationCache;
+      if (previous && previous.events === events && previous.currentRaw === currentRaw &&
+          previous.marketValuePerUnit === marketValuePerUnit && previous.closed === closed) return previous;
+      let positiveTotal = 0, positiveGain = 0, negativeTotal = 0, valuedLots = 0, missingLots = 0, valuedRaw = 0;
+      const lots = [];
+      for (const lot of [...feeReinvestmentLots(events), ...migratedLots].sort((a,b) => b.time - a.time)) {
         const priced = lot.deposits.length > 0 && lot.deposits.every(event => Number.isFinite(event.usd));
         const depositedUsd = priced ? lot.deposits.reduce((sum,event) => sum + event.usd, 0) : null;
         const base = lot.archived ? lot.feeUsd : Number.isFinite(lot.feeUsd) ?
@@ -2745,16 +2801,69 @@ body.recovery-open>header{display:none}
           lot.deposits.reduce((sum,event) => sum + depositedLiquidity(event.sol,event.btc,POOL.tickLower,POOL.tickUpper),0) *
           (depositedUsd > 0 ? base / depositedUsd : 0);
         const withdrawnLater = events.some(event => event.kind === "withdrawal" && event.time >= (lot.archived ? 0 : lot.time));
-        const value = raw === null || marketValuePerUnit === null || withdrawnLater ? null : raw * marketValuePerUnit;
+        const value = Number.isFinite(raw) && raw >= 0 && Number.isFinite(marketValuePerUnit) &&
+          marketValuePerUnit >= 0 && !withdrawnLater ? raw * marketValuePerUnit : null;
         if (Number.isFinite(value) && Number.isFinite(base) && base > 0) {
           valuedLots++;
-          if (value - base >= 0.005) positiveTotal += value;
-          else if (value - base <= -0.005) negativeTotal += value;
+          valuedRaw += raw;
+          if (value - base >= 0.005) {
+            positiveTotal += value;
+            positiveGain += value - base;
+          } else if (value - base <= -0.005) negativeTotal += value;
         } else {
           missingLots++;
         }
-        const tile = createCompactFeeCard(lot, base, value, withdrawnLater);
-        fragment.append(tile);
+        lots.push({lot,base,value,withdrawnLater});
+      }
+      return feeLotValuationCache = {events,currentRaw,marketValuePerUnit,closed,lots,
+        positiveTotal,positiveGain,negativeTotal,valuedLots,missingLots,valuedRaw};
+    }
+
+    function renderWithdrawalEstimate(result) {
+      const {closed, valuedLots, missingLots, valuedRaw, currentRaw, positiveTotal, positiveGain} = result;
+      // The position is polled every 5s. Never label cached or disconnected prices as a current withdrawal estimate.
+      const fresh = state.lastOnchainUpdate && !state.onchainError &&
+        Date.now() - Number(state.lastOnchainUpdate) <= 30000;
+      const hasFx = Number.isFinite(state.usdJpy) && state.usdJpy > 0;
+      // A failed ledger scan may omit recent deposits/withdrawals: mark the estimate partial.
+      const partial = Boolean(missingLots || ledgerMessage !== "Histórico conferido na blockchain");
+      const consistent = currentRaw > 0 && valuedRaw <= currentRaw + 0.000001;
+      const available = !closed && Boolean(fresh) && consistent && valuedLots > 0;
+      const mark = available && partial ? "*" : "";
+      const poolPnl = liquidity() - (POOL.currentCostBasis + externalLotsCost);
+      const positionLoss = poolPnl < 0;
+      const note = closed ? "Posição encerrada." : !fresh ? "Aguardando leitura atual." :
+        !available ? "Sem lotes avaliáveis com segurança." :
+        (partial ? "* Histórico parcial. " : "") +
+        (positionLoss ? "Pool no prejuízo; saque proporcional." : "Saque proporcional · antes de custos.");
+      const key = JSON.stringify([available,mark,positiveTotal,positiveGain,hasFx?state.usdJpy:null,note]);
+      if (key === withdrawalRenderKey) return;
+      withdrawalRenderKey = key;
+      const panel = $("withdrawalEstimate");
+      panel.dataset.tone = !available ? "unavailable" : positiveTotal > 0 ? "positive" : "zero";
+      $("withdrawalPositiveUsd").textContent = available ? usd(positiveTotal) + mark : "—";
+      $("withdrawalPositiveYen").textContent = available && hasFx ? jpy(positiveTotal * state.usdJpy) + mark : "¥ —";
+      $("withdrawalPositiveGain").textContent = available ? (positiveGain > 0 ? "+" : "") + usd(positiveGain) + mark : "—";
+      $("withdrawalGainYen").textContent = available && hasFx ? jpy(positiveGain * state.usdJpy) + mark : "¥ —";
+      $("withdrawalNote").textContent = note;
+      panel.title = "Estimativa contábil das taxas reinvestidas com PnL individual positivo. Os lotes não são posições separadas: a retirada de liquidez é proporcional em SOL/WBTC e pode realizar perdas de outros lotes. Não inclui taxas pendentes, aportes ou custos de saída. " +
+        (partial ? "Histórico parcial ou lotes sem avaliação. " : "") +
+        (available ? valuedLots + " lote(s) avaliados, " + missingLots + " sem cálculo." : "");
+    }
+
+    function renderFeeLots() {
+      const result = feeLotValuations();
+      renderWithdrawalEstimate(result);
+      const menu = $("feeLotMenu");
+      if (menu.parentElement.hidden) return;
+      if (renderedFeeLots === result && renderedFeeLotsFx === state.usdJpy) return;
+      renderedFeeLots = result;
+      renderedFeeLotsFx = state.usdJpy;
+      const target = $("feeLots");
+      const {positiveTotal, negativeTotal, valuedLots, missingLots, lots} = result;
+      const fragment = document.createDocumentFragment();
+      for (const {lot,base,value,withdrawnLater} of lots) {
+        fragment.append(createCompactFeeCard(lot, base, value, withdrawnLater));
       }
       for (const [id, label, sum] of [
         ["feeLotsPositiveTotal", "Positivo", positiveTotal],
