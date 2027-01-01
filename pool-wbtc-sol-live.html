@@ -2659,21 +2659,42 @@ body.recovery-open>header{display:none}
     const archivedFeeDeposits = [{"time": 1796337364, "signature": "4sakzqSYraxBrPZLCpLNKL3Bh1BRZNdTKvFfGKGZoEV3MZdEW2ZzaUXME3EBjCiGyKMoevTsdX3TvZfC8uJd5EF3", "sol": 0.013932487, "btc": 0.00016869, "usd": 10.01848553415}, {"time": 1796337380, "signature": "3fYUkZbNp68DdyaiASfciRFYg2xgkwyK1Avt1tNrba57ZAfJSDeE9fd17DmPJszAvRY5HfEAR3gajUDy9Pp5FLPE", "sol": 0.013523299, "btc": 0.00016527, "usd": 9.80653311495},{"kind":"deposit","slot":479774428,"time":1796900314,"sol":0.539408601,"btc":0.00019529,"usd":41.42,"signature":"3LyWwxmBbPVfF8ZDV82csY87Xvn71EeQgVoNWjDSy7i15vyQBTBxjrNG3nJAKp33Uimba1D8igLNjbHBqa9YQDoa","id":"3LyWwxmBbPVfF8ZDV82csY87Xvn71EeQgVoNWjDSy7i15vyQBTBxjrNG3nJAKp33Uimba1D8igLNjbHBqa9YQDoa","order":0},{"kind":"deposit","slot":479774558,"time":1796900342,"sol":0.000810383,"btc":2.9e-7,"usd":0.06206,"signature":"3Fi6zipQqFhgRhj9AGZjHbSMtYmM95xkYdD87ATWu78yKST86je9UHxP9vsPvVcpuZXhkD5V9Fnny7bpWt53m9vY","id":"3Fi6zipQqFhgRhj9AGZjHbSMtYmM95xkYdD87ATWu78yKST86je9UHxP9vsPvVcpuZXhkD5V9Fnny7bpWt53m9vY","order":0},{"time":1796470021,"signature":"5vw8QaAkcQsjVGj5tuVbwgLQ4je9ofojyRfSTyCMZzzyQkn4tPdAhnvmo5cvxBb1NWgQeBT9JK7Gva5iimdxKMTE","sol":0.429965543,"btc":0.00058728,"usd":50.14053594754},{"time":1796470033,"signature":"eSsq5iSrbSc8iDAqyqMqZZJMjTEDM2gKJeBDMi5ArxkhDWUatEHjL4kzA1BfR325kC6RFV9xV4FEz9ZXq669mvc","sol":0.014858164,"btc":0.00002024,"usd":1.73030427992},{"time":1796509387,"signature":"3GzVvsQz9syiQiNJCcvAhuZY5kSwH4fpxLoUqdkUv7fWtKSk9V3suG5SXZeEonSVJd9UANczg8NfTzuE36QrJv1y","sol":0.086691984,"btc":0.00025707,"usd":16.159105232819996},{"time":1796549344,"signature":"5VkFpbCNaZzo1V7QGuZP3msycYNKvqE5ZhYkRnuhWBUVXQFp6buihDWGavoktWA9bsXSmGP2bo5XLHHvG2vuqdQf","sol":0.019380905,"btc":0.00017902,"usd":9.01058877875}];
 
     function feeReinvestmentLots(events) {
-      const operations = [...events]
-        .sort((a,b) => a.slot - b.slot || a.order - b.order);
-      const lots = [];
-      let collection;
+      // Match the ledger's cumulative available-fee accounting, FIFO.
+      // A later deposit may use the remainder of an earlier collection.
+      // Split each deposit proportionally; its liquidity is never counted twice.
+      const operations = [...events].sort((a,b) =>
+        a.slot - b.slot || a.order - b.order || String(a.id || "").localeCompare(String(b.id || "")));
+      const lots = [], available = [];
+      let firstDeposit = true;
       for (const event of operations) {
-        if (event.kind === "fees") {
-          collection = {time:event.time, signature:event.signature, feeUsd:event.usd,
-            feeSol:event.sol, feeWbtc:event.btc, deposits:[]};
-        } else if (event.kind === "withdrawal") {
-          collection = undefined;
-        } else if (event.kind === "deposit" && collection &&
-          event.time > (ledgerState?.opening?.completedAt || 0) &&
-          event.time - collection.time <= 1800 && !externalDepositSignatures.has(event.signature)) {
-          collection.deposits.push(event);
-          if (collection.deposits.length === 1) lots.push(collection);
+        if (event.kind === "fees" && Number.isFinite(event.usd) && event.usd > 0) {
+          available.push({lot:{time:event.time, signature:event.signature, feeUsd:event.usd,
+            feeSol:event.sol, feeWbtc:event.btc, deposits:[]}, remaining:event.usd});
+          continue;
+        }
+        if (event.kind === "withdrawal") {
+          // The aggregate valuation already rejects withdrawals.
+          available.length = 0;
+          continue;
+        }
+        if (event.kind !== "deposit") continue;
+        if (firstDeposit || event.time <= (ledgerState?.opening?.completedAt || 0)) {
+          firstDeposit = false;
+          continue;
+        }
+        if (externalDepositSignatures.has(event.signature) || !Number.isFinite(event.usd) ||
+            !(event.usd > 0) || !Number.isFinite(event.sol) || !Number.isFinite(event.btc)) continue;
+        let remaining = event.usd;
+        while (remaining > 1e-9 && available.length) {
+          const entry = available[0];
+          const covered = Math.min(remaining, entry.remaining);
+          const fraction = covered / event.usd;
+          if (!entry.lot.deposits.length) lots.push(entry.lot);
+          entry.lot.deposits.push({...event, usd:covered, sol:event.sol*fraction, btc:event.btc*fraction,
+            originalFraction:fraction});
+          entry.remaining -= covered;
+          remaining -= covered;
+          if (entry.remaining <= 1e-9) available.shift();
         }
       }
       return lots;
@@ -2845,7 +2866,13 @@ body.recovery-open>header{display:none}
       const depositKey = e => e.id || (e.signature + ":" + (e.order || 0));
       for (const row of result.lots) {
         if (row.lot.archived) continue;
-        for (const deposit of row.lot.deposits) feeCoverage.set(depositKey(deposit), row.coveredFraction);
+        for (const deposit of row.lot.deposits) {
+          const key = depositKey(deposit);
+          const fraction = Number.isFinite(row.coveredFraction) && Number.isFinite(deposit.originalFraction)
+            ? row.coveredFraction * deposit.originalFraction : null;
+          const previous = feeCoverage.has(key) ? feeCoverage.get(key) : 0;
+          feeCoverage.set(key, fraction === null || previous === null ? null : Math.min(1, previous + fraction));
+        }
       }
       // Historical contributions have explicit cost and estimated units in the current range.
       for (const lot of externalLots) {
@@ -2938,6 +2965,7 @@ body.recovery-open>header{display:none}
       if (key === withdrawalRenderKey) return;
       withdrawalRenderKey = key;
       const panel = $("withdrawalEstimate");
+      $("withdrawalNote").textContent = note;
       panel.dataset.tone = total === null ? "unavailable" : total > 0 ? "positive" : "zero";
       $("withdrawalPositiveUsd").textContent = total === null ? "—" : usd(total) + mark;
       $("withdrawalPositiveYen").textContent = total !== null && hasFx ? jpy(total * state.usdJpy) + mark : "¥ —";
