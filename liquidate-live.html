@@ -49,12 +49,12 @@
     border-left:1px solid var(--line);border-right:1px solid var(--line)}
 
   /* ---------- quadro do gráfico ---------- */
-  .card{margin-top:14px;background:var(--panel);border:1px solid var(--line);
+  .card{margin-top:14px;background:#04070a;border:1px solid var(--line);
     border-radius:16px;overflow:hidden;position:relative;
     box-shadow:0 0 0 1px rgba(0,0,0,.6),0 18px 50px rgba(0,0,0,.55)}
   .panes{display:grid;grid-template-columns:minmax(0,3fr) minmax(0,1fr)}
   .pane{position:relative;min-width:0}
-  .pane.bars{border-left:1px solid var(--line);background:rgba(255,255,255,.012)}
+  .pane.bars{border-left:1px solid rgba(148,163,184,.18);background:#04070a}
   .pane-title{position:absolute;top:8px;left:12px;z-index:3;color:var(--dim);
     font-size:11px;letter-spacing:2px;text-transform:uppercase;pointer-events:none}
   .pane-title b{color:var(--gold);font-weight:700}
@@ -71,6 +71,9 @@
   .legend .sw{display:inline-block;width:11px;height:11px;border-radius:2px;
     margin-right:6px;vertical-align:-1px}
   .legend .note{margin-left:auto;text-align:right}
+  .legend .grad{display:inline-block;width:74px;height:11px;border-radius:2px;
+    margin:0 6px;vertical-align:-1px;
+    background:linear-gradient(90deg,#16265e,#1d4ed8,#0ea5a4,#22c55e,#eab308,#f97316,#ef4444)}
 
   @media (max-width:640px){
     body{padding:10px 8px 14px}
@@ -126,11 +129,11 @@
 <div class="card" id="card">
   <div class="panes">
     <div class="pane">
-      <div class="pane-title"><b>BTC</b> · velas</div>
+      <div class="pane-title"><b>BTC</b> · mapa de liquidações</div>
       <canvas id="cv-main"></canvas>
     </div>
     <div class="pane bars">
-      <div class="pane-title">Liquidez</div>
+      <div class="pane-title">Perfil de liquidez</div>
       <canvas id="cv-bars"></canvas>
     </div>
   </div>
@@ -138,14 +141,11 @@
 </div>
 
 <div class="legend">
-  <span><span class="sw" style="background:#1fd6a2"></span>Longs · recente</span>
-  <span><span class="sw" style="background:#12876b"></span>Longs · 1–7 dias</span>
-  <span><span class="sw" style="background:#0a4d3c"></span>Longs · antigo</span>
-  <span><span class="sw" style="background:#ff4d5e"></span>Shorts · recente</span>
-  <span><span class="sw" style="background:#a82c3a"></span>Shorts · 1–7 dias</span>
-  <span><span class="sw" style="background:#5e1a22"></span>Shorts · antigo</span>
-  <span><span class="sw" style="background:transparent;border:1.5px solid #e8b34b"></span>Cluster</span>
-  <span class="note">Calor e clusters são estimativa do modelo do CriptoTerminal sobre candles reais, escalada pelo OI conhecido (Hyperliquid + OKX). Preço, velas e liquidações são ao vivo.</span>
+  <span>Intensidade estimada<span class="grad"></span>baixa → alta</span>
+  <span><span class="sw" style="background:#22c55e"></span>Barras verdes · longs abaixo</span>
+  <span><span class="sw" style="background:#f97316"></span>Barras laranja · shorts acima</span>
+  <span><span class="sw" style="background:transparent;border:1.5px solid #e8b34b"></span>Cluster / linha de máximo</span>
+  <span class="note">Mapa de calor, perfil e clusters são estimativa do modelo do CriptoTerminal sobre candles reais, escalada pelo OI conhecido (Hyperliquid + OKX). Preço, velas e liquidações são ao vivo.</span>
 </div>
 
 <script>
@@ -172,6 +172,7 @@ var TF_MS={"15m":9e5,"1h":36e5,"4h":144e5,"12h":432e5,"1d":864e5,"1w":6048e5,"1M
 var state={tf:"1h",zoom:0.05,priceOff:0,timeShift:0,price:0,chg24:null,oiParts:{hl:0,okx:0}};
 function knownOI(){return state.oiParts.hl+state.oiParts.okx;}
 var candles=[],heat=[],heatMax=1,book={bids:[],asks:[]},particles=[];
+var heatEvents=[],evByBirth=[],evByDeath=[],heatVer=0,maxLines={short:null,long:null};
 var view={hi:0,lo:0};
 var SRC={binance:{price:0,last:0},okx:{price:0,last:0},hl:{price:0,last:0},coinbase:{price:0,last:0}};
 function fresh(k){return Date.now()-SRC[k].last<20000&&SRC[k].price>0;}
@@ -179,7 +180,7 @@ function anyFresh(){return Object.keys(SRC).some(fresh);}
 
 /* ---------------- calor estimado (modelo do terminal) ---------------- */
 function computeHeat(){
-  heat=[];heatMax=1;
+  heat=[];heatMax=1;heatEvents=[];evByBirth=[];evByDeath=[];heatVer++;
   if(!candles.length||!state.price)return;
   var step=state.price*0.001,map={},now=Date.now();
   var sufLo=new Array(candles.length+1),sufHi=new Array(candles.length+1);
@@ -195,7 +196,7 @@ function computeHeat(){
      75% do OI nocional conhecido (HL+OKX) — o nocional total dos dois
      lados é 2× o OI, então o potencial mapeado é fração plausível dele. */
   var levs=[[5,.10],[10,.22],[20,.26],[25,.18],[50,.14],[75,.06],[100,.04]];
-  var sideTotal={long:0,short:0};
+  var sideTotal={long:0,short:0},rawEvents=[];
   candles.forEach(function(c,idx){
     var ageD=(now-c.t)/864e5;
     var age=ageD<1?0:(ageD<7?1:2);
@@ -207,15 +208,38 @@ function computeHeat(){
         var b=Math.round(t[0]/step),key=t[1]+"|"+b+"|"+age+"|"+(t[2]?1:0);
         if(!map[key])map[key]={p:b*step,side:t[1],age:age,swept:t[2],val:0};
         map[key].val+=w;if(!t[2])sideTotal[t[1]]+=w;
+        /* evento p/ o heatmap temporal: nasce nesta vela e morre na
+           primeira vela futura que cruza o nível (varrido). O peso aqui
+           é o de nascimento (sem o decaimento até hoje); o decaimento
+           ao longo das colunas é aplicado na montagem da grade. */
+        var death=Infinity;
+        if(t[2])for(var j=idx+1;j<candles.length;j++){
+          if(t[1]==="long"?candles[j].low<=t[0]:candles[j].high>=t[0]){death=j;break;}
+        }
+        rawEvents.push({birth:idx,death:death,k:b,p:b*step,side:t[1],
+          w:(c.qvol||c.volume*c.close)*lv[1],swept:t[2]});
       });
     });
   });
-  var oi=knownOI();
+  var oi=knownOI(),sideScale={long:1,short:1};
+  ["long","short"].forEach(function(sd){
+    if(oi>0&&sideTotal[sd]>0)sideScale[sd]=0.75*oi/sideTotal[sd];
+  });
   Object.keys(map).forEach(function(key){
     var h=map[key];
-    if(oi>0&&!h.swept&&sideTotal[h.side]>0)h.val*=0.75*oi/sideTotal[h.side];
+    if(!h.swept)h.val*=sideScale[h.side];
     heat.push(h);
     if(!h.swept&&h.val>heatMax)heatMax=h.val;
+  });
+  /* eventos escalados p/ a mesma ordem de grandeza dos totais/clusters.
+     O peso bruto de nascimento é convertido com o decaimento que ele
+     teria hoje, pra coluna atual bater com o modelo agregado. */
+  rawEvents.forEach(function(e){
+    var ageD=(now-candles[e.birth].t)/864e5;
+    e.val=e.w*Math.exp(-ageD/14)*sideScale[e.side];
+    heatEvents.push(e);
+    (evByBirth[e.birth]=evByBirth[e.birth]||[]).push(e);
+    if(e.death!==Infinity)(evByDeath[e.death]=evByDeath[e.death]||[]).push(e);
   });
 }
 function totals(){
@@ -289,7 +313,7 @@ function resize(){
     cv.width=Math.round(r.width*DPR);cv.height=Math.round(r.height*DPR);
   });
 }
-window.addEventListener("resize",resize);
+window.addEventListener("resize",function(){heatCache.key="";resize();});
 
 function mainGeom(W){
   /* calha do eixo enxuta: rótulo "49,500" a 10px mono ≈36px;
@@ -322,15 +346,115 @@ function fitZoom(){
 function zoomLabel(){
   $("z-label").textContent="ZOOM ±"+fmtPct(state.zoom*100,state.zoom<0.01?2:1)+"%";
 }
-function heatRGBA(h){
-  /* calor é FUNDO: alpha baixo, velas por cima com contraste total */
-  var t=Math.pow(clamp(h.val/heatMax,0,1),0.5);
-  if(h.swept)return "rgba(120,110,95,"+(0.02+0.05*t)+")";
-  if(h.side==="short")return "rgba(255,77,94,"+(0.012+0.12*t)+")";
-  return "rgba(31,214,162,"+(0.012+0.105*t)+")";
+/* colormap térmico da referência: azul escuro → azul → verde-azulado
+   → verde → amarelo → laranja → vermelho, por intensidade */
+var HEAT_STOPS=[[0,[22,38,94]],[0.22,[29,78,216]],[0.42,[14,165,164]],
+  [0.58,[34,197,94]],[0.74,[234,179,8]],[0.88,[249,115,22]],[1,[239,68,68]]];
+function heatColor(t){
+  for(var i=1;i<HEAT_STOPS.length;i++){
+    if(t<=HEAT_STOPS[i][0]||i===HEAT_STOPS.length-1){
+      var a=HEAT_STOPS[i-1],b=HEAT_STOPS[i];
+      var f=clamp((t-a[0])/Math.max(1e-6,b[0]-a[0]),0,1);
+      var r=Math.round(a[1][0]+(b[1][0]-a[1][0])*f),
+          g=Math.round(a[1][1]+(b[1][1]-a[1][1])*f),
+          bl=Math.round(a[1][2]+(b[1][2]-a[1][2])*f);
+      return "rgba("+r+","+g+","+bl+","+(0.55+0.45*t)+")";
+    }
+  }
+  return "rgba(239,68,68,1)";
 }
-var AGE_COL={long:["#1fd6a2","#12876b","#0a4d3c"],short:["#ff4d5e","#a82c3a","#5e1a22"]};
-
+/* Camada de calor pixelizada em canvas fora da tela, reconstruída só
+   quando dados/zoom/tempo/tamanho mudam (com throttle); entre
+   reconstruções ela é blitada com ajuste vertical pro preço ao vivo.
+   Cada coluna = uma vela; a intensidade é o estoque de níveis de
+   liquidação ativos até aquela vela (nascem nas velas, morrem quando
+   o preço cruza), com decaimento por idade — a evolução do mapa. */
+var heatLayer=document.createElement("canvas"),heatCache={key:"",hi:0,lo:0,at:0};
+function buildHeatLayer(W,H,gm,visStart,vis,bw,candleRight){
+  var padT=gm.padT,padB=gm.padB,padL=gm.padL,plotW=gm.plotRight,plotH=H-padT-padB;
+  var rows=clamp(Math.round(plotH/7),40,110),cols=vis.length;
+  var rowStep=(view.hi-view.lo)/rows;
+  var cells=new Float64Array(Math.max(1,cols*rows)),cellMax=1;
+  var levelMap=new Map(),step=state.price*0.001;
+  function decayTo(fromT,toT){
+    var f=Math.exp(-Math.max(0,toT-fromT)/864e5/14);
+    if(f<0.999)levelMap.forEach(function(v,k){levelMap.set(k,v*f);});
+  }
+  if(cols&&heatEvents.length){
+    var t0=candles[visStart].t;
+    heatEvents.forEach(function(e){
+      if(e.birth<=visStart&&e.death>visStart){
+        var v=e.val*Math.exp(-Math.max(0,t0-candles[e.birth].t)/864e5/14)
+          /Math.exp(-Math.max(0,Date.now()-candles[e.birth].t)/864e5/14);
+        levelMap.set(e.k,(levelMap.get(e.k)||0)+v);
+      }
+    });
+    for(var ci=0;ci<cols;ci++){
+      var idx=visStart+ci;
+      if(ci>0){
+        decayTo(candles[idx-1].t,candles[idx].t);
+        (evByBirth[idx]||[]).forEach(function(e){
+          var v=e.val/Math.exp(-Math.max(0,Date.now()-candles[e.birth].t)/864e5/14);
+          levelMap.set(e.k,(levelMap.get(e.k)||0)+v);
+        });
+        (evByDeath[idx]||[]).forEach(function(e){
+          var v=e.val*Math.exp(-Math.max(0,candles[idx].t-candles[e.birth].t)/864e5/14)
+            /Math.exp(-Math.max(0,Date.now()-candles[e.birth].t)/864e5/14);
+          levelMap.set(e.k,Math.max(0,(levelMap.get(e.k)||0)-v));
+        });
+      }
+      levelMap.forEach(function(v,k){
+        if(v<=0)return;
+        var p=k*step;
+        if(p<view.lo||p>view.hi)return;
+        var row=clamp(Math.floor((view.hi-p)/rowStep),0,rows-1);
+        var cell=ci*rows+row;
+        cells[cell]+=v;
+        if(cells[cell]>cellMax)cellMax=cells[cell];
+      });
+    }
+  }
+  heatLayer.width=Math.round(W*DPR);heatLayer.height=Math.round(H*DPR);
+  var c=heatLayer.getContext("2d");
+  c.setTransform(DPR,0,0,DPR,0,0);c.clearRect(0,0,W,H);
+  var cellH=plotH/rows,gapX=bw>4.5?1:0.5,gapY=cellH>4.5?1:0.5;
+  var extraCols=Math.max(0,Math.ceil((plotW-candleRight)/Math.max(1,bw)));
+  for(var col=0;col<cols+extraCols;col++){
+    var srcCol=Math.min(col,cols-1);
+    var x=padL+col*bw;
+    if(x>plotW)break;
+    for(var row2=0;row2<rows;row2++){
+      var v2=cells[srcCol*rows+row2];
+      if(v2<=0)continue;
+      var t=Math.pow(clamp(v2/cellMax,0,1),0.42);
+      if(t<0.07)continue;
+      c.fillStyle=heatColor(t);
+      c.fillRect(x+gapX/2,padT+row2*cellH+gapY/2,
+        Math.max(1,bw-gapX),Math.max(1,cellH-gapY));
+    }
+  }
+  heatCache.hi=view.hi;heatCache.lo=view.lo;heatCache.at=performance.now();
+}
+function drawHeatLayer(c,W,H,gm,visStart,vis,bw,candleRight){
+  var key=[heatVer,state.tf,visStart,vis.length,Math.round(W),Math.round(H),
+    state.zoom.toFixed(4),state.priceOff.toFixed(4)].join("|");
+  var nowMs=performance.now();
+  if(key!==heatCache.key&&nowMs-heatCache.at>200){
+    heatCache.key=key;
+    buildHeatLayer(W,H,gm,visStart,vis,bw,candleRight);
+  }
+  if(!heatCache.hi)return;
+  /* blit com ajuste afim vertical: a camada foi montada pra faixa
+     [lo,hi] dela; o preço ao vivo desloca a faixa um pouco a cada tick */
+  var padT=gm.padT,plotH=H-gm.padT-gm.padB;
+  var A=(heatCache.hi-heatCache.lo)/(view.hi-view.lo);
+  var yTop=padT+plotH*(view.hi-heatCache.hi)/(view.hi-view.lo);
+  c.save();
+  c.beginPath();c.rect(0,gm.padT-6,gm.plotRight+2,plotH+12);c.clip();
+  c.drawImage(heatLayer,0,0,heatLayer.width,heatLayer.height,
+    0,yTop-A*padT,W,A*H);
+  c.restore();
+}
 function draw(now){
   var W=cvM.width/DPR,H=cvM.height/DPR;
   if(!W||!H||!state.price)return;
@@ -341,36 +465,56 @@ function draw(now){
   var c=ctxM;c.setTransform(DPR,0,0,DPR,0,0);if("letterSpacing" in c)c.letterSpacing="0px";
   c.clearRect(0,0,W,H);
 
-  /* calor atrás das velas */
-  var stepPx=Math.max(2,plotH*(state.price*0.001)/(view.hi-view.lo));
-  heat.forEach(function(h){
-    if(h.p<view.lo||h.p>view.hi)return;
-    c.fillStyle=heatRGBA(h);
-    var heatH=Math.min(stepPx,11);
-    c.fillRect(padL-4,Y(h.p)-heatH/2,plotW-padL+4,heatH);
+  /* janela de velas visível (define as colunas do heatmap) */
+  var count=visibleCount(W);
+  var end=candles.length-Math.round(state.timeShift);
+  var visStart=Math.max(0,end-count);
+  var vis=candles.slice(visStart,Math.max(0,end));
+  var rightPad=clamp((plotW-padL)*0.09,30,72),candleRight=plotW-rightPad;
+  var bw=(candleRight-padL)/Math.max(vis.length,1);
+  var X=function(i){return padL+(i+0.5)*bw;};
+
+  /* fundo preto + heatmap térmico pixelizado atrás das velas */
+  c.fillStyle="#04070a";c.fillRect(0,0,W,H);
+  drawHeatLayer(c,W,H,gm,visStart,vis,bw,candleRight);
+
+  /* linhas de máximo (maior cluster de cada lado), tracejadas como na
+     referência, com rótulo discreto na esquerda */
+  maxLines={short:null,long:null};
+  [["short","Máx shorts ","#f97316",1],["long","Máx longs ","#22c55e",-1]].forEach(function(s2){
+    var cl=clusters(s2[0]).filter(function(g){
+      return s2[3]>0?g.p>state.price:g.p<state.price;})[0];
+    if(!cl)return;
+    maxLines[s2[0]]=cl;
+    var y=Y(cl.p);
+    if(y<padT+6||y>H-padB-6)return;
+    c.strokeStyle=s2[0]==="short"?"rgba(249,115,22,.65)":"rgba(34,197,94,.65)";
+    c.setLineDash([5,5]);c.lineWidth=1;
+    c.beginPath();c.moveTo(padL-4,y);c.lineTo(plotW,y);c.stroke();c.setLineDash([]);
+    c.font="600 10px system-ui,sans-serif";c.textAlign="left";c.textBaseline="middle";
+    var txt=s2[1]+fmtUsd(cl.val);
+    var tw=c.measureText(txt).width+10;
+    var ly=y-9<padT+8?y+9:y-9;
+    c.fillStyle="rgba(4,7,10,.82)";
+    c.beginPath();c.roundRect(padL,ly-7,tw,14,3);c.fill();
+    c.fillStyle=s2[2];c.fillText(txt,padL+5,ly+0.5);
   });
 
-  /* grade + eixo de preços */
+  /* grade + eixo de preços (cinza neutro sobre o preto) */
   c.font=(W<380?"10px":"11px")+" system-ui,sans-serif";c.textBaseline="middle";
   var divisions=clamp(Math.round(plotH/46),7,14);
   var rawStep=(view.hi-view.lo)/divisions,mag=Math.pow(10,Math.floor(Math.log10(rawStep)));
   var pStep=[1,2,2.5,5,10].map(function(m){return m*mag;})
     .filter(function(s){return s>=rawStep;})[0]||10*mag;
-  c.strokeStyle="rgba(243,234,216,.06)";c.fillStyle="#9a8f78";c.lineWidth=1;
+  c.strokeStyle="rgba(148,163,184,.10)";c.fillStyle="#94a3b8";c.lineWidth=1;
   for(var p=Math.ceil(view.lo/pStep)*pStep;p<view.hi;p+=pStep){
     var y=Y(p);c.beginPath();c.moveTo(padL-4,y);c.lineTo(plotW,y);c.stroke();
     c.textAlign="left";c.fillText(fmtPx(p),gm.axisX+3,y);
   }
 
-  /* velas */
-  var count=visibleCount(W);
-  var end=candles.length-Math.round(state.timeShift);
-  var vis=candles.slice(Math.max(0,end-count),Math.max(0,end));
-  var rightPad=clamp((plotW-padL)*0.09,30,72),candleRight=plotW-rightPad;
-  var bw=(candleRight-padL)/Math.max(vis.length,1);
-  var X=function(i){return padL+(i+0.5)*bw;};
+  /* velas POR CIMA do calor, verde/vermelho como na referência */
   vis.forEach(function(cd,i){
-    var up=cd.close>=cd.open,col=up?"#1fd6a2":"#ff4d5e",x=X(i);
+    var up=cd.close>=cd.open,col=up?"#22c55e":"#ef4444",x=X(i);
     c.strokeStyle=col;c.fillStyle=col;c.lineWidth=1;
     c.beginPath();c.moveTo(x,Y(cd.high));c.lineTo(x,Y(cd.low));c.stroke();
     var y1=Y(Math.max(cd.open,cd.close)),y2=Y(Math.min(cd.open,cd.close));
@@ -379,7 +523,7 @@ function draw(now){
   /* eixo de tempo: rótulos distribuídos por TODA a largura (primeiro,
      intermediários e último), com dia quando o span passa de 24h —
      nada de metade direita vazia nem "15:00" repetido sem data */
-  c.fillStyle="#9a8f78";c.textAlign="center";
+  c.fillStyle="#94a3b8";c.textAlign="center";
   c.font="9.5px system-ui,sans-serif";
   var tf=state.tf;
   var spanH=vis.length>1?(vis[vis.length-1].t-vis[0].t)/36e5:0;
@@ -425,7 +569,7 @@ function draw(now){
   /* clusters: rótulo compacto estilo print ($188M ▲1.2%), fonte pequena,
      alinhado à direita, no máximo 2 por lado, longe do preço e sem cortar */
   var labels=[];
-  [["short","▲","#ff8a94"],["long","▼","#5fe8c4"]].forEach(function(s){
+  [["short","▲","#fdba74"],["long","▼","#86efac"]].forEach(function(s){
     clusters(s[0]).forEach(function(cl){
       labels.push({y:Y(cl.p),col:s[2],
         txt:fmtUsd(cl.val)+" "+s[1]+fmtPct(Math.abs((cl.p/state.price-1)*100),1)+"%"});
@@ -439,7 +583,7 @@ function draw(now){
   labels.forEach(function(L){
     if(L.y<padT+8||L.y>H-padB-8)return;
     var w=c.measureText(L.txt).width+12,x=Math.max(padL,plotW-w-6);
-    c.fillStyle="rgba(8,6,4,.78)";c.strokeStyle="rgba(232,179,75,.4)";
+    c.fillStyle="rgba(4,7,10,.85)";c.strokeStyle="rgba(232,179,75,.45)";
     c.beginPath();c.roundRect(x,L.y-8,w,16,3);c.fill();c.stroke();
     c.fillStyle=L.col;c.textAlign="left";c.fillText(L.txt,x+6,L.y+0.5);
   });
@@ -476,63 +620,58 @@ function drawBars(padT,padB){
   var plotH=H-padT-padB,x0=8,x1=W-8,plotW=Math.max(10,x1-x0);
   var Y=function(p){return padT+plotH*(view.hi-p)/(view.hi-view.lo);};
   var c=ctxB;c.setTransform(DPR,0,0,DPR,0,0);if("letterSpacing" in c)c.letterSpacing="0px";c.clearRect(0,0,W,H);
+  c.fillStyle="#04070a";c.fillRect(0,0,W,H);
   var stepPx=Math.max(2,plotH*(state.price*0.001)/(view.hi-view.lo));
-  /* barras por nível: comprimento = valor agregado do nível (raiz p/ caber),
-     cor = lado+idade; escala pelo maior nível visível, com padding interno
-     pra nenhuma ponta encostar/cortar na borda do painel */
+  /* perfil de liquidez: barras horizontais por nível de preço, na
+     mesma escala vertical das velas. Verde = longs abaixo, laranja =
+     shorts acima; só níveis ativos (não varridos). */
   var byKey={},barMax=1;
   heat.forEach(function(h){
-    if(h.p<view.lo||h.p>view.hi)return;
+    if(h.swept||h.p<view.lo||h.p>view.hi)return;
     var key=h.side+"|"+Math.round(h.p/(state.price*0.001));
-    if(!byKey[key])byKey[key]={p:h.p,side:h.side,age:h.age,swept:h.swept,sum:0,big:0};
+    if(!byKey[key])byKey[key]={p:h.p,side:h.side,sum:0};
     byKey[key].sum+=h.val;
-    if(h.val>byKey[key].big){byKey[key].big=h.val;byKey[key].age=h.age;byKey[key].swept=h.swept;}
     if(byKey[key].sum>barMax)barMax=byKey[key].sum;
   });
-  c.save();c.beginPath();c.rect(x0,padT+5,plotW,plotH-10);c.clip();
-  Object.keys(byKey).forEach(function(key){
-    var h=byKey[key],w=plotW*0.92*Math.sqrt(clamp(h.sum/barMax,0,1));
-    c.fillStyle=h.swept?"rgba(120,110,95,.35)":AGE_COL[h.side][h.age];
-    c.globalAlpha=h.swept?0.5:0.88;
-    var barH=Math.max(1.2,Math.min(stepPx*0.82,9));c.fillRect(x0,Y(h.p)-barH/2,Math.max(1.5,w),barH);
+  var rows=Object.keys(byKey).map(function(k){return byKey[k];});
+  c.save();c.beginPath();c.rect(x0,padT+4,plotW,plotH-8);c.clip();
+  rows.forEach(function(h){
+    var w=plotW*0.94*Math.sqrt(clamp(h.sum/barMax,0,1));
+    c.fillStyle=h.side==="long"?"#22c55e":"#f97316";
+    c.globalAlpha=0.30+0.65*Math.sqrt(clamp(h.sum/barMax,0,1));
+    var barH=Math.max(1.2,Math.min(stepPx*0.8,7));
+    c.fillRect(x0,Y(h.p)-barH/2,Math.max(1.5,w),barH);
   });
-  c.globalAlpha=1;
-  /* linha cumulativa: total liquidado do preço pra fora, cada lado */
-  [["long","#1fd6a2",-1],["short","#ff4d5e",1]].forEach(function(s){
-    var rows=heat.filter(function(h){return !h.swept&&h.side===s[0]&&h.p>=view.lo&&h.p<=view.hi;})
-      .sort(function(a,b){return s[2]*(a.p-b.p);});
-    var tot=rows.reduce(function(a,h){return a+h.val;},0);if(!tot)return;
-    var acc=0;c.strokeStyle=s[1];c.lineWidth=1.6;c.beginPath();
-    var started=false;
-    rows.forEach(function(h){
-      acc+=h.val;
-      var x=x0+plotW*0.92*(acc/tot),y=clamp(Y(h.p),padT+7,H-padB-7);
-      if(!started){c.moveTo(x0,clamp(Y(state.price),padT+7,H-padB-7));started=true;}
-      c.lineTo(x,y);
-    });
-    c.stroke();c.lineWidth=1;
+  c.globalAlpha=1;c.restore();
+  /* linhas de máximo atravessando também o perfil, como na referência */
+  [["short","rgba(249,115,22,.65)"],["long","rgba(34,197,94,.65)"]].forEach(function(s2){
+    var cl=maxLines[s2[0]];if(!cl)return;
+    var y=Y(cl.p);if(y<padT+4||y>H-padB-4)return;
+    c.strokeStyle=s2[1];c.setLineDash([5,5]);c.lineWidth=1;
+    c.beginPath();c.moveTo(x0,y);c.lineTo(x1,y);c.stroke();c.setLineDash([]);
   });
-  c.restore();
   /* preço atual */
   var py=Y(state.price);
   if(py>padT&&py<H-padB){
     c.strokeStyle="rgba(243,234,216,.55)";c.setLineDash([5,4]);
     c.beginPath();c.moveTo(x0,py);c.lineTo(x1,py);c.stroke();c.setLineDash([]);
   }
-  /* escala das barras: UM texto só, "máx $X" pequeno logo abaixo do
-     título do painel, em pílula própria — sem segundo valor, sem
-     rodapé, sem colidir com título nem com as barras (padT reserva
-     a faixa). */
-  c.font="600 9.5px system-ui,sans-serif";c.textBaseline="middle";
-  var maxTxt="máx "+fmtUsd(barMax);
-  var mw=c.measureText(maxTxt).width+10;
-  c.fillStyle="rgba(8,6,4,.78)";
-  c.beginPath();c.roundRect(x0,23,mw,16,3);c.fill();
-  c.fillStyle="#9a8f78";c.textAlign="left";c.fillText(maxTxt,x0+5,31.5);
-  var midTxt="½ "+fmtUsd(barMax/2),midW=c.measureText(midTxt).width+10;
-  c.fillStyle="rgba(8,6,4,.78)";
-  c.beginPath();c.roundRect(x0,H-24,midW,16,3);c.fill();
-  c.fillStyle="#9a8f78";c.fillText(midTxt,x0+5,H-15.5);
+  /* rótulos de valor só nos 4 maiores níveis, sem sobrepor */
+  var top=rows.slice().sort(function(a,b){return b.sum-a.sum;}).slice(0,10);
+  var placed=[];
+  c.font="700 9.5px system-ui,sans-serif";c.textBaseline="middle";
+  top.forEach(function(h){
+    if(placed.length>=4)return;
+    var y=Y(h.p);
+    if(y<padT+12||y>H-padB-10)return;
+    if(placed.some(function(q){return Math.abs(q-y)<15;}))return;
+    placed.push(y);
+    var txt=fmtUsd(h.sum),tw=c.measureText(txt).width+8;
+    c.fillStyle="rgba(4,7,10,.85)";
+    c.beginPath();c.roundRect(x0,y-7,tw,14,3);c.fill();
+    c.fillStyle=h.side==="long"?"#86efac":"#fdba74";c.textAlign="left";
+    c.fillText(txt,x0+4,y+0.5);
+  });
 }
 function loop(now){draw(now);requestAnimationFrame(loop);}
 
