@@ -312,6 +312,25 @@ footer a{color:var(--dim)}
         <div class="rows" id="walls-rows"></div>
       </section>
 
+      <section class="panel" aria-label="Indicadores do CriptoTerminal">
+        <h2>Arsenal CriptoTerminal <span id="ct-src">BINANCE VISION · 1H</span></h2>
+        <div class="duo" style="text-align:center">
+          <div><div class="big" id="ct-battle">—</div><div class="lbl">🐂×🐻 Batalha</div></div>
+          <div><div class="big" id="ct-rsi">—</div><div class="lbl">RSI 14 · 1h</div></div>
+        </div>
+        <div class="bar" aria-hidden="true"><i class="l" id="ct-battle-bar" style="width:50%"></i><i class="s" id="ct-battle-bar2" style="width:50%"></i></div>
+        <div class="rows">
+          <div class="row"><span>EMA 21 · 1h</span><b id="ct-ema">—</b></div>
+          <div class="row"><span>SMA 50 / 200 · 1h</span><b id="ct-sma">—</b></div>
+          <div class="row"><span>Order Block próximo · 1h</span><b id="ct-ob">—</b></div>
+          <div class="row"><span>Realized Price</span><b id="ct-rp">—</b></div>
+          <div class="row"><span>LTH / STH realized</span><b id="ct-holders">—</b></div>
+          <div class="row"><span>Fluxo de Posições (HL)</span><b id="ct-flow">—</b></div>
+        </div>
+        <div class="rows" id="ct-mtf" style="margin-top:6px"></div>
+        <div class="lbl" style="margin-top:6px">Indicadores calculados dos candles reais da Binance Vision (mesma engrenagem do index.html). OB e calor são modelo/estimativa.</div>
+      </section>
+
       <section class="panel" aria-label="Medo e ganância">
         <h2>Medo &amp; ganância <span>ALTERNATIVE.ME</span></h2>
         <div style="display:flex;align-items:center;gap:16px">
@@ -328,7 +347,7 @@ footer a{color:var(--dim)}
     <div class="cols">
       <div>
         <h3>Como ler o campo</h3>
-        <p>As caixas nas bordas são os aglomerados estimados mais pesados dentro do zoom: valor, lado e distância até o preço. As linhas pontilhadas âmbar são paredes reais do book (Hyperliquid, com OKX de reserva). Os tiros são trades agressores reais de OKX, Binance, Hyperliquid e Coinbase; as explosões são liquidações reais do stream ativo. Use os botões pra pausar o visual, trocar a janela (1H/3H/5H) e o zoom (±1% a ±10%).</p>
+        <p>As caixas nas bordas são os aglomerados estimados mais pesados dentro do zoom: valor, lado e distância até o preço. As linhas pontilhadas âmbar são paredes reais do book (Hyperliquid, com OKX de reserva). Os tiros são trades agressores reais de OKX, Binance (Vision spot), Hyperliquid e Coinbase; as explosões são liquidações reais do stream ativo. Use os botões pra pausar o visual, trocar a janela (1H/3H/5H) e o zoom (±1% a ±10%).</p>
       </div>
       <div>
         <h3>De onde vêm os números</h3>
@@ -338,7 +357,7 @@ footer a{color:var(--dim)}
   </section>
 
   <footer>
-    Fontes ao vivo: OKX (BTC-USDT-SWAP) · Binance Futures (BTCUSDT) · Hyperliquid (BTC perp) · Coinbase Exchange (BTC-USD spot) · alternative.me (Fear &amp; Greed) ·
+    Fontes ao vivo: OKX (BTC-USDT-SWAP) · Binance Vision spot (BTCUSDT, rota do CriptoTerminal) · Hyperliquid (BTC perp) · Coinbase Exchange (BTC-USD spot) · alternative.me (Fear &amp; Greed) ·
     Inspirado no espírito do <a href="https://liquidate.fun/" target="_blank" rel="noopener">liquidate.fun</a>, com código e visual próprios.<br>
     Mapa ao vivo com calor estimado — não é recomendação de investimento. Alavancagem liquida gente de verdade; o mapa só mostra onde os corpos estão enterrados.
   </footer>
@@ -378,10 +397,11 @@ var SRC={
 };
 function fresh(k){return Date.now()-SRC[k].last<15000&&SRC[k].price>0;}
 function anyFresh(){return Object.keys(SRC).some(fresh);}
-function liqSourceKey(){return fresh("binance")?"binance":(fresh("okx")?"okx":null);}
+function liqSourceKey(){return fresh("okx")?"okx":null;}
 
 /* ---------------- calor (estimativa) ---------------- */
 function regenHeat(anchor){
+ if(typeof CT!=="undefined"&&CT.heatReady&&Date.now()-heatAt<600000){heatAnchor=anchor;updateFuel();updateHeadCluster();return;}
  heatAnchor=anchor;heatAt=Date.now();
  var oiTotal=M.oiOkx+M.oiHlBtc*M.price;
  var scale=SEED.oi_total_usd>0?oiTotal/SEED.oi_total_usd:1;
@@ -540,7 +560,7 @@ function onPrice(key,px){
  var s=SRC[key];s.price=px;s.last=Date.now();s.status="live";s.backoff=1000;
  if(state.sim&&anyFresh()){state.sim=false;}
  state.everLive=true;
- var perps=["okx","binance","hyperliquid"].filter(fresh).map(function(k){return SRC[k].price;});
+ var perps=["okx","hyperliquid"].filter(fresh).map(function(k){return SRC[k].price;});
  var ref=perps.length?median(perps):(fresh("coinbase")?SRC.coinbase.price:px);
  if(ref>0){
    M.price=ref;
@@ -666,14 +686,14 @@ function connectOKX(){
  });
 }
 function connectBinance(){
- connectSource("binance","wss://fstream.binance.com/stream?streams=btcusdt@markPrice@1s/btcusdt@aggTrade/!forceOrder@arr",null,function(m){
+ /* Binance via Vision — mesma rota do CriptoTerminal (data-stream.binance.vision,
+    spot público, sem o bloqueio geográfico do fstream). Spot não tem stream de
+    liquidações: as liquidações reais vêm da OKX. */
+ connectSource("binance","wss://data-stream.binance.vision/stream?streams=btcusdt@aggTrade/btcusdt@kline_1m",null,function(m){
    var d=m.data||m;if(!d||!d.e)return;
-   if(d.e==="markPriceUpdate"){onPrice("binance",parseFloat(d.p));}
-   else if(d.e==="aggTrade"){var p=parseFloat(d.p);
+   if(d.e==="aggTrade"){var p=parseFloat(d.p);
      onPrice("binance",p);onTrade("binance",p,p*parseFloat(d.q),d.m===false);}
-   else if(d.e==="forceOrder"&&d.o&&d.o.s==="BTCUSDT"&&liqSourceKey()==="binance"){
-     var px=parseFloat(d.o.ap)||parseFloat(d.o.p);
-     onLiquidation("binance",px,px*parseFloat(d.o.q),d.o.S==="SELL"?"long":"short",false);}
+   else if(d.e==="kline"&&d.k){onPrice("binance",parseFloat(d.k.c));}
  });
 }
 function connectHyperliquid(){
@@ -1049,6 +1069,198 @@ setInterval(function(){
 setInterval(updateTaker,1000);
 setInterval(refreshRest,60000);
 setInterval(refreshOkxBook,15000);
+
+/* =====================================================================
+   ARSENAL CRIPTOTERMINAL — engrenagem reaproveitada do index.html
+   Binance Vision (data-api.binance.vision) p/ candles reais multi-TF,
+   indicadores do terminal (EMA21, RSI14, SMA50/200, Order Blocks,
+   Batalha touro×urso, Resumo Multi-TF, Fluxo de Posições HL,
+   Realized Price LTH/STH) e calor pelo modelo de faixas de liquidação
+   do terminal (alavancagens 2–100× sobre o giro das velas de 15m).
+   ===================================================================== */
+var CT={candles:{},oiSamples:[],flow:null,heatReady:false};
+function ctKlines(tf,limit){
+ return fetch("https://data-api.binance.vision/api/v3/klines?symbol=BTCUSDT&interval="+tf+"&limit="+(limit||1000),{cache:"no-store"})
+  .then(function(r){if(!r.ok)throw new Error("http "+r.status);return r.json();})
+  .then(function(d){return d.map(function(k){return{time:k[0]/1000,open:+k[1],high:+k[2],low:+k[3],close:+k[4],volume:+k[5]};});});
+}
+function ctEma(c,len){var k=2/(len+1),e=null;for(var i=0;i<c.length;i++)e=e===null?c[i].close:c[i].close*k+e*(1-k);return e;}
+function ctSma(c,len){if(c.length<len)return null;var s=0;for(var i=c.length-len;i<c.length;i++)s+=c[i].close;return s/len;}
+function ctRsi(c,len){ /* Wilder, igual ao INDICATORS.rsi do terminal */
+ if(c.length<=len)return null;var gain=0,loss=0;
+ for(var i=1;i<c.length;i++){var ch=c[i].close-c[i-1].close,up=Math.max(ch,0),dn=Math.max(-ch,0);
+  if(i<=len){gain+=up;loss+=dn;if(i===len){gain/=len;loss/=len;}}
+  else{gain=(gain*(len-1)+up)/len;loss=(loss*(len-1)+dn)/len;}}
+ return loss===0?100:gain===0?0:100-100/(1+gain/loss);
+}
+/* Order Blocks — versão enxuta do OB.computeArr do terminal (len=5, ATR, pivô de volume) */
+function ctOrderBlocks(c){
+ var len=5;if(c.length<2*len+1)return{bull:[],bear:[]};
+ var atr=[],prev=null;
+ for(var i=0;i<c.length;i++){
+  var tr=i===0?c[i].high-c[i].low:Math.max(c[i].high-c[i].low,Math.abs(c[i].high-c[i-1].close),Math.abs(c[i].low-c[i-1].close));
+  if(i<len-1){atr.push(null);continue;}
+  if(i===len-1){var s=0;for(var j=0;j<len;j++)s+=Math.max(c[j].high-c[j].low,j?Math.abs(c[j].high-c[j-1].close):0,j?Math.abs(c[j].low-c[j-1].close):0);prev=s/len;}
+  else prev=(prev*(len-1)+tr)/len;
+  atr.push(prev);
+ }
+ var dir=0,bull=[],bear=[];
+ function volPivot(p){var v=c[p].volume;for(var k=1;k<=len;k++){if(c[p-k].volume>=v||c[p+k].volume>=v)return false;}return true;}
+ for(var i2=0;i2<c.length;i2++){
+  if(i2>=len){var up=-Infinity,dn=Infinity;
+   for(var k2=i2-len+1;k2<=i2;k2++){up=Math.max(up,c[k2].high);dn=Math.min(dn,c[k2].low);}
+   dir=c[i2-len].high>up?-1:c[i2-len].low<dn?1:dir;}
+  var p=i2-len;
+  if(p-len>=0&&volPivot(p)&&atr[p]!=null){
+   if(dir===1)bull.unshift({top:Math.min(c[p].low+atr[p],c[p].high),btm:c[p].low,avg:(Math.min(c[p].low+atr[p],c[p].high)+c[p].low)/2,bias:1,mit:false});
+   else if(dir===-1)bear.unshift({top:c[p].high,btm:Math.max(c[p].high-atr[p],c[p].low),avg:(c[p].high+Math.max(c[p].high-atr[p],c[p].low))/2,bias:-1,mit:false});
+  }
+  bull.forEach(function(b){if(c[i2].close<b.btm)b.mit=true;});
+  bear.forEach(function(b){if(c[i2].close>b.top)b.mit=true;});
+ }
+ return{bull:bull.filter(function(b){return!b.mit;}).slice(0,5),
+        bear:bear.filter(function(b){return!b.mit;}).slice(0,5)};
+}
+/* Batalha 🐂×🐻 — componentes do BATTLE do terminal, enxutos */
+function ctBattle(c,ob){
+ var n=c.length;if(n<22)return null;
+ var w=Math.min(20,n),bv=0,sv=0;
+ for(var i=n-w;i<n;i++){var x=c[i],rng=Math.max(1e-9,x.high-x.low),pos=(x.close-x.low)/rng;
+  if(x.close>=x.open)bv+=x.volume*(0.35+0.65*pos);else sv+=x.volume*(0.35+0.65*(1-pos));}
+ var vol=(bv+sv)>0?(bv-sv)/(bv+sv):0;
+ var rsi=ctRsi(c,14),mom=rsi==null?0:(rsi-50)/50;
+ var price=c[n-1].close,obScore=0,tot=0;
+ ob.bull.forEach(function(b){var d=Math.abs(price-b.avg)/price,wt=1/(1+d*60);obScore+=wt;tot+=wt;});
+ ob.bear.forEach(function(b){var d=Math.abs(price-b.avg)/price,wt=1/(1+d*60);obScore-=wt;tot+=wt;});
+ if(tot>0)obScore/=tot;
+ return clamp(vol*0.4+mom*0.3+obScore*0.3,-1,1);
+}
+/* Calor pelo modelo do terminal: cada vela 15m projeta liquidações nas
+   alavancagens 2–100× (1% do giro, metade por lado); nível morre quando
+   o preço cruza. Estimativa — rotulada como tal na UI. */
+function ctHeatFromCandles(c){
+ if(!c||c.length<50)return false;
+ var levs=[2,3,5,10,25,50,100],buckets={},price=M.price;
+ for(var i=0;i<c.length;i++){
+  var cd=c[i],entry=(cd.high+cd.low+cd.close)/3;
+  var share=Math.max(0,cd.volume)*entry*0.01/(2*levs.length);
+  if(!share)continue;
+  for(var li=0;li<levs.length;li++){
+   var margin=0.985/levs[li];
+   for(var s=0;s<2;s++){
+    var isLong=s===0,px=entry*(1+(isLong?-margin:margin));
+    var dead=false;
+    for(var j=i+1;j<c.length;j++){if(isLong?c[j].low<=px:c[j].high>=px){dead=true;break;}}
+    if(dead)continue;
+    var key=Math.round(px/25)*25;
+    if(!buckets[key])buckets[key]={px:key,long:0,short:0};
+    buckets[key][isLong?"long":"short"]+=share;
+   }
+  }
+ }
+ var arr=Object.keys(buckets).map(function(k){return buckets[k];})
+  .filter(function(h){return h.long>0||h.short>0;});
+ if(arr.length<10)return false;
+ /* escala o modelo pro tamanho do OI conhecido (OKX+Hyperliquid): o formato
+    dos níveis vem das velas, a magnitude total ancora no OI real. */
+ var tot=0;arr.forEach(function(h){tot+=h.long+h.short;});
+ var oiTotal=M.oiOkx+M.oiHlBtc*M.price;
+ if(tot>0&&oiTotal>0){var sc=oiTotal/tot;arr.forEach(function(h){h.long*=sc;h.short*=sc;});}
+ heat=arr;heatAnchor=price;heatAt=Date.now();CT.heatReady=true;
+ heatMax=Math.max.apply(null,arr.map(function(h){return Math.max(h.long,h.short);}).concat([1]));
+ var hm=$("heat-max");if(hm)hm.textContent=fmtUsd(heatMax)+" / nível (est. · modelo CriptoTerminal)";
+ updateFuel();updateHeadCluster();
+ return true;
+}
+function ctAnalyze(c){ /* Resumo Multi-TF do terminal: EMA50×200 + inclinação + RSI */
+ if(!c||c.length<60)return null;
+ var n=c.length,price=c[n-1].close,e50=ctEma(c,50),e200=ctEma(c,Math.min(200,n-1));
+ var back=Math.min(20,n-2),slope=(e50-ctEma(c.slice(0,n-back),50))/back/price;
+ var bias=0,txt="lateral";
+ if(price>e50&&e50>=e200&&slope>0){bias=1;txt="alta";}
+ else if(price<e50&&e50<=e200&&slope<0){bias=-1;txt="baixa";}
+ return{bias:bias,txt:txt,rsi:ctRsi(c,14),chg:(price/c[Math.max(0,n-15)].close-1)*100};
+}
+function ctRender(){
+ var c=CT.candles["1h"];if(!c||!c.length)return;
+ var price=M.price,ema=ctEma(c,21),rsi=ctRsi(c,14),s50=ctSma(c,50),s200=ctSma(c,200);
+ var ob=ctOrderBlocks(c),battle=ctBattle(c,ob);
+ function set(id,txt,color){var el=$(id);if(!el)return;el.textContent=txt;if(color)el.style.color=color;}
+ set("ct-ema",fmtPx(ema)+" ("+(price>=ema?"+":"")+nf1.format((price/ema-1)*100)+"%)",price>=ema?"#17e6b0":"#ff6b81");
+ set("ct-sma",(s50?fmtPx(s50):"—")+" / "+(s200?fmtPx(s200):"—"));
+ set("ct-rsi",rsi==null?"—":nf1.format(rsi),rsi>=70?"#ff6b81":rsi<=30?"#17e6b0":"");
+ var near=null;
+ ob.bull.concat(ob.bear).forEach(function(b){var d=Math.abs(price-b.avg)/price;if(!near||d<near.d)near={b:b,d:d};});
+ if(near){var inside=price>=near.b.btm&&price<=near.b.top;
+  set("ct-ob",(near.b.bias===1?"🟢 compra ":"🔴 venda ")+fmtPx(near.b.btm)+"–"+fmtPx(near.b.top)+(inside?" · dentro":" · "+nf1.format(near.d*100)+"%"),
+      near.b.bias===1?"#17e6b0":"#ff6b81");}
+ else set("ct-ob","—");
+ if(battle!=null){
+  var pct=Math.round((battle+1)/2*100);
+  set("ct-battle",(battle>=0?"🐂 ":"🐻 ")+pct+"%",battle>=0?"#17e6b0":"#ff6b81");
+  var bb=$("ct-battle-bar"),bb2=$("ct-battle-bar2");
+  if(bb)bb.style.width=pct+"%";if(bb2)bb2.style.width=(100-pct)+"%";
+ }
+ var tfs=[["1h","1h"],["4h","4h"],["1d","1D"],["1w","1S"]],rows="";
+ tfs.forEach(function(t){var a=ctAnalyze(CT.candles[t[0]]);
+  if(!a){rows+='<div class="row"><span>Resumo '+t[1]+'</span><b>carregando…</b></div>';return;}
+  var col=a.bias>0?"#17e6b0":a.bias<0?"#ff6b81":"#e9b44c";
+  rows+='<div class="row"><span>Resumo '+t[1]+'</span><b style="color:'+col+'">'+(a.bias>0?"▲":a.bias<0?"▼":"↔")+" "+a.txt+
+   ' · RSI '+(a.rsi==null?"—":Math.round(a.rsi))+' · '+(a.chg>=0?"+":"")+nf1.format(a.chg)+'%</b></div>';});
+ var mtf=$("ct-mtf");if(mtf)mtf.innerHTML=rows;
+ if(CT.flow){
+  var f=CT.flow,state="medindo…";
+  if(CT.oiSamples.length>1){
+   var last=CT.oiSamples[CT.oiSamples.length-1],base=CT.oiSamples[0];
+   CT.oiSamples.forEach(function(s){if(s.t<=last.t-300000)base=s;});
+   var dOi=base.oi>0?last.oi/base.oi-1:0;
+   var priceDir=c.length>12?c[c.length-1].close/c[c.length-13].close-1:0;
+   state=dOi>0.0015?(priceDir>=0?"🟢 Longs entrando":"🔴 Shorts entrando")
+        :dOi<-0.0015?(priceDir>=0?"🟠 Shorts saindo":"🟠 Longs saindo"):"⚪ Estável";
+   state+=" · ΔOI "+(dOi>=0?"+":"")+(dOi*100).toFixed(2)+"%";
+  }
+  set("ct-flow",state+" · fund/h "+(f.funding>=0?"+":"")+(f.funding*100).toFixed(4)+"%");
+ }
+}
+function ctRefresh(){
+ var jobs=[["15m",672],["1h",1000],["4h",500],["1d",500],["1w",300]].map(function(j){
+  return ctKlines(j[0],j[1]).then(function(c){CT.candles[j[0]]=c;}).catch(function(){});
+ });
+ Promise.all(jobs).then(function(){
+  if(CT.candles["15m"])ctHeatFromCandles(CT.candles["15m"]);
+  ctRender();
+  var el=$("ct-src");if(el&&CT.candles["1h"])el.textContent="BINANCE VISION · AO VIVO";
+ });
+ /* Fluxo de Posições: OI + funding da Hyperliquid (igual ao FLOW do terminal) */
+ fetch("https://api.hyperliquid.xyz/info",{method:"POST",headers:{"Content-Type":"application/json"},
+  body:JSON.stringify({type:"metaAndAssetCtxs"}),cache:"no-store"})
+ .then(function(r){return r.json();}).then(function(d){
+  var i=d[0].universe.findIndex(function(u){return u.name==="BTC";});if(i<0)return;
+  var ctx=d[1][i];CT.flow={oi:+ctx.openInterest,funding:+ctx.funding,premium:+ctx.premium};
+  CT.oiSamples.push({t:Date.now(),oi:CT.flow.oi});
+  var cut=Date.now()-1200000;while(CT.oiSamples.length>2&&CT.oiSamples[0].t<cut)CT.oiSamples.shift();
+  ctRender();
+ }).catch(function(){});
+ /* Realized Price + LTH/STH (bitcoin-data.com, mesma fonte do terminal) */
+ fetch("https://api.bitcoin-data.com/v1/realized-price",{cache:"no-store"})
+ .then(function(r){return r.json();}).then(function(d){
+  var last=Array.isArray(d)?d[d.length-1]:null;if(!last)return;
+  var rp=+(last.realizedPrice||last.value||0);
+  if(rp>0){var el=$("ct-rp");if(el)el.textContent="$"+fmtPx(rp);}
+ }).catch(function(){});
+ ["lth","sth"].forEach(function(g){
+  fetch("https://api.bitcoin-data.com/v1/"+g+"-realized-price",{cache:"no-store"})
+  .then(function(r){return r.json();}).then(function(d){
+   var last=Array.isArray(d)?d[d.length-1]:null;if(!last)return;
+   var v=+(last[g+"RealizedPrice"]||last.realizedPrice||last.value||0);
+   if(v>0){CT[g]=v;var el=$("ct-holders");
+    if(el&&CT.lth&&CT.sth)el.textContent="$"+fmtPx(CT.lth)+" / $"+fmtPx(CT.sth);}
+  }).catch(function(){});
+ });
+}
+ctRefresh();
+setInterval(ctRefresh,60000);
+
 /* boot */
 regenHeat(M.price);
 updatePanels();updateTaker();renderFeed();renderSourceStatus();resize();
