@@ -65,6 +65,11 @@
     padding:6px 12px;font-weight:700;letter-spacing:1px;font-size:14px;opacity:0;
     transition:opacity .25s}
   .toast.show{opacity:1}
+  .loading{position:absolute;inset:0;z-index:5;display:flex;align-items:center;
+    justify-content:center;pointer-events:none;color:var(--dim);
+    font-size:14px;letter-spacing:2px;text-transform:uppercase;
+    background:rgba(4,7,10,.45);transition:opacity .3s}
+  .loading.hide{opacity:0}
 
   .legend{display:flex;flex-wrap:wrap;gap:5px 18px;margin-top:10px;color:var(--dim);
     font-size:13px;letter-spacing:.4px}
@@ -86,7 +91,7 @@
     select{padding:6px 8px;font-size:14px}
     .zoombox button{padding:6px 11px}
     .zoombox .zlabel{padding:0 8px;font-size:13px}
-    .pane-title{font-size:9px;letter-spacing:1px;left:8px;top:6px}
+    .pane-title{font-size:10px;letter-spacing:1px;left:8px;top:6px}
     .legend{font-size:12px;gap:4px 12px}
     .legend .note{margin-left:0;text-align:left}
   }
@@ -138,6 +143,7 @@
     </div>
   </div>
   <div class="toast mono" id="toast"></div>
+  <div class="loading" id="loading">carregando…</div>
 </div>
 
 <div class="legend">
@@ -313,7 +319,32 @@ function resize(){
     cv.width=Math.round(r.width*DPR);cv.height=Math.round(r.height*DPR);
   });
 }
-window.addEventListener("resize",function(){heatCache.key="";resize();});
+window.addEventListener("resize",function(){heatCache.key="";resize();requestDraw();});
+/* estado de carregamento discreto: some assim que há velas + preço;
+   até lá o overlay cobre o quadro em vez de preto vazio */
+function refreshLoading(){
+  var el=$("loading");if(!el)return;
+  el.classList.toggle("hide",!!(candles.length&&state.price));
+}
+/* redesenho sob demanda (throttle por rAF): chamado quando cada fonte
+   conecta/entrega dado, pra primeira pintura não esperar o loop */
+var drawQueued=false;
+function requestDraw(){
+  refreshLoading();
+  if(drawQueued)return;drawQueued=true;
+  requestAnimationFrame(function(t){
+    drawQueued=false;
+    try{draw(t);}catch(e){/* loop principal segue tentando */}
+  });
+}
+/* se o canvas foi dimensionado antes do layout assentar (largura 0 ou
+   defasada), corrige na hora de desenhar */
+function ensureSize(){
+  var r=cvM.getBoundingClientRect();
+  if(r.width>0&&Math.abs(cvM.width-Math.round(r.width*DPR))>2){
+    heatCache.key="";resize();
+  }
+}
 
 function mainGeom(W){
   /* calha do eixo enxuta: rótulo "49,500" a 10px mono ≈36px;
@@ -369,7 +400,7 @@ function heatColor(t){
    Cada coluna = uma vela; a intensidade é o estoque de níveis de
    liquidação ativos até aquela vela (nascem nas velas, morrem quando
    o preço cruza), com decaimento por idade — a evolução do mapa. */
-var heatLayer=document.createElement("canvas"),heatCache={key:"",hi:0,lo:0,at:0};
+var heatLayer=document.createElement("canvas"),heatCache={key:"",hi:0,lo:0,at:-1000};
 function buildHeatLayer(W,H,gm,visStart,vis,bw,candleRight){
   var padT=gm.padT,padB=gm.padB,padL=gm.padL,plotW=gm.plotRight,plotH=H-padT-padB;
   var rows=clamp(Math.round(plotH/7),40,110),cols=vis.length;
@@ -414,20 +445,50 @@ function buildHeatLayer(W,H,gm,visStart,vis,bw,candleRight){
       });
     }
   }
+  /* Suavização 2D da grade: no tempo, duas passadas de média móvel
+     [1,2,3,2,1] espalham nascimentos/mortes de nível por algumas
+     colunas (sem penhasco vertical quando um nível grande é varrido);
+     no preço, [1,2,1] interpola entre linhas vizinhas. É interpolação
+     visual de uma estimativa — não cria nem apaga massa relevante. */
+  if(cols>1&&rows>1){
+    var tmp=new Float64Array(cells.length),pass,cc,rr,kk;
+    for(pass=0;pass<2;pass++){
+      for(cc=0;cc<cols;cc++)for(rr=0;rr<rows;rr++){
+        var acc=0,wsum=0;
+        for(kk=-2;kk<=2;kk++){
+          var c2=clamp(cc+kk,0,cols-1),wgt=3-Math.abs(kk);
+          acc+=cells[c2*rows+rr]*wgt;wsum+=wgt;
+        }
+        tmp[cc*rows+rr]=acc/wsum;
+      }
+      cells.set(tmp);
+    }
+    for(cc=0;cc<cols;cc++)for(rr=0;rr<rows;rr++){
+      var rUp=clamp(rr-1,0,rows-1),rDn=clamp(rr+1,0,rows-1);
+      tmp[cc*rows+rr]=(cells[cc*rows+rUp]+2*cells[cc*rows+rr]+cells[cc*rows+rDn])/4;
+    }
+    cells.set(tmp);
+    cellMax=1;
+    for(var ci2=0;ci2<cells.length;ci2++)if(cells[ci2]>cellMax)cellMax=cells[ci2];
+  }
   heatLayer.width=Math.round(W*DPR);heatLayer.height=Math.round(H*DPR);
   var c=heatLayer.getContext("2d");
   c.setTransform(DPR,0,0,DPR,0,0);c.clearRect(0,0,W,H);
+  /* fundo térmico mínimo em TODA a grade: azul bem escuro onde a
+     intensidade é ~zero, como na referência — nunca buraco preto */
+  c.fillStyle="rgb(13,24,58)";
+  c.fillRect(padL,padT,Math.max(0,plotW-padL),plotH);
   var cellH=plotH/rows,gapX=bw>4.5?1:0.5,gapY=cellH>4.5?1:0.5;
   var extraCols=Math.max(0,Math.ceil((plotW-candleRight)/Math.max(1,bw)));
   for(var col=0;col<cols+extraCols;col++){
-    var srcCol=Math.min(col,cols-1);
+    var srcCol=cols?Math.min(col,cols-1):0;
     var x=padL+col*bw;
     if(x>plotW)break;
     for(var row2=0;row2<rows;row2++){
-      var v2=cells[srcCol*rows+row2];
-      if(v2<=0)continue;
-      var t=Math.pow(clamp(v2/cellMax,0,1),0.42);
-      if(t<0.07)continue;
+      var v2=cols?cells[srcCol*rows+row2]:0;
+      /* piso de intensidade: toda célula é pintada, nem que seja o
+         azul escuro do fundo da escala */
+      var t=0.045+0.955*Math.pow(clamp(v2/cellMax,0,1),0.42);
       c.fillStyle=heatColor(t);
       c.fillRect(x+gapX/2,padT+row2*cellH+gapY/2,
         Math.max(1,bw-gapX),Math.max(1,cellH-gapY));
@@ -456,8 +517,20 @@ function drawHeatLayer(c,W,H,gm,visStart,vis,bw,candleRight){
   c.restore();
 }
 function draw(now){
+  ensureSize();
   var W=cvM.width/DPR,H=cvM.height/DPR;
-  if(!W||!H||!state.price)return;
+  if(!W||!H)return;
+  if(!state.price){
+    /* sem preço ainda: fundo térmico mínimo + overlay "carregando…",
+       nunca canvas preto vazio */
+    var c0=ctxM;c0.setTransform(DPR,0,0,DPR,0,0);
+    c0.fillStyle="#04070a";c0.fillRect(0,0,W,H);
+    var gm0=mainGeom(W);
+    c0.fillStyle="rgb(13,24,58)";
+    c0.fillRect(gm0.padL,gm0.padT,Math.max(0,gm0.plotRight-gm0.padL),H-gm0.padT-gm0.padB);
+    refreshLoading();
+    return;
+  }
   var center=state.price*(1+state.priceOff);
   view.hi=center*(1+state.zoom);view.lo=center*(1-state.zoom);
   var gm=mainGeom(W),padT=gm.padT,padB=gm.padB,gut=gm.gut,padL=gm.padL,plotW=gm.plotRight,plotH=H-padT-padB;
@@ -474,9 +547,18 @@ function draw(now){
   var bw=(candleRight-padL)/Math.max(vis.length,1);
   var X=function(i){return padL+(i+0.5)*bw;};
 
-  /* fundo preto + heatmap térmico pixelizado atrás das velas */
+  /* fundo + heatmap térmico pixelizado atrás das velas */
   c.fillStyle="#04070a";c.fillRect(0,0,W,H);
+  c.fillStyle="rgb(13,24,58)";
+  c.fillRect(padL,padT,Math.max(0,plotW-padL),plotH);
   drawHeatLayer(c,W,H,gm,visStart,vis,bw,candleRight);
+  if(!vis.length){
+    /* preço chegou antes das velas (primeira carga): desenha o fundo
+       e sai sem tocar nos rótulos de tempo — era aqui que draw()
+       lançava exceção, matava o loop de rAF e deixava o canvas preto
+       até recarregar */
+    drawBars(padT,padB);refreshLoading();return;
+  }
 
   /* linhas de máximo (maior cluster de cada lado), tracejadas como na
      referência, com rótulo discreto na esquerda */
@@ -491,12 +573,12 @@ function draw(now){
     c.strokeStyle=s2[0]==="short"?"rgba(249,115,22,.65)":"rgba(34,197,94,.65)";
     c.setLineDash([5,5]);c.lineWidth=1;
     c.beginPath();c.moveTo(padL-4,y);c.lineTo(plotW,y);c.stroke();c.setLineDash([]);
-    c.font="600 10px system-ui,sans-serif";c.textAlign="left";c.textBaseline="middle";
+    c.font="600 11px system-ui,sans-serif";c.textAlign="left";c.textBaseline="middle";
     var txt=s2[1]+fmtUsd(cl.val);
     var tw=c.measureText(txt).width+10;
-    var ly=y-9<padT+8?y+9:y-9;
+    var ly=y-10<padT+8?y+10:y-10;
     c.fillStyle="rgba(4,7,10,.82)";
-    c.beginPath();c.roundRect(padL,ly-7,tw,14,3);c.fill();
+    c.beginPath();c.roundRect(padL,ly-8,tw,16,3);c.fill();
     c.fillStyle=s2[2];c.fillText(txt,padL+5,ly+0.5);
   });
 
@@ -524,7 +606,7 @@ function draw(now){
      intermediários e último), com dia quando o span passa de 24h —
      nada de metade direita vazia nem "15:00" repetido sem data */
   c.fillStyle="#94a3b8";c.textAlign="center";
-  c.font="9.5px system-ui,sans-serif";
+  c.font="10px system-ui,sans-serif";
   var tf=state.tf;
   var spanH=vis.length>1?(vis[vis.length-1].t-vis[0].t)/36e5:0;
   function timeLbl(t){
@@ -559,11 +641,11 @@ function draw(now){
     /* rotulo sempre presente (segmento nunca fica sem explicacao);
        perto da linha do preco, desce pra baixo da linha da parede */
     var ly=Math.abs(y-py0)<30?y+3:y-16;
-    c.font="600 9px 'Arial Narrow',sans-serif";c.textAlign="left";
+    c.font="600 10px 'Arial Narrow',sans-serif";c.textAlign="left";
     var tw=c.measureText(w[1]).width+10;
     c.fillStyle="rgba(8,6,4,.75)";
-    c.beginPath();c.roundRect(padL,ly,tw,13,3);c.fill();
-    c.fillStyle=w[2];c.fillText(w[1],padL+5,ly+6.5);
+    c.beginPath();c.roundRect(padL,ly,tw,15,3);c.fill();
+    c.fillStyle=w[2];c.fillText(w[1],padL+5,ly+7.5);
   });
 
   /* clusters: rótulo compacto estilo print ($188M ▲1.2%), fonte pequena,
@@ -571,6 +653,10 @@ function draw(now){
   var labels=[];
   [["short","▲","#fdba74"],["long","▼","#86efac"]].forEach(function(s){
     clusters(s[0]).forEach(function(cl){
+      /* sem duplicar: o nível que já é a linha de máximo (rótulo à
+         esquerda) não ganha pílula de cluster à direita também */
+      var mx=maxLines[s[0]];
+      if(mx&&Math.abs(cl.p-mx.p)<state.price*0.0035)return;
       labels.push({y:Y(cl.p),col:s[2],
         txt:fmtUsd(cl.val)+" "+s[1]+fmtPct(Math.abs((cl.p/state.price-1)*100),1)+"%"});
     });
@@ -579,12 +665,12 @@ function draw(now){
   labels.sort(function(a,b){return a.y-b.y;});
   for(var li=1;li<labels.length;li++)
     if(labels[li].y-labels[li-1].y<24)labels[li].y=labels[li-1].y+24;
-  c.font="700 10.5px system-ui,sans-serif";
+  c.font="700 11px system-ui,sans-serif";
   labels.forEach(function(L){
     if(L.y<padT+8||L.y>H-padB-8)return;
     var w=c.measureText(L.txt).width+12,x=Math.max(padL,plotW-w-6);
     c.fillStyle="rgba(4,7,10,.85)";c.strokeStyle="rgba(232,179,75,.45)";
-    c.beginPath();c.roundRect(x,L.y-8,w,16,3);c.fill();c.stroke();
+    c.beginPath();c.roundRect(x,L.y-9,w,18,3);c.fill();c.stroke();
     c.fillStyle=L.col;c.textAlign="left";c.fillText(L.txt,x+6,L.y+0.5);
   });
 
@@ -634,13 +720,32 @@ function drawBars(padT,padB){
     if(byKey[key].sum>barMax)barMax=byKey[key].sum;
   });
   var rows=Object.keys(byKey).map(function(k){return byKey[k];});
-  c.save();c.beginPath();c.rect(x0,padT+4,plotW,plotH-8);c.clip();
+  /* bins por nível de 0,1% em toda a faixa visível, suavizados com os
+     vizinhos: perto do preço quase não há nível ativo, e sem isso o
+     perfil ficava com um "buraco" vazio na altura do preço */
+  var binStep=state.price*0.001;
+  var kLo=Math.floor(view.lo/binStep),kHi=Math.ceil(view.hi/binStep);
+  var bins=[];
+  for(var bk=kLo;bk<=kHi;bk++)bins.push({p:bk*binStep,sum:0});
   rows.forEach(function(h){
-    var w=plotW*0.94*Math.sqrt(clamp(h.sum/barMax,0,1));
-    c.fillStyle=h.side==="long"?"#22c55e":"#f97316";
-    c.globalAlpha=0.30+0.65*Math.sqrt(clamp(h.sum/barMax,0,1));
+    var bi=clamp(Math.round(h.p/binStep)-kLo,0,bins.length-1);
+    bins[bi].sum+=h.sum;
+  });
+  var sm=bins.map(function(b,i){
+    var a=bins[Math.max(0,i-1)].sum,d=bins[Math.min(bins.length-1,i+1)].sum;
+    return{p:b.p,sum:(a+2*b.sum+d)/4};
+  });
+  c.save();c.beginPath();c.rect(x0,padT+4,plotW,plotH-8);c.clip();
+  /* fundo discreto do perfil inteiro */
+  c.fillStyle="rgba(29,78,216,.10)";
+  c.fillRect(x0,padT+4,plotW,plotH-8);
+  sm.forEach(function(h){
+    var frac=Math.sqrt(clamp(h.sum/barMax,0,1));
+    var w=Math.max(3,plotW*0.94*frac); /* barra mínima: sem buraco */
+    c.fillStyle=h.p<state.price?"#22c55e":"#f97316";
+    c.globalAlpha=h.sum>0?0.30+0.65*frac:0.16;
     var barH=Math.max(1.2,Math.min(stepPx*0.8,7));
-    c.fillRect(x0,Y(h.p)-barH/2,Math.max(1.5,w),barH);
+    c.fillRect(x0,Y(h.p)-barH/2,w,barH);
   });
   c.globalAlpha=1;c.restore();
   /* linhas de máximo atravessando também o perfil, como na referência */
@@ -656,24 +761,32 @@ function drawBars(padT,padB){
     c.strokeStyle="rgba(243,234,216,.55)";c.setLineDash([5,4]);
     c.beginPath();c.moveTo(x0,py);c.lineTo(x1,py);c.stroke();c.setLineDash([]);
   }
-  /* rótulos de valor só nos 4 maiores níveis, sem sobrepor */
+  /* rótulos de valor só nos 3 maiores níveis, fonte legível no
+     celular, sem sobrepor e sem repetir o nível da linha de máximo */
   var top=rows.slice().sort(function(a,b){return b.sum-a.sum;}).slice(0,10);
   var placed=[];
-  c.font="700 9.5px system-ui,sans-serif";c.textBaseline="middle";
+  c.font="700 11px system-ui,sans-serif";c.textBaseline="middle";
   top.forEach(function(h){
-    if(placed.length>=4)return;
+    if(placed.length>=3)return;
+    var mx=maxLines[h.side];
+    if(mx&&Math.abs(h.p-mx.p)<state.price*0.0035)return;
     var y=Y(h.p);
     if(y<padT+12||y>H-padB-10)return;
-    if(placed.some(function(q){return Math.abs(q-y)<15;}))return;
+    if(placed.some(function(q){return Math.abs(q-y)<19;}))return;
     placed.push(y);
-    var txt=fmtUsd(h.sum),tw=c.measureText(txt).width+8;
+    var txt=fmtUsd(h.sum),tw=c.measureText(txt).width+10;
     c.fillStyle="rgba(4,7,10,.85)";
-    c.beginPath();c.roundRect(x0,y-7,tw,14,3);c.fill();
+    c.beginPath();c.roundRect(x0,y-8,tw,16,3);c.fill();
     c.fillStyle=h.side==="long"?"#86efac":"#fdba74";c.textAlign="left";
-    c.fillText(txt,x0+4,y+0.5);
+    c.fillText(txt,x0+5,y+0.5);
   });
 }
-function loop(now){draw(now);requestAnimationFrame(loop);}
+/* o loop NUNCA pode morrer por exceção de um frame: agenda o próximo
+   aconteça o que acontecer */
+function loop(now){
+  try{draw(now);}catch(e){/* próximo frame tenta de novo */}
+  requestAnimationFrame(loop);
+}
 
 /* ---------------- interação: zoom/pan/pinça ---------------- */
 function setZoom(z,anchorFrac){
@@ -771,6 +884,7 @@ function onPrice(key,px){
     last.high=Math.max(last.high,state.price);
     last.low=Math.min(last.low,state.price);
   }
+  requestDraw();
 }
 function onLiquidation(px,usd,posSide){
   if(!(usd>0))return;
@@ -789,7 +903,7 @@ function connect(key,url,onOpen,onMsg){
   var ws,retry=1000,dead=false,watch=null;
   function open(){
     try{ws=new WebSocket(url);}catch(e){return schedule();}
-    ws.onopen=function(){retry=1000;try{onOpen(ws);}catch(e){}arm();};
+    ws.onopen=function(){retry=1000;try{onOpen(ws);}catch(e){}arm();requestDraw();};
     ws.onmessage=function(ev){arm();try{onMsg(JSON.parse(ev.data),ws);}catch(e){}};
     ws.onclose=function(){if(!dead)schedule();};
     ws.onerror=function(){try{ws.close();}catch(e){}};
@@ -830,6 +944,7 @@ connect("hl","wss://api.hyperliquid.xyz/ws",
     if(m.channel==="l2Book"&&m.data&&m.data.levels){
       book.bids=m.data.levels[0].map(function(l){return[parseFloat(l.px),parseFloat(l.sz)*parseFloat(l.px)];});
       book.asks=m.data.levels[1].map(function(l){return[parseFloat(l.px),parseFloat(l.sz)*parseFloat(l.px)];});
+      requestDraw();
     }
   });
 /* Coinbase: spot de referência */
@@ -848,8 +963,13 @@ function loadCandles(refit){
       if(!state.price&&candles.length)state.price=candles[candles.length-1].close;
       computeHeat();
       if(refit)fitZoom();
-      updateHeader();
-    }).catch(function(){});
+      updateHeader();requestDraw();
+    }).catch(function(){
+      /* sem velas ainda: mantém "carregando…" e tenta de novo logo,
+         em vez de esperar o ciclo de 30s */
+      refreshLoading();
+      if(!candles.length)setTimeout(function(){loadCandles(refit);},4000);
+    });
 }
 function refreshRest(){
   fetch("https://data-api.binance.vision/api/v3/ticker/24hr?symbol=BTCUSDT",{cache:"no-store"})
@@ -864,7 +984,7 @@ function refreshRest(){
       var i=d[0].universe.findIndex(function(u){return u.name==="BTC";});
       if(i>=0&&state.price){
         state.oiParts.hl=parseFloat(d[1][i].openInterest)*state.price;
-        computeHeat();updateTotals();
+        computeHeat();updateTotals();requestDraw();
       }
     }).catch(function(){});
   fetch("https://www.okx.com/api/v5/public/open-interest?instType=SWAP&instId=BTC-USDT-SWAP",
@@ -873,11 +993,12 @@ function refreshRest(){
     .then(function(d){
       if(d.data&&d.data[0]&&d.data[0].oiUsd){
         state.oiParts.okx=parseFloat(d.data[0].oiUsd);
-        computeHeat();updateTotals();
+        computeHeat();updateTotals();requestDraw();
       }
     }).catch(function(){});
 }
-resize();zoomLabel();loadCandles(true);refreshRest();
+resize();zoomLabel();refreshLoading();requestDraw();
+loadCandles(true);refreshRest();
 setInterval(function(){loadCandles(false);},30000);
 setInterval(refreshRest,60000);
 requestAnimationFrame(loop);
