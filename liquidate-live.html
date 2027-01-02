@@ -1,0 +1,1066 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="dark">
+<link rel="icon" href="data:,">
+<title>LIQUIDA·BTC — Mapa de Liquidações ao vivo</title>
+<style>
+:root{
+  --bg:#060705; --panel:#0b0d09; --panel2:#101208; --line:#3a3319; --line2:#574a1e;
+  --amber:#e9b44c; --amber2:#ffcf6e; --teal:#17e6b0; --red:#ff3b57; --pink:#ff6b81;
+  --text:#ece2c4; --dim:#a99e78; --faint:#6f6647;
+}
+*{box-sizing:border-box}
+html{background:var(--bg)}
+body{margin:0;background:
+  radial-gradient(1100px 500px at 50% -120px, rgba(233,180,76,.13), transparent 60%),
+  radial-gradient(800px 600px at 85% 30%, rgba(23,230,176,.05), transparent 60%),
+  radial-gradient(700px 500px at 8% 70%, rgba(255,59,87,.05), transparent 60%),
+  var(--bg);
+  color:var(--text);font-family:"JetBrains Mono",ui-monospace,monospace;font-size:13px;
+  padding-bottom:max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px));}
+body::after{content:"";position:fixed;inset:0;pointer-events:none;z-index:50;
+  background:repeating-linear-gradient(0deg,rgba(255,255,255,.016) 0 1px,transparent 1px 3px);
+  mix-blend-mode:overlay}
+h1,h2,h3,.disp{font-family:"Oswald",sans-serif;text-transform:uppercase;letter-spacing:.04em}
+button{font-family:inherit;min-height:36px;cursor:pointer}
+a{color:var(--amber2)}
+.wrap{max-width:1720px;margin:0 auto;padding:8px 10px 28px}
+/* ---------- header ---------- */
+header{display:flex;align-items:center;gap:10px;flex-wrap:wrap;padding:6px 2px 10px}
+.logo{font-family:"Oswald",sans-serif;font-weight:700;font-size:clamp(22px,3.4vw,34px);letter-spacing:.02em;color:#f5edd2;
+  text-shadow:0 0 18px rgba(233,180,76,.45),0 0 42px rgba(233,180,76,.18)}
+.logo b{color:var(--amber);font-weight:700}
+.chip{border:1px solid var(--line2);color:var(--amber2);padding:7px 10px;font-size:11px;letter-spacing:.12em;background:rgba(233,180,76,.06)}
+.chip.on{background:var(--amber);color:#171204;font-weight:800;box-shadow:0 0 16px rgba(233,180,76,.55)}
+.head-price{margin-left:auto;text-align:right}
+.head-price .p{font-size:clamp(24px,3.6vw,38px);font-weight:800;color:var(--teal);line-height:1;
+  text-shadow:0 0 14px rgba(23,230,176,.75),0 0 44px rgba(23,230,176,.35)}
+.head-price .p.down{color:var(--red);text-shadow:0 0 14px rgba(255,59,87,.8),0 0 44px rgba(255,59,87,.4)}
+.head-price .c{color:var(--red);font-size:12px;font-weight:700}
+.badge-replay{border:1px solid var(--teal);color:var(--teal);padding:7px 10px;font-size:11px;letter-spacing:.14em;font-weight:800;
+  box-shadow:0 0 14px rgba(23,230,176,.35),inset 0 0 12px rgba(23,230,176,.12);animation:pulse 2.2s infinite}
+@keyframes pulse{0%,100%{box-shadow:0 0 8px rgba(23,230,176,.25)}50%{box-shadow:0 0 22px rgba(23,230,176,.65)}}
+.subbar{display:flex;gap:10px;align-items:center;flex-wrap:wrap;border:1px solid var(--line);background:rgba(16,18,8,.7);
+  padding:7px 10px;margin-bottom:8px;font-size:11.5px;color:var(--dim)}
+.subbar b{color:var(--amber2)}
+.controls{display:flex;gap:6px;flex-wrap:wrap;margin-left:auto}
+.btn{background:#141608;border:1px solid var(--line2);color:var(--amber2);padding:6px 11px;font-size:11px;letter-spacing:.1em}
+.btn:hover{border-color:var(--amber);box-shadow:0 0 12px rgba(233,180,76,.35)}
+.btn.on{background:var(--amber);color:#171204;font-weight:800;box-shadow:0 0 16px rgba(233,180,76,.55)}
+/* ---------- layout ---------- */
+.board{display:grid;grid-template-columns:272px minmax(0,1fr) 308px;gap:8px;align-items:start}
+.col{display:flex;flex-direction:column;gap:8px;min-width:0}
+.panel{border:1px solid var(--line);background:linear-gradient(180deg,rgba(233,180,76,.045),transparent 90px),var(--panel);
+  padding:12px 13px;box-shadow:inset 0 0 30px rgba(0,0,0,.55)}
+.panel h2{margin:0 0 10px;font-size:15px;font-weight:600;color:var(--amber);display:flex;justify-content:space-between;align-items:baseline}
+.panel h2 span{font-family:"JetBrains Mono",monospace;font-size:10px;color:var(--faint);letter-spacing:.14em}
+.lbl{font-size:10px;letter-spacing:.16em;color:var(--dim);text-transform:uppercase}
+.big{font-size:25px;font-weight:800;line-height:1.05}
+.teal{color:var(--teal);text-shadow:0 0 12px rgba(23,230,176,.55)}
+.red{color:var(--red);text-shadow:0 0 12px rgba(255,59,87,.55)}
+.amber{color:var(--amber2);text-shadow:0 0 12px rgba(233,180,76,.5)}
+.duo{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.bar{height:7px;display:flex;margin:10px 0 4px;overflow:hidden;background:#1c1a10}
+.bar i{display:block;height:100%}
+.bar .l{background:linear-gradient(90deg,#0a8f6d,var(--teal));box-shadow:0 0 14px rgba(23,230,176,.8)}
+.bar .s{background:linear-gradient(90deg,var(--red),#ff7a5c);box-shadow:0 0 14px rgba(255,59,87,.8)}
+.rows{margin-top:8px}
+.row{display:flex;justify-content:space-between;gap:10px;padding:5px 0;border-top:1px dotted #2c2817;font-size:12px}
+.row span:first-child{color:var(--dim)}
+.row b{font-weight:700;text-align:right}
+/* kill feed */
+.feed-filters{display:flex;gap:5px;flex-wrap:wrap;margin-bottom:8px}
+.feed-filters .btn{min-height:32px;padding:4px 9px}
+#feed{list-style:none;margin:0;padding:0;max-height:392px;overflow:hidden}
+#feed li{display:flex;gap:8px;align-items:baseline;padding:6px 7px;border-left:3px solid var(--red);margin-bottom:4px;
+  background:rgba(255,59,87,.05);font-size:12px;transition:background .3s,box-shadow .3s}
+#feed li.long{border-left-color:var(--teal);background:rgba(23,230,176,.05)}
+#feed li.hit{background:rgba(233,180,76,.22);box-shadow:0 0 18px rgba(233,180,76,.5)}
+#feed .side{font-family:"Oswald",sans-serif;font-weight:600;letter-spacing:.06em}
+#feed li.short .side{color:var(--pink)} #feed li.long .side{color:var(--teal)}
+#feed .amt{font-weight:800}
+#feed time{margin-left:auto;color:var(--faint);font-size:11px}
+.dispatch{border-left:3px solid var(--amber);padding:7px 9px;margin-bottom:7px;background:rgba(233,180,76,.06)}
+.dispatch.teal-b{border-left-color:var(--teal);background:rgba(23,230,176,.05)}
+.dispatch.red-b{border-left-color:var(--red);background:rgba(255,59,87,.05)}
+.dispatch h3{margin:0 0 3px;font-size:13px;color:var(--amber2)}
+.dispatch.teal-b h3{color:var(--teal)} .dispatch.red-b h3{color:var(--pink)}
+.dispatch p{margin:0;color:var(--dim);font-size:11.5px;line-height:1.5}
+/* ---------- chart ---------- */
+.stage{position:relative;border:1px solid var(--line2);background:#080906;overflow:hidden;
+  box-shadow:0 0 0 1px rgba(0,0,0,.6),0 0 44px rgba(233,180,76,.10),inset 0 0 80px rgba(0,0,0,.7)}
+.stage-top{display:flex;align-items:center;gap:8px;flex-wrap:wrap;padding:8px 10px;border-bottom:1px solid var(--line);
+  background:linear-gradient(180deg,rgba(233,180,76,.07),transparent)}
+.dot{width:8px;height:8px;border-radius:50%;background:var(--red);box-shadow:0 0 12px var(--red);animation:blink 1.4s infinite}
+@keyframes blink{50%{opacity:.25}}
+.stage-top .t{font-size:11px;letter-spacing:.14em;color:var(--dim)}
+.stage-top .t b{color:var(--text)}
+#chart{display:block;width:100%;height:min(74vh,760px);min-height:480px;cursor:crosshair;touch-action:pan-y}
+.banner{position:absolute;left:50%;top:15%;transform:translate(-50%,-8px) scale(.96);text-align:center;pointer-events:none;
+  opacity:0;transition:opacity .25s,transform .25s;z-index:5;padding:14px 34px;
+  border-top:2px solid var(--amber);border-bottom:2px solid var(--amber);
+  background:radial-gradient(closest-side,rgba(10,10,4,.88),rgba(10,10,4,.55) 70%,transparent)}
+.banner.show{opacity:1;transform:translate(-50%,0) scale(1)}
+.banner .k{font-size:11px;letter-spacing:.34em;color:var(--amber2)}
+.banner .v{font-family:"Oswald",sans-serif;font-size:clamp(34px,5vw,58px);font-weight:700;line-height:1.05;color:#fff3d6;
+  text-shadow:0 0 18px rgba(233,180,76,.9),0 0 60px rgba(233,180,76,.5)}
+.banner .d{font-size:11.5px;letter-spacing:.18em;color:var(--dim)}
+.tooltip{position:absolute;pointer-events:none;z-index:6;background:rgba(8,9,5,.94);border:1px solid var(--line2);
+  padding:8px 10px;font-size:11.5px;line-height:1.55;display:none;box-shadow:0 0 22px rgba(0,0,0,.7)}
+.legend{display:flex;gap:14px;flex-wrap:wrap;align-items:center;padding:8px 10px;border-top:1px solid var(--line);font-size:10.5px;color:var(--dim);letter-spacing:.08em}
+.heatgrad{width:150px;height:9px;background:linear-gradient(90deg,#160b06,#5c1608,#b23a0c,#f07b16,#ffc94d,#fff6d8);
+  box-shadow:0 0 14px rgba(240,123,22,.55)}
+.strip{border:1px solid var(--line);background:var(--panel);margin-top:8px;padding:10px 12px 6px}
+.strip h2{margin:0 0 4px;font-size:14px;color:var(--amber);display:flex;justify-content:space-between}
+.strip h2 span{font-family:"JetBrains Mono",monospace;font-size:10px;color:var(--faint);letter-spacing:.14em}
+#strip{display:block;width:100%;height:118px}
+/* gauges */
+.gauge-wrap{display:grid;grid-template-columns:1fr 1fr;gap:6px;text-align:center}
+.gauge-wrap .lbl{margin-bottom:2px}
+svg.gauge{width:100%;max-width:150px;height:auto}
+.gauge-num{font-size:15px;font-weight:800;margin-top:-26px}
+.gauge-sub{font-size:11px;color:var(--dim);line-height:1.6}
+.fear-num{font-family:"Oswald",sans-serif;font-size:56px;font-weight:700;color:#ff5a3c;line-height:1;
+  text-shadow:0 0 20px rgba(255,90,60,.75),0 0 55px rgba(255,90,60,.4)}
+/* below */
+.explain{max-width:980px;margin:34px auto 0;padding:0 6px}
+.explain h2{font-size:clamp(24px,4vw,36px);margin:0 0 12px;color:#f5edd2;text-shadow:0 0 22px rgba(233,180,76,.35)}
+.explain p{color:#cfc49e;line-height:1.75;font-size:13.5px}
+.explain .cols{display:grid;grid-template-columns:1fr 1fr;gap:26px;margin-top:18px}
+.explain h3{color:var(--amber);font-size:16px;margin:0 0 7px}
+footer{margin-top:30px;border-top:1px solid var(--line);padding-top:12px;color:var(--faint);font-size:11px;line-height:1.8}
+footer a{color:var(--dim)}
+@media (max-width:1180px){
+  .board{grid-template-columns:1fr 1fr}
+  .stage-col{grid-column:1/-1;order:-1}
+}
+@media (max-width:680px){
+  .board{grid-template-columns:1fr}
+  #chart{height:62vh;min-height:430px}
+  .head-price{margin-left:0;text-align:left}
+  .explain .cols{grid-template-columns:1fr}
+  .controls{margin-left:0}
+  #feed{max-height:300px}
+}
+@media (prefers-reduced-motion:reduce){
+  .badge-replay,.dot{animation:none}
+}
+
+.src-status{display:flex;gap:6px;flex-wrap:wrap;align-items:center}
+.src{border:1px solid var(--line);padding:4px 8px;font-size:10px;letter-spacing:.1em;color:var(--faint)}
+.src b{color:var(--dim)} .src.live{border-color:rgba(23,230,176,.55);color:var(--teal);box-shadow:0 0 10px rgba(23,230,176,.18)}
+.src.live b{color:var(--teal)} .src.wait{border-color:rgba(233,180,76,.55);color:var(--amber2)}
+.offline-warn{display:none;border:1px solid #ffcf6e;background:rgba(233,180,76,.14);color:#ffe9b0;padding:8px 11px;margin-bottom:8px;font-size:12px}
+.offline-warn.show{display:block}
+.badge-replay.off{border-color:var(--amber);color:var(--amber2)}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div class="logo">LIQUIDA<b>·</b>BTC</div>
+    <span class="chip on">BTC</span>
+    <span class="chip">MAPA DE LIQUIDAÇÕES</span>
+    <span class="chip" id="head-cluster">—</span>
+    <div class="head-price">
+      <div class="p" id="head-price">—</div>
+      <div class="c" id="head-change">—</div>
+    </div>
+    <span class="badge-replay" id="replay-badge">● CONECTANDO</span>
+  </header>
+
+  <div class="subbar">
+    <span id="snapshot-line">Conectando nas exchanges…</span><span class="src-status" id="source-status" aria-label="Status das fontes"></span>
+    <span>Longs embaixo · shorts em cima · a linha brilhante é o preço atravessando o campo minado.</span>
+    <div class="controls" role="group" aria-label="Controles do mapa ao vivo">
+      <button class="btn" id="btn-play" aria-label="Pausar ou retomar a visualização">⏸ Pausar visual</button>
+      <button class="btn on" id="btn-tracers">Tiros</button>
+      <button class="btn win" data-win="60">1H</button>
+      <button class="btn win on" data-win="180">3H</button>
+      <button class="btn win" data-win="300">5H</button>
+      <button class="btn" id="btn-zoom">Zoom ±2%</button>
+      <button class="btn on" id="btn-heat">Calor</button>
+      <button class="btn on" id="btn-walls">Paredes</button>
+      <button class="btn" id="btn-sound">Som: off</button>
+    </div>
+  </div>
+
+  <div class="offline-warn" id="offline-warn">⚠ Sem feed ao vivo agora — a cena abaixo está <b>simulada</b> a partir da última foto conhecida. Preço, tiros e explosões simulados <b>não são dados reais</b> e não entram nas estatísticas da sessão. Reconectando automaticamente…</div>
+  <main class="board">
+    <!-- LEFT -->
+    <div class="col">
+      <section class="panel" aria-label="Baixas da sessão ao vivo">
+        <h2>Baixas <span id="session-label">SESSÃO AO VIVO</span></h2>
+        <div class="duo">
+          <div><div class="lbl">Longs mortos</div><div class="big teal" id="session-long">$0</div></div>
+          <div><div class="lbl">Shorts mortos</div><div class="big red" id="session-short">$0</div></div>
+        </div>
+        <div class="bar" aria-hidden="true"><i class="l" id="session-long-bar" style="width:50%"></i><i class="s" id="session-short-bar" style="width:50%"></i></div>
+        <div class="rows">
+          <div class="row"><span>Liquidações na sessão</span><b id="session-count">0</b></div>
+          <div class="row"><span>Maior abate único</span><b id="session-largest">—</b></div>
+          <div class="row"><span>Fonte das liquidações</span><b id="session-source">aguardando…</b></div>
+          <div class="row"><span>Sessão desde</span><b id="session-start">—</b></div>
+          <div class="row"><span>Spot Coinbase</span><b id="cb-spot">—</b></div>
+          <div class="row"><span>Prêmio perp × spot</span><b id="cb-premium">—</b></div>
+        </div>
+      </section>
+
+      <section class="panel" aria-label="Feed de liquidações">
+        <h2>Feed de abates <span id="feed-source">AO VIVO · REAIS</span></h2>
+        <div class="feed-filters" role="group" aria-label="Filtrar feed">
+          <button class="btn on" data-min="0">Todos</button>
+          <button class="btn" data-min="1000">$1K+</button>
+          <button class="btn" data-min="10000">$10K+</button>
+        </div>
+        <ul id="feed"></ul>
+        <p style="color:var(--faint);font-size:10.5px;margin:8px 0 0">Liquidações reais do stream público ativo (Binance se conectar; senão OKX). Cada abate explode no gráfico na hora em que chega. Hyperliquid e Coinbase entram com trades/book/spot — sem stream público simples de liquidações.</p>
+      </section>
+
+      <section class="panel" aria-label="Despachos">
+        <h2>Despachos <span>AO VIVO</span></h2>
+        <div id="dispatches"></div>
+      </section>
+    </div>
+
+    <!-- CENTER -->
+    <div class="col stage-col">
+      <section class="stage" aria-label="Mapa de calor de liquidações do Bitcoin">
+        <div class="stage-top">
+          <span class="dot" aria-hidden="true"></span>
+          <span class="t"><b id="stage-mode">AO VIVO</b> · <span id="clock">—</span> JST</span>
+          <span class="t" id="stage-note">—</span>
+          <span class="t" style="margin-left:auto">Passe o dedo/mouse no mapa pra sondar o calor</span>
+        </div>
+        <canvas id="chart"></canvas>
+        <div class="banner" id="banner" aria-live="polite">
+          <div class="k" id="banner-k">LIQUIDAÇÃO</div>
+          <div class="v" id="banner-v">—</div>
+          <div class="d" id="banner-d">—</div>
+        </div>
+        <div class="tooltip" id="tooltip"></div>
+        <div class="legend">
+          <span class="lbl">Calor de liquidação</span>
+          <span>$0</span><span class="heatgrad" aria-hidden="true"></span><span id="heat-max">—</span>
+          <span><span class="teal">■</span> longs abaixo do preço</span>
+          <span><span class="red">■</span> shorts acima do preço</span>
+          <span><span class="amber">┄</span> parede do book (Hyperliquid/OKX)</span><span>tiros: <span style="color:#e9b44c">OKX</span> · <span style="color:#f0b90b">Binance</span> · <span style="color:#17e6b0">Hyperliquid</span> · <span style="color:#5aa2ff">Coinbase</span></span>
+        </div>
+      </section>
+
+      <section class="strip" aria-label="Últimas 24 horas">
+        <h2>Últimas 24 horas <span>OKX · CANDLES 15M · VOLUME</span></h2>
+        <canvas id="strip"></canvas>
+      </section>
+    </div>
+
+    <!-- RIGHT -->
+    <div class="col">
+      <section class="panel" aria-label="Open interest">
+        <h2>Open interest <span>OKX + HYPERLIQUID · AO VIVO</span></h2>
+        <div class="duo">
+          <div><div class="big" id="oi-total">—</div><div class="lbl" id="oi-split">—</div></div>
+          <div style="text-align:right"><div class="big teal" id="funding-ann">—</div><div class="lbl">Funding / ano</div></div>
+        </div>
+        <div class="bar" aria-hidden="true"><i class="l" id="ls-long-bar"></i><i class="s" id="ls-short-bar"></i></div>
+        <div class="row" style="border:0;padding-top:0"><span><b class="teal" id="ls-long">—</b> contas long</span><b><span class="red" id="ls-short">—</span> short</b></div>
+        <div class="rows">
+          <div class="row"><span>Funding OKX (8h)</span><b id="funding">—</b></div>
+          <div class="row"><span>Prêmio perp × Coinbase</span><b id="premium">—</b></div>
+          <div class="row"><span>Volume 24h OKX</span><b id="vol24">—</b></div>
+          <div class="row"><span>Máxima / mínima 24h</span><b id="range24">—</b></div>
+        </div>
+      </section>
+
+      <section class="panel" aria-label="Fluxo de ordens">
+        <h2>Fluxo agressor <span>ÚLTIMOS 500 TRADES · TODAS AS FONTES</span></h2>
+        <div class="gauge-wrap">
+          <div>
+            <div class="lbl">Compras a mercado</div>
+            <svg class="gauge" viewBox="0 0 120 72" id="gauge-buy" aria-hidden="true"></svg>
+            <div class="gauge-num teal" id="taker-buy">—</div>
+          </div>
+          <div>
+            <div class="lbl">Vendas a mercado</div>
+            <svg class="gauge" viewBox="0 0 120 72" id="gauge-sell" aria-hidden="true"></svg>
+            <div class="gauge-num red" id="taker-sell">—</div>
+          </div>
+        </div>
+        <div class="rows"><div class="row"><span>Saldo do fluxo</span><b id="taker-net">—</b></div></div>
+      </section>
+
+      <section class="panel" aria-label="Alavancagem em risco">
+        <h2>Combustível no mapa <span>ESTIMATIVA · ±2%</span></h2>
+        <svg class="gauge" viewBox="0 0 120 72" id="gauge-liq" style="display:block;margin:0 auto;max-width:210px" aria-hidden="true"></svg>
+        <div class="duo" style="text-align:center">
+          <div><div class="big red" id="fuel-above">—</div><div class="lbl">▲ Shorts acima</div></div>
+          <div><div class="big teal" id="fuel-below">—</div><div class="lbl">▼ Longs abaixo</div></div>
+        </div>
+        <div class="rows"><div class="row"><span>Saldo</span><b id="fuel-net">—</b></div></div>
+      </section>
+
+      <section class="panel" aria-label="Suporte e resistência do book">
+        <h2>Book <span id="book-source">HYPERLIQUID · AO VIVO</span></h2>
+        <div class="duo">
+          <div><div class="lbl">▲ Resistência · asks</div><div class="big red" id="book-ask">—</div></div>
+          <div style="text-align:right"><div class="lbl">▼ Suporte · bids</div><div class="big teal" id="book-bid">—</div></div>
+        </div>
+        <div class="bar" aria-hidden="true"><i class="s" id="book-ask-bar"></i><i class="l" id="book-bid-bar"></i></div>
+        <div class="rows" id="walls-rows"></div>
+      </section>
+
+      <section class="panel" aria-label="Medo e ganância">
+        <h2>Medo &amp; ganância <span>ALTERNATIVE.ME</span></h2>
+        <div style="display:flex;align-items:center;gap:16px">
+          <svg class="gauge" viewBox="0 0 120 72" id="gauge-fear" style="max-width:150px" aria-hidden="true"></svg>
+          <div><div class="fear-num" id="fear-num">—</div><div class="lbl" id="fear-label">—</div></div>
+        </div>
+      </section>
+    </div>
+  </main>
+
+  <section class="explain">
+    <h2>Mapa de calor de liquidações do Bitcoin</h2>
+    <p>O brilho atrás da linha de preço marca os níveis onde posições alavancadas seriam fechadas à força. Abaixo do preço moram as liquidações de <b class="teal">longs</b>; acima, as de <b class="red">shorts</b>. Quanto mais branco o calor, mais dinheiro alavancado está sentado naquele nível — e nível denso funciona como ímã: quando o preço chega lá, a venda (ou compra) forçada acelera o movimento, ou o esgota.</p>
+    <div class="cols">
+      <div>
+        <h3>Como ler o campo</h3>
+        <p>As caixas nas bordas são os aglomerados estimados mais pesados dentro do zoom: valor, lado e distância até o preço. As linhas pontilhadas âmbar são paredes reais do book (Hyperliquid, com OKX de reserva). Os tiros são trades agressores reais de OKX, Binance, Hyperliquid e Coinbase; as explosões são liquidações reais do stream ativo. Use os botões pra pausar o visual, trocar a janela (1H/3H/5H) e o zoom (±1% a ±10%).</p>
+      </div>
+      <div>
+        <h3>De onde vêm os números</h3>
+        <p>Preço de referência, trades, liquidações, book, open interest e funding chegam ao vivo no seu navegador por websockets e APIs públicas de OKX, Binance, Hyperliquid e Coinbase (spot), sem backend. O calor/clusters são uma <b>estimativa de modelo</b> ancorada no preço e escalada pelo open interest — não são ordens reais nem dado oficial de nenhuma exchange. As baixas contam só o que foi liquidado desde que você abriu a página.</p>
+      </div>
+    </div>
+  </section>
+
+  <footer>
+    Fontes ao vivo: OKX (BTC-USDT-SWAP) · Binance Futures (BTCUSDT) · Hyperliquid (BTC perp) · Coinbase Exchange (BTC-USD spot) · alternative.me (Fear &amp; Greed) ·
+    Inspirado no espírito do <a href="https://liquidate.fun/" target="_blank" rel="noopener">liquidate.fun</a>, com código e visual próprios.<br>
+    Mapa ao vivo com calor estimado — não é recomendação de investimento. Alavancagem liquida gente de verdade; o mapa só mostra onde os corpos estão enterrados.
+  </footer>
+</div>
+
+<script>
+
+"use strict";
+var SEED = {"as_of":1798905929802,"price":46885.7,"open24h":49062.2,"high24h":49392.2,"low24h":46055.0,"vol24h_usd":6866973294.940029,"candles1m":[[1798887960000,47170.9],[1798888020000,47194.7],[1798888080000,47180.1],[1798888140000,47197.5],[1798888200000,47176.4],[1798888260000,47170.2],[1798888320000,47161.9],[1798888380000,47125.2],[1798888440000,47112.3],[1798888500000,47128.8],[1798888560000,47147.0],[1798888620000,47160.8],[1798888680000,47150.0],[1798888740000,47127.8],[1798888800000,47190.1],[1798888860000,47186.9],[1798888920000,47198.6],[1798888980000,47201.9],[1798889040000,47209.0],[1798889100000,47234.4],[1798889160000,47237.9],[1798889220000,47196.7],[1798889280000,47192.1],[1798889340000,47199.9],[1798889400000,47184.5],[1798889460000,47176.1],[1798889520000,47182.4],[1798889580000,47166.3],[1798889640000,47133.0],[1798889700000,47130.0],[1798889760000,47130.3],[1798889820000,47139.7],[1798889880000,47145.0],[1798889940000,47132.5],[1798890000000,47114.1],[1798890060000,47120.1],[1798890120000,47126.0],[1798890180000,47146.0],[1798890240000,47120.1],[1798890300000,47119.3],[1798890360000,47131.6],[1798890420000,47125.1],[1798890480000,47118.2],[1798890540000,47107.2],[1798890600000,47112.1],[1798890660000,47116.7],[1798890720000,47117.0],[1798890780000,47133.8],[1798890840000,47152.3],[1798890900000,47152.3],[1798890960000,47137.6],[1798891020000,47142.7],[1798891080000,47153.0],[1798891140000,47156.4],[1798891200000,47123.0],[1798891260000,47132.4],[1798891320000,47125.3],[1798891380000,47118.1],[1798891440000,47115.1],[1798891500000,47141.0],[1798891560000,47139.0],[1798891620000,47136.1],[1798891680000,47137.6],[1798891740000,47164.3],[1798891800000,47171.4],[1798891860000,47157.5],[1798891920000,47213.2],[1798891980000,47181.7],[1798892040000,47173.0],[1798892100000,47171.3],[1798892160000,47185.9],[1798892220000,47211.7],[1798892280000,47175.1],[1798892340000,47125.0],[1798892400000,47119.9],[1798892460000,47139.5],[1798892520000,47165.3],[1798892580000,47159.5],[1798892640000,47170.3],[1798892700000,47162.5],[1798892760000,47130.6],[1798892820000,47028.2],[1798892880000,47061.6],[1798892940000,47056.7],[1798893000000,47025.2],[1798893060000,47008.4],[1798893120000,47035.0],[1798893180000,47023.5],[1798893240000,47016.4],[1798893300000,47030.1],[1798893360000,46974.2],[1798893420000,46959.8],[1798893480000,46985.8],[1798893540000,46984.4],[1798893600000,46967.1],[1798893660000,46955.7],[1798893720000,46946.1],[1798893780000,46954.2],[1798893840000,46980.0],[1798893900000,46989.2],[1798893960000,46999.9],[1798894020000,47000.0],[1798894080000,46987.5],[1798894140000,46992.0],[1798894200000,46998.0],[1798894260000,46966.1],[1798894320000,46960.2],[1798894380000,46989.2],[1798894440000,46998.8],[1798894500000,46986.8],[1798894560000,46988.8],[1798894620000,46979.0],[1798894680000,46982.0],[1798894740000,46989.2],[1798894800000,46986.2],[1798894860000,46978.1],[1798894920000,47000.0],[1798894980000,47010.5],[1798895040000,47005.1],[1798895100000,46986.7],[1798895160000,46982.5],[1798895220000,46974.8],[1798895280000,46977.6],[1798895340000,46982.6],[1798895400000,46993.8],[1798895460000,46977.9],[1798895520000,46966.9],[1798895580000,46961.0],[1798895640000,46948.4],[1798895700000,46942.0],[1798895760000,46986.9],[1798895820000,46984.7],[1798895880000,47029.1],[1798895940000,47000.1],[1798896000000,47035.2],[1798896060000,47074.8],[1798896120000,47074.7],[1798896180000,47058.7],[1798896240000,47061.6],[1798896300000,47061.6],[1798896360000,47072.1],[1798896420000,47103.2],[1798896480000,47088.5],[1798896540000,47085.1],[1798896600000,47066.5],[1798896660000,47041.0],[1798896720000,47062.7],[1798896780000,47082.4],[1798896840000,47061.1],[1798896900000,47069.1],[1798896960000,47074.1],[1798897020000,47096.0],[1798897080000,47080.9],[1798897140000,47037.4],[1798897200000,47061.3],[1798897260000,47081.6],[1798897320000,47088.5],[1798897380000,47077.7],[1798897440000,47073.5],[1798897500000,47069.7],[1798897560000,47065.0],[1798897620000,47044.0],[1798897680000,47013.5],[1798897740000,46985.5],[1798897800000,46952.9],[1798897860000,46900.9],[1798897920000,46926.0],[1798897980000,46917.1],[1798898040000,46887.6],[1798898100000,46833.1],[1798898160000,46864.0],[1798898220000,46878.5],[1798898280000,46879.9],[1798898340000,46880.0],[1798898400000,46891.7],[1798898460000,46912.9],[1798898520000,46897.1],[1798898580000,46874.6],[1798898640000,46870.4],[1798898700000,46862.9],[1798898760000,46857.5],[1798898820000,46823.5],[1798898880000,46614.2],[1798898940000,46672.9],[1798899000000,46741.0],[1798899060000,46741.1],[1798899120000,46737.2],[1798899180000,46714.7],[1798899240000,46705.6],[1798899300000,46628.3],[1798899360000,46636.5],[1798899420000,46699.7],[1798899480000,46713.5],[1798899540000,46690.0],[1798899600000,46642.6],[1798899660000,46632.3],[1798899720000,46678.0],[1798899780000,46716.1],[1798899840000,46754.3],[1798899900000,46802.6],[1798899960000,46769.6],[1798900020000,46748.1],[1798900080000,46762.2],[1798900140000,46796.3],[1798900200000,46756.0],[1798900260000,46784.9],[1798900320000,46727.3],[1798900380000,46771.0],[1798900440000,46811.1],[1798900500000,46830.2],[1798900560000,46872.7],[1798900620000,46868.4],[1798900680000,46875.7],[1798900740000,46813.2],[1798900800000,46850.0],[1798900860000,46840.3],[1798900920000,46859.9],[1798900980000,46796.3],[1798901040000,46766.0],[1798901100000,46762.2],[1798901160000,46752.6],[1798901220000,46776.3],[1798901280000,46656.1],[1798901340000,46659.0],[1798901400000,46711.0],[1798901460000,46708.6],[1798901520000,46666.4],[1798901580000,46680.1],[1798901640000,46701.4],[1798901700000,46660.3],[1798901760000,46696.5],[1798901820000,46692.2],[1798901880000,46700.1],[1798901940000,46666.1],[1798902000000,46668.3],[1798902060000,46709.8],[1798902120000,46718.7],[1798902180000,46692.1],[1798902240000,46700.3],[1798902300000,46661.3],[1798902360000,46687.7],[1798902420000,46584.1],[1798902480000,46630.6],[1798902540000,46690.0],[1798902600000,46695.1],[1798902660000,46725.0],[1798902720000,46665.0],[1798902780000,46714.3],[1798902840000,46707.4],[1798902900000,46706.7],[1798902960000,46723.3],[1798903020000,46742.2],[1798903080000,46733.3],[1798903140000,46713.9],[1798903200000,46647.0],[1798903260000,46625.7],[1798903320000,46564.5],[1798903380000,46559.2],[1798903440000,46283.2],[1798903500000,46387.4],[1798903560000,46420.8],[1798903620000,46426.4],[1798903680000,46414.3],[1798903740000,46449.8],[1798903800000,46442.2],[1798903860000,46400.1],[1798903920000,46462.0],[1798903980000,46446.3],[1798904040000,46430.1],[1798904100000,46319.5],[1798904160000,46269.2],[1798904220000,46196.5],[1798904280000,46255.1],[1798904340000,46173.4],[1798904400000,46221.2],[1798904460000,46176.4],[1798904520000,46195.6],[1798904580000,46232.6],[1798904640000,46235.9],[1798904700000,46315.0],[1798904760000,46359.1],[1798904820000,46337.3],[1798904880000,46340.4],[1798904940000,46410.0],[1798905000000,46613.3],[1798905060000,46595.0],[1798905120000,46930.0],[1798905180000,46955.4],[1798905240000,46946.2],[1798905300000,46847.4],[1798905360000,46805.9],[1798905420000,46820.3],[1798905480000,46952.3],[1798905540000,46908.2],[1798905600000,46959.7],[1798905660000,47006.5],[1798905720000,46977.0],[1798905780000,47009.7],[1798905840000,46917.2],[1798905900000,46889.2]],"candles15m":[[1798820100000,49155.9,52113797],[1798821000000,49019.8,42108311],[1798821900000,49139.1,19441058],[1798822800000,49367.8,74015398],[1798823700000,49270.0,34713324],[1798824600000,49253.2,33406197],[1798825500000,49182.5,28079629],[1798826400000,49040.0,28750323],[1798827300000,49095.1,44833769],[1798828200000,49040.1,20161491],[1798829100000,48986.1,36698292],[1798830000000,48990.0,34701847],[1798830900000,49082.5,20483018],[1798831800000,49115.0,18452903],[1798832700000,49071.1,12746186],[1798833600000,49044.4,16580336],[1798834500000,48896.7,45727677],[1798835400000,48909.6,26395489],[1798836300000,48837.2,76565450],[1798837200000,48403.4,246200352],[1798838100000,47892.2,363660627],[1798839000000,47624.5,398950389],[1798839900000,47807.3,127747409],[1798840800000,47733.9,53825736],[1798841700000,47843.5,71642034],[1798842600000,47494.2,177392273],[1798843500000,47552.2,75680823],[1798844400000,47277.1,99119169],[1798845300000,47099.4,188831563],[1798846200000,47309.9,87169475],[1798847100000,47355.0,66270079],[1798848000000,46893.6,230363625],[1798848900000,46658.6,264963428],[1798849800000,46669.0,90430543],[1798850700000,46800.2,83050423],[1798851600000,46963.2,86891479],[1798852500000,47110.0,71331212],[1798853400000,47193.7,76381545],[1798854300000,47171.8,47198792],[1798855200000,47216.3,68416259],[1798856100000,47235.2,47081132],[1798857000000,47255.3,48912454],[1798857900000,47204.5,40202002],[1798858800000,47205.2,79577589],[1798859700000,47279.3,35746007],[1798860600000,47313.0,34458664],[1798861500000,47268.2,20778265],[1798862400000,47126.3,64230072],[1798863300000,47157.1,39120680],[1798864200000,47013.5,50788595],[1798865100000,46975.2,62030089],[1798866000000,47029.2,59721935],[1798866900000,46849.9,91613184],[1798867800000,46844.9,76163866],[1798868700000,46859.1,85642931],[1798869600000,46992.3,49430788],[1798870500000,46968.5,29423488],[1798871400000,46864.7,26930111],[1798872300000,46898.5,23284129],[1798873200000,46966.2,17932022],[1798874100000,46953.5,34058528],[1798875000000,46833.6,70434900],[1798875900000,46766.2,63543364],[1798876800000,46853.9,74958075],[1798877700000,46894.8,29176971],[1798878600000,46832.8,18478495],[1798879500000,46930.3,28171724],[1798880400000,46975.1,39653387],[1798881300000,47012.0,35216742],[1798882200000,47001.0,35147802],[1798883100000,46910.2,25116630],[1798884000000,47001.7,29935194],[1798884900000,47218.4,84426966],[1798885800000,47122.0,62090349],[1798886700000,47152.3,21528958],[1798887600000,47112.3,24001294],[1798888500000,47199.9,27448825],[1798889400000,47120.1,20425586],[1798890300000,47156.4,12466501],[1798891200000,47173.0,20201581],[1798892100000,47056.7,34624283],[1798893000000,46980.0,49690993],[1798893900000,46989.2,21713872],[1798894800000,46948.4,24146806],[1798895700000,47085.1,31775466],[1798896600000,47073.5,15350562],[1798897500000,46880.0,64166091],[1798898400000,46705.6,203856378],[1798899300000,46796.3,95944100],[1798900200000,46766.0,46604927],[1798901100000,46666.1,56460884],[1798902000000,46707.4,52232721],[1798902900000,46449.8,244272243],[1798903800000,46235.9,205781260],[1798904700000,46908.2,317761156],[1798905600000,46894.2,52674618]],"oi_okx_usd":1576320014.2622464,"oi_hl_btc":54778.86312,"oi_total_usd":4144665356.8476305,"funding":2.06595950946e-05,"premium":-0.0007883696302972,"ls_ratio":2.38,"long_share":0.7041420118343196,"fear":12,"fear_label":"Extreme Fear","bids":[[46850,2167084],[46875,3666332],[46900,2867342]],"asks":[[46900,532975],[46925,3223635],[46950,1582246]],"bid_walls":[{"px":46850,"usd":816773},{"px":46860,"usd":1636643},{"px":46870,"usd":1078304},{"px":46880,"usd":2153496},{"px":46890,"usd":1493191},{"px":46900,"usd":1522350}],"ask_walls":[{"px":46900,"usd":25214},{"px":46910,"usd":542248},{"px":46920,"usd":1147902},{"px":46930,"usd":1764526},{"px":46940,"usd":800812},{"px":46950,"usd":1058155}],"heat":[{"px":44200,"long":20071480,"short":0},{"px":44275,"long":23202718,"short":0},{"px":44325,"long":5052880,"short":0},{"px":44400,"long":3346173,"short":0},{"px":44425,"long":9976537,"short":0},{"px":44450,"long":20952615,"short":0},{"px":44475,"long":50154669,"short":0},{"px":44500,"long":6593439,"short":0},{"px":44525,"long":3417306,"short":0},{"px":44575,"long":24689100,"short":0},{"px":44625,"long":14675388,"short":0},{"px":44650,"long":6670090,"short":0},{"px":44675,"long":21845122,"short":0},{"px":44700,"long":31798432,"short":0},{"px":44750,"long":16594309,"short":0},{"px":44775,"long":12525304,"short":0},{"px":44800,"long":43486953,"short":0},{"px":44825,"long":5408171,"short":0},{"px":44850,"long":11007194,"short":0},{"px":44875,"long":10627310,"short":0},{"px":44900,"long":27849167,"short":0},{"px":44925,"long":37722990,"short":0},{"px":45025,"long":17061776,"short":0},{"px":45050,"long":10107348,"short":0},{"px":45075,"long":7338754,"short":0},{"px":45125,"long":3201643,"short":0},{"px":45150,"long":17631658,"short":0},{"px":45225,"long":36436336,"short":0},{"px":45250,"long":5460613,"short":0},{"px":45275,"long":16444432,"short":0},{"px":45300,"long":2595922,"short":0},{"px":45325,"long":3721578,"short":0},{"px":45350,"long":2173191,"short":0},{"px":45400,"long":13577016,"short":0},{"px":45500,"long":4860490,"short":0},{"px":45525,"long":4851527,"short":0},{"px":45550,"long":3522602,"short":0},{"px":45625,"long":2936374,"short":0},{"px":45650,"long":40764624,"short":0},{"px":45700,"long":7598984,"short":0},{"px":45900,"long":29999901,"short":0},{"px":45975,"long":6935754,"short":0},{"px":46000,"long":41598606,"short":0},{"px":46050,"long":18230209,"short":0},{"px":46075,"long":6973393,"short":0},{"px":46100,"long":17486630,"short":0},{"px":46125,"long":44307276,"short":0},{"px":46150,"long":24225707,"short":0},{"px":46175,"long":45971598,"short":0},{"px":46200,"long":26085551,"short":0},{"px":46225,"long":16392558,"short":0},{"px":46250,"long":8522630,"short":0},{"px":46275,"long":5894768,"short":0},{"px":46375,"long":12162140,"short":0},{"px":46425,"long":3467877,"short":0},{"px":46450,"long":17471633,"short":0},{"px":46475,"long":4851527,"short":0},{"px":46500,"long":10863930,"short":0},{"px":46525,"long":1600821,"short":0},{"px":46550,"long":2936374,"short":0},{"px":46575,"long":7567546,"short":0},{"px":46625,"long":7067989,"short":0},{"px":46650,"long":27802971,"short":0},{"px":46675,"long":9333239,"short":0},{"px":46700,"long":7920347,"short":0},{"px":46725,"long":21483998,"short":0},{"px":46750,"long":2947384,"short":0},{"px":46775,"long":4678593,"short":0},{"px":46850,"long":6516967,"short":0},{"px":46875,"long":12335843,"short":0},{"px":46900,"long":7874215,"short":1457091},{"px":46925,"long":56743450,"short":0},{"px":46950,"long":6078421,"short":0},{"px":46975,"long":7866337,"short":0},{"px":47000,"long":3164173,"short":672614},{"px":47025,"long":5887552,"short":2418952},{"px":47050,"long":5061757,"short":0},{"px":47100,"long":33155342,"short":1132575},{"px":47125,"long":18795920,"short":1147188},{"px":47150,"long":16991845,"short":3454713},{"px":47175,"long":4391283,"short":545362},{"px":47200,"long":0,"short":781844},{"px":47225,"long":15278003,"short":456553},{"px":47250,"long":5350268,"short":0},{"px":47275,"long":6503554,"short":0},{"px":47325,"long":6271361,"short":0},{"px":47350,"long":11569194,"short":0},{"px":47375,"long":2517842,"short":2914183},{"px":47400,"long":67509391,"short":2040340},{"px":47425,"long":22290964,"short":0},{"px":47450,"long":2930417,"short":740042},{"px":47475,"long":1518803,"short":1345228},{"px":47500,"long":0,"short":5454790},{"px":47525,"long":6361378,"short":0},{"px":47550,"long":0,"short":2265150},{"px":47575,"long":14155970,"short":979714},{"px":47600,"long":6522395,"short":8842999},{"px":47625,"long":5419531,"short":2068236},{"px":47650,"long":5652925,"short":0},{"px":47675,"long":8730201,"short":1563688},{"px":47700,"long":0,"short":913105},{"px":47725,"long":16470621,"short":0},{"px":47750,"long":2568129,"short":0},{"px":47775,"long":2043758,"short":0},{"px":47800,"long":0,"short":1369111},{"px":47825,"long":1446181,"short":0},{"px":47850,"long":2711035,"short":1432123},{"px":47875,"long":12377407,"short":2648556},{"px":47900,"long":16765773,"short":0},{"px":47925,"long":0,"short":1480085},{"px":47975,"long":0,"short":1233770},{"px":48025,"long":905220,"short":0},{"px":48050,"long":0,"short":4110718},{"px":48075,"long":2186230,"short":3192851},{"px":48100,"long":8920658,"short":0},{"px":48150,"long":3311193,"short":0},{"px":48200,"long":10312319,"short":0},{"px":48225,"long":6761805,"short":0},{"px":48250,"long":2245724,"short":0},{"px":48275,"long":0,"short":2738222},{"px":48300,"long":0,"short":2914183},{"px":48325,"long":1487188,"short":0},{"px":48350,"long":4434017,"short":0},{"px":48375,"long":9312274,"short":0},{"px":48400,"long":19373322,"short":1345228},{"px":48425,"long":24661099,"short":0},{"px":48450,"long":2930417,"short":4837905},{"px":48475,"long":1518803,"short":0},{"px":48500,"long":2121295,"short":2645495},{"px":48525,"long":2429643,"short":9582179},{"px":48550,"long":38517227,"short":8761642},{"px":48575,"long":17515143,"short":1090724},{"px":48600,"long":10347404,"short":0},{"px":48625,"long":9708943,"short":3868051},{"px":48650,"long":17049821,"short":0},{"px":48675,"long":6424639,"short":0},{"px":48700,"long":24979178,"short":0},{"px":48725,"long":40407295,"short":0},{"px":48750,"long":9720829,"short":0},{"px":48775,"long":2043758,"short":6071214},{"px":48800,"long":7891324,"short":2042223},{"px":48825,"long":7117818,"short":2038457},{"px":48850,"long":1258921,"short":1480085},{"px":48875,"long":32540396,"short":2802559},{"px":48900,"long":11145482,"short":10078968},{"px":48925,"long":23163309,"short":1233770},{"px":48950,"long":759401,"short":0},{"px":48975,"long":0,"short":5479752},{"px":49000,"long":1060648,"short":7972799},{"px":49025,"long":12891806,"short":16231804},{"px":49050,"long":18488269,"short":2272341},{"px":49075,"long":10058723,"short":597747},{"px":49100,"long":9560500,"short":6436328},{"px":49125,"long":4078043,"short":2782515},{"px":49150,"long":3708316,"short":0},{"px":49175,"long":3863269,"short":2166454},{"px":49200,"long":12646546,"short":0},{"px":49225,"long":27441371,"short":3210012},{"px":49250,"long":3916201,"short":0},{"px":49275,"long":0,"short":4254631},{"px":49300,"long":723091,"short":4246785},{"px":49325,"long":5143353,"short":4327461},{"px":49350,"long":0,"short":528958},{"px":49375,"long":14571590,"short":1992956},{"px":49400,"long":0,"short":6687776},{"px":49425,"long":0,"short":615634},{"px":49450,"long":5405396,"short":319076},{"px":49475,"long":0,"short":14873209},{"px":49500,"long":0,"short":956079},{"px":49525,"long":5604952,"short":0},{"px":49575,"long":3262813,"short":5118427},{"px":49600,"long":0,"short":1138557},{"px":49625,"long":0,"short":1187589},{"px":49650,"long":0,"short":442818},{"px":49675,"long":0,"short":4332907},{"px":49700,"long":0,"short":6205370}],"clusters_above":[{"px":48525,"long":2429643,"short":9582179},{"px":48900,"long":11145482,"short":10078968},{"px":49025,"long":12891806,"short":16231804},{"px":49475,"long":0,"short":14873209}],"clusters_below":[{"px":44475,"long":50154669,"short":0},{"px":44800,"long":43486953,"short":0},{"px":46000,"long":41598606,"short":0},{"px":46175,"long":45971598,"short":0}],"liq_feed":[{"ts":1798905680246,"side":"short","px":46977.9,"usd":20774},{"ts":1798905421498,"side":"long","px":46794.1,"usd":360},{"ts":1798905354690,"side":"long","px":46860.1,"usd":1031},{"ts":1798905164535,"side":"short","px":47146.4,"usd":90},{"ts":1798905164525,"side":"short","px":47146.4,"usd":297},{"ts":1798905164519,"side":"short","px":47122.1,"usd":14608},{"ts":1798905164516,"side":"short","px":47146.4,"usd":250},{"ts":1798905164511,"side":"short","px":47146.4,"usd":849},{"ts":1798905164510,"side":"short","px":47146.4,"usd":3017},{"ts":1798905164489,"side":"short","px":47146.4,"usd":3772},{"ts":1798905164489,"side":"short","px":47146.4,"usd":11037},{"ts":1798905164487,"side":"short","px":47146.4,"usd":358},{"ts":1798905164482,"side":"short","px":47146.4,"usd":778},{"ts":1798905164478,"side":"short","px":47146.4,"usd":448},{"ts":1798905164476,"side":"short","px":47146.4,"usd":2032},{"ts":1798905164298,"side":"short","px":47117.3,"usd":69635},{"ts":1798905164280,"side":"short","px":47117.3,"usd":123},{"ts":1798905163868,"side":"short","px":47109.7,"usd":28266},{"ts":1798905163812,"side":"short","px":47109.7,"usd":4711},{"ts":1798905163811,"side":"short","px":47109.7,"usd":1051},{"ts":1798905163802,"side":"short","px":47100.8,"usd":10890},{"ts":1798905163657,"side":"short","px":47100.8,"usd":1324},{"ts":1798905163626,"side":"short","px":47100.8,"usd":2355},{"ts":1798905163623,"side":"short","px":47100.8,"usd":1413},{"ts":1798905163620,"side":"short","px":47100.8,"usd":4738},{"ts":1798905162504,"side":"short","px":46969.7,"usd":52},{"ts":1798905162502,"side":"short","px":46969.7,"usd":9244},{"ts":1798905162502,"side":"short","px":46969.7,"usd":611},{"ts":1798905162501,"side":"short","px":46969.7,"usd":6167},{"ts":1798905162498,"side":"short","px":46969.7,"usd":14739},{"ts":1798905162497,"side":"short","px":46969.7,"usd":5},{"ts":1798905162494,"side":"short","px":46969.7,"usd":70},{"ts":1798905162490,"side":"short","px":46969.7,"usd":287},{"ts":1798905162488,"side":"short","px":46969.7,"usd":5467},{"ts":1798905162477,"side":"short","px":46969.7,"usd":14},{"ts":1798905161858,"side":"short","px":46956.1,"usd":4714},{"ts":1798905161856,"side":"short","px":46956.1,"usd":803},{"ts":1798905161855,"side":"short","px":46956.1,"usd":5212},{"ts":1798905161840,"side":"short","px":46956.1,"usd":103},{"ts":1798905161838,"side":"short","px":46956.1,"usd":14}],"taker_buy":952554,"taker_sell":293492,"trades_n":500,"hl_day_vol":3868570762.011151};
+var REDUCED = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+var nf = new Intl.NumberFormat("pt-BR",{maximumFractionDigits:0});
+var nf1 = new Intl.NumberFormat("pt-BR",{minimumFractionDigits:1,maximumFractionDigits:1});
+function fmtPx(p){return nf.format(Math.round(p));}
+function fmtUsd(v){v=Math.abs(v);if(v>=1e9)return "$"+nf1.format(v/1e9)+"B";if(v>=1e6)return "$"+nf1.format(v/1e6)+"M";if(v>=1e3)return "$"+nf1.format(v/1e3)+"K";return "$"+nf.format(v);}
+function fmtPct4(v){return new Intl.NumberFormat("pt-BR",{minimumFractionDigits:4,maximumFractionDigits:4}).format(v);}
+function fmtTimeJST(ts){return new Date(ts).toLocaleTimeString("pt-BR",{hour12:false,timeZone:"Asia/Tokyo"});}
+function $(id){return document.getElementById(id);}
+function clamp(v,a,b){return Math.max(a,Math.min(b,v));}
+function median(a){if(!a.length)return 0;a=a.slice().sort(function(x,y){return x-y;});var m=a.length>>1;return a.length%2?a[m]:(a[m-1]+a[m])/2;}
+
+/* ---------------- estado ---------------- */
+var M={price:SEED.price,open24h:SEED.open24h,high24h:SEED.high24h,low24h:SEED.low24h,vol24h:SEED.vol24h_usd,
+ oiOkx:SEED.oi_okx_usd,oiHlBtc:SEED.oi_hl_btc,funding:SEED.funding,premium:SEED.premium,
+ lsRatio:SEED.ls_ratio,longShare:SEED.long_share,fear:SEED.fear,fearLabel:"Medo extremo",lsFresh:false};
+var candles=SEED.candles1m.slice(), candles15=SEED.candles15m.slice();
+var book={source:"foto",bids:SEED.bids,asks:SEED.asks,bidWalls:SEED.bid_walls,askWalls:SEED.ask_walls,ts:0};
+var heat=[],heatMax=1,heatAnchor=0,heatAt=0;
+var liveFeed=[],session={long:0,short:0,count:0,largest:null,start:Date.now(),source:"—"};
+var takerQ=[],takerBuy=0,takerSell=0;
+var state={playing:!REDUCED,win:180,zoom:0.02,heat:true,walls:true,tracers:true,sound:false,sim:false,everLive:false};
+var particles=[],flashes=[],tracers=[],hover=null,bannerTimer=null,audioCtx=null,geom=null;
+var SRC={
+ okx:{name:"OKX",color:"#e9b44c",price:0,last:0,status:"wait",backoff:1000,ws:null,timer:null,ping:null},
+ binance:{name:"Binance",color:"#f0b90b",price:0,last:0,status:"wait",backoff:1000,ws:null,timer:null,ping:null},
+ hyperliquid:{name:"Hyperliquid",color:"#17e6b0",price:0,last:0,status:"wait",backoff:1000,ws:null,timer:null,ping:null},
+ coinbase:{name:"Coinbase",color:"#5aa2ff",price:0,last:0,status:"wait",backoff:1000,ws:null,timer:null,ping:null}
+};
+function fresh(k){return Date.now()-SRC[k].last<15000&&SRC[k].price>0;}
+function anyFresh(){return Object.keys(SRC).some(fresh);}
+function liqSourceKey(){return fresh("binance")?"binance":(fresh("okx")?"okx":null);}
+
+/* ---------------- calor (estimativa) ---------------- */
+function regenHeat(anchor){
+ heatAnchor=anchor;heatAt=Date.now();
+ var oiTotal=M.oiOkx+M.oiHlBtc*M.price;
+ var scale=SEED.oi_total_usd>0?oiTotal/SEED.oi_total_usd:1;
+ var buckets={};
+ SEED.heat.forEach(function(h){
+   var px=Math.round(anchor*(h.px/SEED.price)/25)*25;
+   if(!buckets[px])buckets[px]={px:px,long:0,short:0};
+   if(px<anchor)buckets[px].long+=h.long*scale; else if(px>anchor)buckets[px].short+=h.short*scale;
+ });
+ heat=Object.keys(buckets).map(function(k){return buckets[k];}).filter(function(h){return h.long>0||h.short>0;});
+ heatMax=Math.max.apply(null,heat.map(function(h){return Math.max(h.long,h.short);}).concat([1]));
+ $("heat-max").textContent=fmtUsd(heatMax)+" / nível (est.)";
+ updateFuel();updateHeadCluster();
+}
+function fuel(pct){var below=0,above=0;heat.forEach(function(h){
+ if(h.px<M.price&&h.px>M.price*(1-pct))below+=h.long;
+ if(h.px>M.price&&h.px<M.price*(1+pct))above+=h.short;});return{below:below,above:above};}
+function clusters(side,above,pct,n){
+ var items=heat.filter(function(h){return above?h.px>M.price&&h.px<M.price*(1+pct):h.px<M.price&&h.px>M.price*(1-pct);})
+  .sort(function(a,b){return b[side]-a[side];});
+ var picked=[];
+ for(var i=0;i<items.length&&picked.length<n;i++){var h=items[i],clash=false;
+  for(var j=0;j<picked.length;j++)if(Math.abs(h.px-picked[j].px)<100)clash=true;
+  if(!clash)picked.push(h);}
+ return picked.sort(function(a,b){return b.px-a.px;});
+}
+function heatColor(v){var t=Math.pow(Math.min(1,v/heatMax),0.42);
+ var stops=[[10,6,4],[70,18,6],[150,44,8],[225,96,14],[255,176,52],[255,240,200]];
+ var x=t*(stops.length-1),i=Math.min(stops.length-2,Math.floor(x)),k=x-i;
+ return{rgb:stops[i].map(function(a,j){return Math.round(a+(stops[i+1][j]-a)*k);}),t:t};}
+
+/* ---------------- painéis ---------------- */
+function gauge(id,frac,color){
+ var svg=$(id);if(!svg)return;var cx=60,cy=62,r=48;
+ function pt(a){return[cx+r*Math.cos(a),cy-r*Math.sin(a)];}
+ function arc(f1,f2,c,w,op){var p1=pt(Math.PI-Math.PI*f1),p2=pt(Math.PI-Math.PI*f2);
+  return '<path d="M'+p1[0].toFixed(1)+" "+p1[1].toFixed(1)+" A"+r+" "+r+" 0 0 1 "+p2[0].toFixed(1)+" "+p2[1].toFixed(1)+'" fill="none" stroke="'+c+'" stroke-width="'+w+'" opacity="'+op+'" stroke-linecap="round"/>';}
+ frac=clamp(isFinite(frac)?frac:0,0,1);
+ var na=Math.PI-Math.PI*clamp(frac,0.02,0.98);
+ var np=[cx+(r-12)*Math.cos(na),cy-(r-12)*Math.sin(na)];
+ svg.innerHTML=arc(0,1,"#2c2817",9,1)+arc(0,frac,color,9,0.95)+
+  '<line x1="'+cx+'" y1="'+cy+'" x2="'+np[0].toFixed(1)+'" y2="'+np[1].toFixed(1)+'" stroke="#f5edd2" stroke-width="2.5"/>'+
+  '<circle cx="'+cx+'" cy="'+cy+'" r="4" fill="#f5edd2"/>';
+ svg.style.filter="drop-shadow(0 0 7px "+color+"66)";
+}
+function fearColor(v){return v<25?"#ff5a3c":v<45?"#f07b16":v<55?"#e9b44c":v<75?"#9be15d":"#17e6b0";}
+function fearPt(v){return v<25?"Medo extremo":v<45?"Medo":v<55?"Neutro":v<75?"Ganância":"Ganância extrema";}
+function updateHeadCluster(){
+ var nb=clusters("long",false,0.05,1)[0];
+ $("head-cluster").textContent=nb?("CLÚSTER ▼ "+fmtUsd(nb.long)+" @ "+fmtPx(nb.px)+" (est.)"):"BTC";
+ $("stage-note").textContent=nb?("clúster estimado mais pesado abaixo: "+fmtUsd(nb.long)+" @ "+fmtPx(nb.px)):"—";
+}
+function updateFuel(){
+ var f=fuel(0.02);
+ $("fuel-above").textContent=fmtUsd(f.above);$("fuel-below").textContent=fmtUsd(f.below);
+ var net=f.below-f.above;
+ $("fuel-net").innerHTML='<span class="'+(net>=0?"teal":"red")+'">'+(net>=0?"▼ ":"▲ ")+fmtUsd(net)+(net>=0?" a mais de longs abaixo":" a mais de shorts acima")+"</span>";
+ gauge("gauge-liq",(f.below+f.above)>0?f.below/(f.below+f.above):0.5,"#e9b44c");
+}
+function updatePanels(){
+ var change24=(M.price/M.open24h-1)*100;
+ $("head-price").textContent=fmtPx(M.price);
+ $("head-price").classList.toggle("down",change24<0);
+ var active=Object.keys(SRC).filter(fresh).map(function(k){return SRC[k].name;});
+ $("head-change").textContent=(change24>=0?"+":"")+nf1.format(change24)+"% em 24h"+(active.length?" · "+active.join(" + "):"");
+ var oiTotal=M.oiOkx+M.oiHlBtc*M.price;
+ $("oi-total").textContent=fmtUsd(oiTotal);
+ $("oi-split").textContent="OKX "+fmtUsd(M.oiOkx)+" · HL "+fmtUsd(M.oiHlBtc*M.price);
+ var fundAnn=M.funding*3*365*100;
+ $("funding-ann").textContent=(fundAnn>=0?"+":"")+nf1.format(fundAnn)+"%";
+ $("funding").textContent=(M.funding>=0?"+":"")+fmtPct4(M.funding*100)+"%";
+ var cb=fresh("coinbase")?SRC.coinbase.price:0;
+ var prem=cb>0?(M.price/cb-1)*100:M.premium*100;
+ $("premium").textContent=(prem>=0?"+":"")+nf1.format(prem)+"%";
+ $("cb-spot").textContent=cb>0?("$"+fmtPx(cb)):"—";
+ $("cb-premium").textContent=cb>0?((prem>=0?"+":"")+nf1.format(prem)+"%"):"—";
+ $("vol24").textContent=fmtUsd(M.vol24h);
+ $("range24").textContent=fmtPx(M.high24h)+" / "+fmtPx(M.low24h);
+ var longPct=M.longShare*100;
+ $("ls-long").textContent=nf1.format(longPct)+"%"+(M.lsFresh?"":" (foto)");
+ $("ls-short").textContent=nf1.format(100-longPct)+"%";
+ $("ls-long-bar").style.width=longPct+"%";$("ls-short-bar").style.width=(100-longPct)+"%";
+ $("fear-num").textContent=M.fear;$("fear-num").style.color=fearColor(M.fear);
+ $("fear-label").textContent=fearPt(M.fear);
+ gauge("gauge-fear",M.fear/100,fearColor(M.fear));
+ updateBookPanel();updateFuel();updateHeadCluster();updateDispatches(change24);
+}
+function updateBookPanel(){
+ var bid=book.bids.reduce(function(s,b){return s+b[1];},0);
+ var ask=book.asks.reduce(function(s,b){return s+b[1];},0);
+ $("book-bid").textContent=fmtUsd(bid);$("book-ask").textContent=fmtUsd(ask);
+ if(bid+ask>0){$("book-bid-bar").style.width=(bid/(bid+ask)*100)+"%";$("book-ask-bar").style.width=(ask/(bid+ask)*100)+"%";}
+ $("book-source").textContent=(book.source==="hyperliquid"?"HYPERLIQUID":book.source==="okx"?"OKX":"FOTO")+" · "+(book.source==="foto"?"ÚLTIMA FOTO":"AO VIVO");
+ var topBid=book.bidWalls.slice().sort(function(a,b){return b.usd-a.usd;})[0];
+ var topAsk=book.askWalls.slice().sort(function(a,b){return b.usd-a.usd;})[0];
+ if(topBid&&topAsk)$("walls-rows").innerHTML=
+  '<div class="row"><span>Maior parede de compra</span><b class="teal">'+fmtUsd(topBid.usd)+" @ "+fmtPx(topBid.px)+"</b></div>"+
+  '<div class="row"><span>Maior parede de venda</span><b class="red">'+fmtUsd(topAsk.usd)+" @ "+fmtPx(topAsk.px)+"</b></div>";
+}
+function updateDispatches(change24){
+ var longPct=M.longShare*100;
+ var topBid=book.bidWalls.slice().sort(function(a,b){return b.usd-a.usd;})[0];
+ var fundAnn=M.funding*3*365*100;
+ var disp=[
+  {cls:M.fear<45?"red-b":"teal-b",t:fearPt(M.fear).toUpperCase()+" · "+M.fear,p:"Fear & Greed em "+M.fear+" ("+fearPt(M.fear).toLowerCase()+") com o BTC "+(change24>=0?"subindo ":"caindo ")+nf1.format(Math.abs(change24))+"% em 24h."},
+  {cls:"",t:"CONTAS LONG · "+nf1.format(longPct)+"%"+(M.lsFresh?"":" (FOTO)"),p:"Na OKX, "+nf1.format(longPct)+"% das contas estão long (razão "+nf1.format(M.lsRatio)+"×). Multidão de um lado só é combustível do outro."},
+  {cls:"teal-b",t:"PAREDE DE COMPRA"+(topBid?" · "+fmtPx(topBid.px):""),p:topBid?(fmtUsd(topBid.usd)+" de bids parados em "+fmtPx(topBid.px)+" no book ("+(book.source==="hyperliquid"?"Hyperliquid":"OKX")+"). Se o preço descer até lá, tem quem segure — por enquanto."):"Aguardando book ao vivo."},
+  {cls:"",t:"FUNDING "+(M.funding>=0?"+":"")+fmtPct4(M.funding*100)+"%",p:"Funding OKX de "+fmtPct4(M.funding*100)+"% a cada 8h ("+nf1.format(fundAnn)+"% ao ano), atualizado ao vivo."}
+ ];
+ $("dispatches").innerHTML=disp.map(function(d){return '<div class="dispatch '+d.cls+'"><h3>'+d.t+"</h3><p>"+d.p+"</p></div>";}).join("");
+}
+function updateSession(){
+ $("session-long").textContent=fmtUsd(session.long);
+ $("session-short").textContent=fmtUsd(session.short);
+ var tot=session.long+session.short;
+ $("session-long-bar").style.width=(tot?session.long/tot*100:50)+"%";
+ $("session-short-bar").style.width=(tot?session.short/tot*100:50)+"%";
+ $("session-count").textContent=nf.format(session.count);
+ $("session-largest").textContent=session.largest?(fmtUsd(session.largest.usd)+" "+session.largest.side+" · $"+fmtPx(session.largest.px)):"—";
+ var lk=liqSourceKey();
+ $("session-source").textContent=lk?SRC[lk].name+" (stream ao vivo)":"aguardando stream…";
+ $("feed-source").textContent=lk?("AO VIVO · "+SRC[lk].name.toUpperCase()):"AGUARDANDO STREAM";
+ $("session-start").textContent=fmtTimeJST(session.start)+" JST";
+}
+function updateTaker(){
+ $("taker-buy").textContent=fmtUsd(takerBuy);$("taker-sell").textContent=fmtUsd(takerSell);
+ var tot=takerBuy+takerSell,net=takerBuy-takerSell;
+ gauge("gauge-buy",tot?takerBuy/tot:0.5,"#17e6b0");
+ gauge("gauge-sell",tot?takerSell/tot:0.5,"#ff3b57");
+ $("taker-net").innerHTML='<span class="'+(net>=0?"teal":"red")+'">'+(net>=0?"▲ +":"▼ −")+fmtUsd(net)+" "+(net>=0?"comprador":"vendedor")+"</span>";
+}
+function renderSourceStatus(){
+ $("source-status").innerHTML=Object.keys(SRC).map(function(k){
+  var s=SRC[k],cls=fresh(k)?"live":(s.status==="wait"?"wait":"");
+  var label=fresh(k)?"ao vivo":(s.status==="wait"?"conectando":"offline");
+  return '<span class="src '+cls+'"><b>'+s.name+"</b> "+label+"</span>";
+ }).join("");
+ var active=Object.keys(SRC).filter(fresh);
+ var badge=$("replay-badge");
+ if(state.sim){badge.textContent="⚠ SIMULADO";badge.classList.add("off");}
+ else if(active.length){badge.textContent="● AO VIVO · "+active.map(function(k){return SRC[k].name;}).join(" + ");badge.classList.remove("off");}
+ else{badge.textContent="● CONECTANDO";badge.classList.add("off");}
+ $("stage-mode").textContent=state.sim?"SIMULADO (SEM FEED)":(active.length?"AO VIVO":"CONECTANDO");
+ $("offline-warn").classList.toggle("show",state.sim);
+ if(active.length&&!state.sim){
+   $("snapshot-line").innerHTML="Mercado ao vivo: <b>"+new Date().toLocaleString("pt-BR",{day:"2-digit",month:"short",hour:"2-digit",minute:"2-digit",second:"2-digit",timeZone:"Asia/Tokyo"})+" JST</b> · preço de referência das fontes ativas";
+ }else if(state.sim){
+   $("snapshot-line").innerHTML="Sem feed ao vivo — cena <b>simulada</b> a partir da última foto";
+ }
+ updateSession();
+}
+
+/* ---------------- eventos de mercado ---------------- */
+function onPrice(key,px){
+ if(!(px>0))return;
+ var s=SRC[key];s.price=px;s.last=Date.now();s.status="live";s.backoff=1000;
+ if(state.sim&&anyFresh()){state.sim=false;}
+ state.everLive=true;
+ var perps=["okx","binance","hyperliquid"].filter(fresh).map(function(k){return SRC[k].price;});
+ var ref=perps.length?median(perps):(fresh("coinbase")?SRC.coinbase.price:px);
+ if(ref>0){
+   M.price=ref;
+   var now=Date.now(),minute=Math.floor(now/60000)*60000;
+   if(candles.length&&candles[candles.length-1][0]===minute)candles[candles.length-1][1]=ref;
+   else if(!candles.length||minute>candles[candles.length-1][0]){candles.push([minute,ref]);if(candles.length>600)candles=candles.slice(-600);}
+   if(!heatAnchor||Math.abs(ref/heatAnchor-1)>0.03||now-heatAt>300000)regenHeat(ref);
+ }
+ schedulePanels();
+}
+var panelTimer=null;
+function schedulePanels(){if(panelTimer)return;panelTimer=setTimeout(function(){panelTimer=null;updatePanels();renderSourceStatus();},300);}
+function onTrade(key,px,usd,buy){
+ if(!(px>0&&usd>0))return;
+ SRC[key].last=Date.now();
+ takerQ.push({buy:buy,usd:usd});
+ if(buy)takerBuy+=usd;else takerSell+=usd;
+ if(takerQ.length>500){var old=takerQ.shift();if(old.buy)takerBuy-=old.usd;else takerSell-=old.usd;}
+ if(state.tracers&&state.playing&&!REDUCED&&(usd>=1000||Math.random()<0.25)&&tracers.length<150&&geom){
+   var y=geom.padT+geom.plotH*(geom.hi-px)/(geom.hi-geom.lo);
+   if(y>geom.padT&&y<geom.padT+geom.plotH){
+     var power=clamp(Math.log10(usd+10)-2,0.6,3.2);
+     tracers.push({x:geom.padL+geom.plotW-8,y:y,vx:-(2+power*2.2),vy:(buy?-1:1)*(1.2+power*1.5),
+       life:1,decay:0.016+Math.random()*0.012,color:SRC[key].color,usd:usd,src:SRC[key].name,buy:buy});
+   }
+ }
+ schedulePanels();
+}
+var feedMin=0;
+function renderFeed(){
+ $("feed").innerHTML=liveFeed.filter(function(e){return e.usd>=feedMin;}).slice(0,14).map(function(e){
+  return '<li class="'+e.side+'" data-ts="'+e.ts+'"><span class="side">'+(e.side==="long"?"LONG":"SHORT")+
+   '</span><span class="amt">'+fmtUsd(e.usd)+'</span><span style="color:var(--faint)">@ '+fmtPx(e.px)+" · "+e.src+
+   "</span><time>"+fmtTimeJST(e.ts)+"</time></li>";
+ }).join("")||'<li class="long"><span style="color:var(--dim)">Aguardando a primeira liquidação ao vivo…</span></li>';
+}
+document.querySelectorAll(".feed-filters .btn").forEach(function(b){
+ b.addEventListener("click",function(){
+  document.querySelectorAll(".feed-filters .btn").forEach(function(x){x.classList.remove("on");});
+  b.classList.add("on");feedMin=parseInt(b.dataset.min,10);renderFeed();
+ });
+});
+function onLiquidation(key,px,usd,side,sim){
+ if(!(px>0&&usd>0))return;
+ var color=side==="long"?"#17e6b0":"#ff3b57";
+ if(geom&&state.playing){
+   var x=geom.padL+geom.plotW-10;
+   var y=clamp(geom.padT+geom.plotH*(geom.hi-px)/(geom.hi-geom.lo),geom.padT+8,geom.padT+geom.plotH-8);
+   boom(x,y,color,usd>10000?80:38,usd>10000?3.6:2.2);
+ }
+ beep(usd>10000);
+ if(usd>=10000)showBanner((sim?"SIMULADO · ":"")+(side==="long"?"LONG":"SHORT")+" LIQUIDADO",fmtUsd(usd),
+   "@ "+fmtPx(px)+" · "+(sim?"simulação":SRC[key].name)+" · "+fmtTimeJST(Date.now())+" JST");
+ if(sim)return;
+ var ev={ts:Date.now(),side:side,px:px,usd:usd,src:SRC[key].name};
+ liveFeed.unshift(ev);if(liveFeed.length>120)liveFeed.length=120;
+ session[side]+=usd;session.count++;
+ if(!session.largest||usd>session.largest.usd)session.largest=ev;
+ renderFeed();updateSession();
+ var li=$("feed").querySelector('[data-ts="'+ev.ts+'"]');
+ if(li){li.classList.add("hit");setTimeout(function(){li.classList.remove("hit");},2200);}
+}
+
+/* ---------------- book ---------------- */
+function aggregateBook(rawBids,rawAsks,source){
+ function bucket(list,step){var m={};list.forEach(function(b){var px=Math.round(b[0]/step)*step;m[px]=(m[px]||0)+b[1];});
+  return Object.keys(m).map(function(k){return[parseFloat(k),m[k]];});}
+ book={source:source,ts:Date.now(),
+  bids:bucket(rawBids,25).filter(function(b){return b[0]<M.price&&b[0]>M.price*0.99;}),
+  asks:bucket(rawAsks,25).filter(function(b){return b[0]>M.price&&b[0]<M.price*1.01;}),
+  bidWalls:bucket(rawBids,10).map(function(b){return{px:b[0],usd:b[1]};}).filter(function(w){return w.px<M.price;}).sort(function(a,b){return b.usd-a.usd;}).slice(0,6),
+  askWalls:bucket(rawAsks,10).map(function(b){return{px:b[0],usd:b[1]};}).filter(function(w){return w.px>M.price;}).sort(function(a,b){return b.usd-a.usd;}).slice(0,6)};
+ schedulePanels();
+}
+
+/* ---------------- websockets ---------------- */
+function connectSource(key,url,onOpen,onMsg){
+ var s=SRC[key];clearTimeout(s.timer);s.status="wait";renderSourceStatus();
+ var ws;try{ws=new WebSocket(url);}catch(e){scheduleReconnect(key,url,onOpen,onMsg);return;}
+ s.ws=ws;var got=false;
+ var failTimer=setTimeout(function(){if(!got){try{ws.close();}catch(e){}}},key==="binance"?7000:12000);
+ ws.onopen=function(){if(onOpen)onOpen(ws);};
+ ws.onmessage=function(ev){
+   if(ev.data==="pong")return;
+   got=true;clearTimeout(failTimer);s.last=Date.now();
+   var m;try{m=JSON.parse(ev.data);}catch(e){return;}
+   try{onMsg(m);}catch(e){}
+ };
+ ws.onerror=function(){try{ws.close();}catch(e){}};
+ ws.onclose=function(){
+   clearTimeout(failTimer);if(s.ping){clearInterval(s.ping);s.ping=null;}
+   if(s.ws===ws)s.ws=null;
+   s.status="off";renderSourceStatus();
+   scheduleReconnect(key,url,onOpen,onMsg);
+ };
+}
+function scheduleReconnect(key,url,onOpen,onMsg){
+ var s=SRC[key];clearTimeout(s.timer);
+ var wait=s.backoff;s.backoff=Math.min(s.backoff*2,key==="binance"?60000:30000);
+ s.timer=setTimeout(function(){connectSource(key,url,onOpen,onMsg);},wait);
+}
+function connectOKX(){
+ connectSource("okx","wss://ws.okx.com/ws/v5/public",function(ws){
+   ws.send(JSON.stringify({op:"subscribe",args:[
+     {channel:"tickers",instId:"BTC-USDT-SWAP"},
+     {channel:"trades",instId:"BTC-USDT-SWAP"},
+     {channel:"liquidation-orders",instType:"SWAP"}]}));
+   SRC.okx.ping=setInterval(function(){try{ws.send("ping");}catch(e){}},20000);
+ },function(m){
+   var ch=m.arg&&m.arg.channel;if(!ch||!m.data)return;
+   if(ch==="tickers"){var t=m.data[0];
+     M.open24h=parseFloat(t.open24h)||M.open24h;M.high24h=parseFloat(t.high24h)||M.high24h;
+     M.low24h=parseFloat(t.low24h)||M.low24h;M.vol24h=(parseFloat(t.volCcy24h)||0)*parseFloat(t.last);
+     onPrice("okx",parseFloat(t.last));
+   }else if(ch==="trades"){m.data.forEach(function(t){
+     onTrade("okx",parseFloat(t.px),parseFloat(t.px)*parseFloat(t.sz)*0.01,t.side==="buy");});
+   }else if(ch==="liquidation-orders"&&liqSourceKey()==="okx"){m.data.forEach(function(item){
+     if(item.instId!=="BTC-USDT-SWAP")return;
+     (item.details||[]).forEach(function(det){
+       onLiquidation("okx",parseFloat(det.bkPx),parseFloat(det.bkPx)*parseFloat(det.sz)*0.01,
+         (det.posSide==="long"||det.posSide==="short")?det.posSide:(det.side==="sell"?"long":"short"),false);});});
+   }
+ });
+}
+function connectBinance(){
+ connectSource("binance","wss://fstream.binance.com/stream?streams=btcusdt@markPrice@1s/btcusdt@aggTrade/!forceOrder@arr",null,function(m){
+   var d=m.data||m;if(!d||!d.e)return;
+   if(d.e==="markPriceUpdate"){onPrice("binance",parseFloat(d.p));}
+   else if(d.e==="aggTrade"){var p=parseFloat(d.p);
+     onPrice("binance",p);onTrade("binance",p,p*parseFloat(d.q),d.m===false);}
+   else if(d.e==="forceOrder"&&d.o&&d.o.s==="BTCUSDT"&&liqSourceKey()==="binance"){
+     var px=parseFloat(d.o.ap)||parseFloat(d.o.p);
+     onLiquidation("binance",px,px*parseFloat(d.o.q),d.o.S==="SELL"?"long":"short",false);}
+ });
+}
+function connectHyperliquid(){
+ connectSource("hyperliquid","wss://api.hyperliquid.xyz/ws",function(ws){
+   [{type:"trades",coin:"BTC"},{type:"l2Book",coin:"BTC"},{type:"allMids"},{type:"activeAssetCtx",coin:"BTC"}]
+    .forEach(function(sub){ws.send(JSON.stringify({method:"subscribe",subscription:sub}));});
+   SRC.hyperliquid.ping=setInterval(function(){try{ws.send(JSON.stringify({method:"ping"}));}catch(e){}},30000);
+ },function(m){
+   if(m.channel==="trades"&&Array.isArray(m.data)){m.data.forEach(function(t){
+     if(t.coin!=="BTC")return;var p=parseFloat(t.px);
+     onPrice("hyperliquid",p);onTrade("hyperliquid",p,p*parseFloat(t.sz),t.side==="B");});}
+   else if(m.channel==="l2Book"&&m.data&&m.data.coin==="BTC"){
+     var lv=m.data.levels||[[],[]];
+     aggregateBook(lv[0].map(function(l){return[parseFloat(l.px),parseFloat(l.px)*parseFloat(l.sz)];}),
+                   lv[1].map(function(l){return[parseFloat(l.px),parseFloat(l.px)*parseFloat(l.sz)];}),"hyperliquid");}
+   else if(m.channel==="allMids"&&m.data&&m.data.mids&&m.data.mids.BTC){onPrice("hyperliquid",parseFloat(m.data.mids.BTC));}
+   else if(m.channel==="activeAssetCtx"&&m.data&&m.data.ctx){var c=m.data.ctx;
+     M.oiHlBtc=parseFloat(c.openInterest)||M.oiHlBtc;
+     onPrice("hyperliquid",parseFloat(c.markPx));schedulePanels();}
+ });
+}
+function connectCoinbase(){
+ connectSource("coinbase","wss://ws-feed.exchange.coinbase.com",function(ws){
+   ws.send(JSON.stringify({type:"subscribe",channels:[
+     {name:"ticker",product_ids:["BTC-USD"]},
+     {name:"matches",product_ids:["BTC-USD"]}]}));
+ },function(m){
+   if(m.type==="ticker"&&m.product_id==="BTC-USD"){onPrice("coinbase",parseFloat(m.price));}
+   else if((m.type==="match"||m.type==="last_match")&&m.product_id==="BTC-USD"){
+     var p=parseFloat(m.price);
+     /* side da Coinbase é o lado do maker; agressor é o contrário */
+     onTrade("coinbase",p,p*parseFloat(m.size),m.side==="sell");}
+ });
+}
+
+/* ---------------- REST complementar ---------------- */
+function fetchJson(url,opts){
+ opts=opts||{};var ctrl=("AbortController" in window)?new AbortController():null;
+ var timer=ctrl?setTimeout(function(){ctrl.abort();},9000):null;
+ var o={headers:opts.headers||{}};if(opts.method)o.method=opts.method;if(opts.body)o.body=opts.body;
+ if(ctrl)o.signal=ctrl.signal;
+ return fetch(url,o).then(function(r){if(timer)clearTimeout(timer);if(!r.ok)throw new Error(r.status);return r.json();});
+}
+function refreshRest(){
+ fetchJson("https://www.okx.com/api/v5/market/candles?instId=BTC-USDT-SWAP&bar=1m&limit=300").then(function(j){
+   if(j.data&&j.data.length){candles=j.data.map(function(c){return[parseInt(c[0],10),parseFloat(c[4])];}).reverse();}
+ }).catch(function(){});
+ fetchJson("https://www.okx.com/api/v5/market/candles?instId=BTC-USDT-SWAP&bar=15m&limit=96").then(function(j){
+   if(j.data&&j.data.length){candles15=j.data.map(function(c){return[parseInt(c[0],10),parseFloat(c[4]),parseFloat(c[7])];}).reverse();drawStrip();}
+ }).catch(function(){});
+ fetchJson("https://www.okx.com/api/v5/public/open-interest?instId=BTC-USDT-SWAP").then(function(j){
+   if(j.data&&j.data[0])M.oiOkx=parseFloat(j.data[0].oiUsd)||M.oiOkx;schedulePanels();
+ }).catch(function(){});
+ fetchJson("https://www.okx.com/api/v5/public/funding-rate?instId=BTC-USDT-SWAP").then(function(j){
+   if(j.data&&j.data[0]){M.funding=parseFloat(j.data[0].fundingRate);M.premium=parseFloat(j.data[0].premium);}schedulePanels();
+ }).catch(function(){});
+ fetchJson("https://www.okx.com/api/v5/rubik/stat/contracts/long-short-account-ratio?ccy=BTC&period=5m").then(function(j){
+   if(j.data&&j.data[0]){M.lsRatio=parseFloat(j.data[0][1]);M.longShare=M.lsRatio/(1+M.lsRatio);M.lsFresh=true;}schedulePanels();
+ }).catch(function(){});
+ fetchJson("https://api.alternative.me/fng/?limit=1").then(function(j){
+   if(j.data&&j.data[0])M.fear=parseInt(j.data[0].value,10);schedulePanels();
+ }).catch(function(){});
+}
+function refreshOkxBook(){
+ if(book.source==="hyperliquid"&&Date.now()-book.ts<15000)return;
+ fetchJson("https://www.okx.com/api/v5/market/books?instId=BTC-USDT-SWAP&sz=400").then(function(j){
+   if(!j.data||!j.data[0])return;
+   aggregateBook(j.data[0].bids.map(function(b){return[parseFloat(b[0]),parseFloat(b[0])*parseFloat(b[1])*0.01];}),
+                 j.data[0].asks.map(function(b){return[parseFloat(b[0]),parseFloat(b[0])*parseFloat(b[1])*0.01];}),"okx");
+ }).catch(function(){});
+}
+
+/* ---------------- fallback simulado (rotulado) ---------------- */
+setInterval(function(){
+ if(!anyFresh()&&Date.now()-session.start>8000&&!state.sim){state.sim=true;renderSourceStatus();}
+ if(state.sim&&anyFresh()){state.sim=false;renderSourceStatus();}
+},2000);
+setInterval(function(){
+ if(!state.sim||!state.playing)return;
+ M.price*=1+(Math.random()-0.5)*0.0006;
+ var now=Date.now(),minute=Math.floor(now/60000)*60000;
+ if(candles.length&&candles[candles.length-1][0]===minute)candles[candles.length-1][1]=M.price;
+ else{candles.push([minute,M.price]);if(candles.length>600)candles=candles.slice(-600);}
+ if(Math.random()<0.10)onLiquidation("okx",M.price*(1+(Math.random()-0.5)*0.004),
+   Math.pow(10,4+Math.random()*1.8),Math.random()<0.5?"long":"short",true);
+ schedulePanels();
+},700);
+
+/* ---------------- chart ---------------- */
+var canvas=$("chart"),ctx=canvas.getContext("2d");
+function windowCandles(){return candles.slice(-state.win);}
+function resize(){
+ var r=canvas.getBoundingClientRect(),dpr=Math.min(2,window.devicePixelRatio||1);
+ canvas.width=r.width*dpr;canvas.height=r.height*dpr;ctx.setTransform(dpr,0,0,dpr,0,0);
+ drawStrip();
+}
+window.addEventListener("resize",resize);
+function showBanner(k,v,d){
+ $("banner-k").textContent=k;$("banner-v").textContent=v;$("banner-d").textContent=d;
+ $("banner").classList.add("show");clearTimeout(bannerTimer);
+ bannerTimer=setTimeout(function(){$("banner").classList.remove("show");},2600);
+}
+function boom(x,y,color,n,power){
+ for(var i=0;i<n;i++){var a=Math.random()*Math.PI*2,sp=(0.3+Math.random())*power;
+  particles.push({x:x,y:y,vx:Math.cos(a)*sp,vy:Math.sin(a)*sp-0.6,life:1,
+   decay:0.012+Math.random()*0.02,r:1+Math.random()*2.6,color:color});}
+ flashes.push({x:x,y:y,r:6,life:1,color:color});
+}
+function beep(big){
+ if(!state.sound)return;
+ try{audioCtx=audioCtx||new (window.AudioContext||window.webkitAudioContext)();
+  var o=audioCtx.createOscillator(),g=audioCtx.createGain();
+  o.type="sawtooth";o.frequency.setValueAtTime(big?160:320,audioCtx.currentTime);
+  o.frequency.exponentialRampToValueAtTime(40,audioCtx.currentTime+0.35);
+  g.gain.setValueAtTime(big?0.16:0.06,audioCtx.currentTime);
+  g.gain.exponentialRampToValueAtTime(0.001,audioCtx.currentTime+0.4);
+  o.connect(g);g.connect(audioCtx.destination);o.start();o.stop(audioCtx.currentTime+0.42);
+ }catch(e){}
+}
+function draw(now){
+ var W=canvas.getBoundingClientRect().width,H=canvas.getBoundingClientRect().height;
+ if(!W)return;
+ var padL=58,padR=126,padT=18,padB=30;
+ if(W<640){padR=104;padL=50;}
+ var plotW=W-padL-padR,plotH=H-padT-padB;
+ var mid=M.price,lo=mid*(1-state.zoom),hi=mid*(1+state.zoom);
+ var c=windowCandles();if(!c.length)c=[[Date.now(),mid]];
+ var endTs=Math.max(Date.now(),c[c.length-1][0]),startTs=endTs-state.win*60000;
+ function X(ts){return padL+plotW*(ts-startTs)/(endTs-startTs);}
+ function Y(p){return padT+plotH*(hi-p)/(hi-lo);}
+ geom={padL:padL,padR:padR,padT:padT,plotW:plotW,plotH:plotH,lo:lo,hi:hi,W:W,H:H,startTs:startTs,endTs:endTs};
+ ctx.clearRect(0,0,W,H);
+ var bg=ctx.createRadialGradient(W*0.55,H*0.45,60,W*0.55,H*0.45,W*0.75);
+ bg.addColorStop(0,"#141108");bg.addColorStop(0.55,"#0a0a06");bg.addColorStop(1,"#050504");
+ ctx.fillStyle=bg;ctx.fillRect(0,0,W,H);
+ if(state.heat){
+  var bandH=Math.max(2,plotH*25/(hi-lo));
+  heat.forEach(function(h){
+   var v=Math.max(h.long,h.short);if(v<=0)return;
+   var y=Y(h.px);if(y<padT-bandH||y>padT+plotH+bandH)return;
+   var hc=heatColor(v),flick=REDUCED?1:0.86+0.14*Math.sin(now/420+h.px*0.013);
+   var grad=ctx.createLinearGradient(padL,0,padL+plotW,0),a=(0.10+0.82*hc.t)*flick;
+   grad.addColorStop(0,"rgba("+hc.rgb.join(",")+","+(a*0.55)+")");
+   grad.addColorStop(0.55,"rgba("+hc.rgb.join(",")+","+a+")");
+   grad.addColorStop(1,"rgba("+hc.rgb.join(",")+","+(a*0.75)+")");
+   ctx.fillStyle=grad;ctx.fillRect(padL,y-bandH/2,plotW,bandH);
+   if(hc.t>0.62){ctx.save();ctx.shadowColor="rgba(255,170,40,.95)";ctx.shadowBlur=16*hc.t;
+    ctx.fillStyle="rgba(255,225,160,"+(0.35*hc.t*flick)+")";ctx.fillRect(padL,y-1,plotW,2);ctx.restore();}
+  });
+ }
+ ctx.font="10.5px 'JetBrains Mono',ui-monospace,monospace";ctx.textBaseline="middle";
+ var step=state.zoom>0.03?500:250;
+ for(var p=Math.ceil(lo/step)*step;p<hi;p+=step){
+  var y=Y(p);
+  ctx.strokeStyle="rgba(233,180,76,.09)";ctx.beginPath();ctx.moveTo(padL,y);ctx.lineTo(padL+plotW,y);ctx.stroke();
+  ctx.fillStyle="#8a7d55";ctx.textAlign="right";ctx.fillText(fmtPx(p),padL-7,y);
+ }
+ ctx.textAlign="center";ctx.fillStyle="#6f6647";
+ for(var i=0;i<=4;i++){var ts=startTs+(endTs-startTs)*i/4;
+  ctx.fillText(new Date(ts).toLocaleTimeString("pt-BR",{hour:"2-digit",minute:"2-digit",timeZone:"Asia/Tokyo"}),X(ts),H-14);}
+ var allDepth=book.bids.concat(book.asks);
+ var maxDepth=allDepth.length?Math.max.apply(null,allDepth.map(function(b){return b[1];})):1;
+ function depthBars(list,color){list.forEach(function(b){
+   var yy=Y(b[0]);if(yy<padT||yy>padT+plotH)return;
+   ctx.fillStyle=color;ctx.fillRect(padL,yy-3,6+34*(b[1]/maxDepth),6);});}
+ depthBars(book.bids,"rgba(23,230,176,.5)");depthBars(book.asks,"rgba(255,59,87,.5)");
+ if(state.walls){
+  ctx.font="700 10px 'JetBrains Mono',ui-monospace,monospace";
+  function wallLines(list,label,color,labelDy){
+   list.slice().sort(function(a,b){return b.usd-a.usd;}).slice(0,3).forEach(function(w,idx){
+    var yy=Y(w.px);if(yy<padT||yy>padT+plotH)return;
+    ctx.save();ctx.strokeStyle=color;ctx.setLineDash([2,5]);ctx.lineWidth=2;
+    ctx.shadowColor=color;ctx.shadowBlur=7;
+    ctx.beginPath();ctx.moveTo(padL+44,yy);ctx.lineTo(padL+plotW*0.46,yy);ctx.stroke();ctx.restore();
+    if(idx===0){var lx=padL+plotW*0.46+8,ly=yy+labelDy,txt=label+" "+fmtUsd(w.usd)+" @ "+fmtPx(w.px);
+     ctx.fillStyle="rgba(5,5,4,.85)";ctx.fillRect(lx-4,ly-9,ctx.measureText(txt).width+8,18);
+     ctx.fillStyle=color;ctx.textAlign="left";ctx.fillText(txt,lx,ly);}
+   });
+  }
+  wallLines(book.bidWalls,"PAREDE DE COMPRA","rgba(233,180,76,.95)",16);
+  wallLines(book.askWalls,"PAREDE DE VENDA","rgba(255,150,90,.95)",-16);
+ }
+ ctx.font="700 11px 'JetBrains Mono',ui-monospace,monospace";
+ function clusterBoxes(list,side,color){
+  list.forEach(function(h){
+   var yy=Y(h.px);if(yy<padT+12||yy>padT+plotH-12)return;
+   var dist=(h.px/M.price-1)*100,x=padL+plotW+8;
+   ctx.strokeStyle=color;ctx.fillStyle="rgba(5,5,4,.82)";
+   ctx.save();ctx.shadowColor=color;ctx.shadowBlur=9;
+   ctx.fillRect(x,yy-15,padR-14,30);ctx.strokeRect(x,yy-15,padR-14,30);ctx.restore();
+   ctx.fillStyle=color;ctx.textAlign="left";
+   ctx.fillText(fmtUsd(h[side])+" "+(dist>=0?"+":"")+nf1.format(dist)+"%",x+6,yy-6);
+   ctx.fillStyle="#a99e78";ctx.font="9.5px 'JetBrains Mono',ui-monospace,monospace";
+   ctx.fillText((side==="short"?"SHORTS ":"LONGS ")+fmtPx(h.px)+" est.",x+6,yy+7);
+   ctx.font="700 11px 'JetBrains Mono',ui-monospace,monospace";
+   ctx.strokeStyle=color;ctx.beginPath();ctx.moveTo(padL+plotW-26,yy);ctx.lineTo(x,yy);ctx.stroke();
+  });
+ }
+ clusterBoxes(clusters("short",true,state.zoom,4),"short","#ff6b81");
+ clusterBoxes(clusters("long",false,state.zoom,4),"long","#17e6b0");
+ /* linha de preço ao vivo */
+ var pts=c.filter(function(k){return k[0]>=startTs;});
+ if(!pts.length||pts[pts.length-1][0]<endTs)pts=pts.concat([[endTs,M.price]]);
+ if(pts.length>1){
+  var ag=ctx.createLinearGradient(0,padT,0,padT+plotH);
+  ag.addColorStop(0,"rgba(23,230,176,.20)");ag.addColorStop(1,"rgba(23,230,176,0)");
+  ctx.beginPath();
+  pts.forEach(function(k,i){var x=X(k[0]),yy=Y(k[1]);i?ctx.lineTo(x,yy):ctx.moveTo(x,yy);});
+  ctx.lineTo(X(endTs),padT+plotH);ctx.lineTo(X(pts[0][0]),padT+plotH);ctx.closePath();
+  ctx.fillStyle=ag;ctx.fill();
+  [[9,"rgba(23,230,176,.16)"],[4.5,"rgba(140,255,225,.4)"],[2,"#eafff6"]].forEach(function(layer){
+   ctx.beginPath();
+   pts.forEach(function(k,i){var x=X(k[0]),yy=Y(k[1]);i?ctx.lineTo(x,yy):ctx.moveTo(x,yy);});
+   ctx.strokeStyle=layer[1];ctx.lineWidth=layer[0];ctx.lineJoin="round";
+   ctx.save();ctx.shadowColor="rgba(23,230,176,.95)";ctx.shadowBlur=layer[0]*3;ctx.stroke();ctx.restore();
+  });
+  liveFeed.forEach(function(e){
+   if(e.ts<startTs)return;
+   var x=X(e.ts),yy=Y(e.px);
+   ctx.fillStyle=e.side==="long"?"#17e6b0":"#ff3b57";
+   ctx.save();ctx.shadowColor=ctx.fillStyle;ctx.shadowBlur=10;
+   ctx.beginPath();ctx.arc(x,yy,e.usd>10000?4:2.4,0,7);ctx.fill();ctx.restore();
+  });
+  var hx=X(endTs),hy=Y(M.price);
+  var pulse=REDUCED?10:10+4*Math.sin(now/240);
+  var halo=ctx.createRadialGradient(hx,hy,0,hx,hy,pulse*3.4);
+  halo.addColorStop(0,"rgba(220,255,244,.95)");halo.addColorStop(0.25,"rgba(23,230,176,.55)");halo.addColorStop(1,"rgba(23,230,176,0)");
+  ctx.fillStyle=halo;ctx.beginPath();ctx.arc(hx,hy,pulse*3.4,0,7);ctx.fill();
+  ctx.fillStyle="#fff";ctx.beginPath();ctx.arc(hx,hy,3.4,0,7);ctx.fill();
+  var tag=fmtPx(M.price)+(state.sim?" SIM":"");
+  ctx.font="800 13px 'JetBrains Mono',ui-monospace,monospace";
+  var tw=ctx.measureText(tag).width+18;
+  var tx=Math.min(hx+14,padL+plotW-tw-2),ty=clamp(hy,padT+12,padT+plotH-12);
+  ctx.save();ctx.shadowColor="rgba(23,230,176,.9)";ctx.shadowBlur=16;
+  ctx.fillStyle=state.sim?"#3d2f0d":"#0d3d30";ctx.fillRect(tx,ty-12,tw,24);
+  ctx.strokeStyle=state.sim?"#e9b44c":"#17e6b0";ctx.strokeRect(tx,ty-12,tw,24);ctx.restore();
+  ctx.fillStyle="#d8fff2";ctx.textAlign="center";ctx.fillText(tag,tx+tw/2,ty+1);
+  ctx.save();ctx.setLineDash([4,5]);ctx.strokeStyle="rgba(23,230,176,.4)";
+  ctx.beginPath();ctx.moveTo(padL,hy);ctx.lineTo(hx,hy);ctx.stroke();ctx.restore();
+ }
+ /* tiros de trades */
+ tracers=tracers.filter(function(t){return t.life>0&&t.x>padL-20;});
+ tracers.forEach(function(t){
+  t.x+=t.vx;t.y+=t.vy;t.life-=t.decay;
+  ctx.save();ctx.globalAlpha=clamp(t.life,0,1);ctx.strokeStyle=t.color;ctx.lineWidth=t.usd>=100000?2.6:1.6;
+  ctx.shadowColor=t.color;ctx.shadowBlur=12;
+  ctx.beginPath();ctx.moveTo(t.x,t.y);ctx.lineTo(t.x-t.vx*4,t.y-t.vy*4);ctx.stroke();
+  ctx.fillStyle=t.color;ctx.beginPath();ctx.arc(t.x,t.y,t.usd>=100000?3:2,0,7);ctx.fill();
+  if(t.usd>=100000){ctx.font="700 10px 'JetBrains Mono',ui-monospace,monospace";ctx.textAlign="right";
+   ctx.fillText(t.src+" "+fmtUsd(t.usd),t.x-6,t.y-6);}
+  ctx.restore();
+ });
+ flashes=flashes.filter(function(fl){return fl.life>0;});
+ flashes.forEach(function(fl){
+  fl.r+=3.2;fl.life-=0.045;
+  ctx.save();ctx.globalAlpha=Math.max(0,fl.life)*0.8;ctx.strokeStyle=fl.color;ctx.lineWidth=2;
+  ctx.shadowColor=fl.color;ctx.shadowBlur=18;
+  ctx.beginPath();ctx.arc(fl.x,fl.y,fl.r,0,7);ctx.stroke();ctx.restore();
+ });
+ particles=particles.filter(function(pt){return pt.life>0;});
+ particles.forEach(function(pt){
+  pt.x+=pt.vx;pt.y+=pt.vy;pt.vy+=0.045;pt.vx*=0.985;pt.life-=pt.decay;
+  ctx.save();ctx.globalAlpha=Math.max(0,pt.life);ctx.fillStyle=pt.color;
+  ctx.shadowColor=pt.color;ctx.shadowBlur=12;
+  ctx.beginPath();ctx.arc(pt.x,pt.y,pt.r,0,7);ctx.fill();ctx.restore();
+ });
+ if(!REDUCED&&state.heat&&Math.random()<0.5){
+  var hot=heat.filter(function(h){return Math.max(h.long,h.short)>heatMax*0.45&&h.px>lo&&h.px<hi;});
+  if(hot.length){var hh=hot[Math.floor(Math.random()*hot.length)];
+   particles.push({x:padL+Math.random()*plotW,y:Y(hh.px),vx:(Math.random()-0.5)*0.3,
+    vy:-0.25-Math.random()*0.5,life:0.8,decay:0.008,r:0.8+Math.random()*1.4,color:"#ffb03a"});}
+ }
+ if(hover&&hover.x>padL&&hover.x<padL+plotW&&hover.y>padT&&hover.y<padT+plotH){
+  ctx.save();ctx.setLineDash([3,4]);ctx.strokeStyle="rgba(233,180,76,.55)";
+  ctx.beginPath();ctx.moveTo(padL,hover.y);ctx.lineTo(padL+plotW,hover.y);
+  ctx.moveTo(hover.x,padT);ctx.lineTo(hover.x,padT+plotH);ctx.stroke();ctx.restore();
+ }
+ $("clock").textContent=fmtTimeJST(Date.now());
+}
+function loop(now){if(state.playing)draw(now);requestAnimationFrame(loop);}
+canvas.addEventListener("pointermove",function(ev){
+ var r=canvas.getBoundingClientRect();
+ hover={x:ev.clientX-r.left,y:ev.clientY-r.top};
+ if(!geom)return;
+ var p=geom.hi-(hover.y-geom.padT)/geom.plotH*(geom.hi-geom.lo);
+ var bucket=Math.round(p/25)*25;
+ var h=heat.filter(function(x){return x.px===bucket;})[0];
+ var tip=$("tooltip");
+ if(hover.x<geom.padL||hover.x>geom.padL+geom.plotW){tip.style.display="none";return;}
+ var dist=(p/M.price-1)*100;
+ tip.innerHTML="<b>"+fmtPx(p)+"</b> · "+(dist>=0?"+":"")+nf1.format(dist)+"% do preço<br>"+
+  (h&&h.long>0?'<span class="teal">Longs aqui (est.): '+fmtUsd(h.long)+"</span><br>":"")+
+  (h&&h.short>0?'<span class="red">Shorts aqui (est.): '+fmtUsd(h.short)+"</span><br>":"")+
+  (!h||(h.long===0&&h.short===0)?'<span style="color:var(--dim)">Sem calor relevante neste nível</span>':"");
+ tip.style.display="block";
+ tip.style.left=Math.min(hover.x+16,geom.W-190)+"px";
+ tip.style.top=(hover.y+14)+"px";
+});
+canvas.addEventListener("pointerleave",function(){hover=null;$("tooltip").style.display="none";});
+canvas.addEventListener("click",function(ev){
+ var r=canvas.getBoundingClientRect();
+ boom(ev.clientX-r.left,ev.clientY-r.top,"#ffcf6e",46,2.8);beep(false);
+});
+/* controles */
+$("btn-play").addEventListener("click",function(){
+ state.playing=!state.playing;
+ this.textContent=state.playing?"⏸ Pausar visual":"▶ Retomar visual";
+ if(state.playing)draw(performance.now());
+});
+if(REDUCED)$("btn-play").textContent="▶ Retomar visual";
+document.querySelectorAll(".win").forEach(function(b){
+ b.addEventListener("click",function(){
+  document.querySelectorAll(".win").forEach(function(x){x.classList.remove("on");});
+  b.classList.add("on");state.win=parseInt(b.dataset.win,10);
+ });
+});
+var zooms=[0.01,0.02,0.05,0.10],zoomIdx=1;
+$("btn-zoom").addEventListener("click",function(){
+ zoomIdx=(zoomIdx+1)%zooms.length;state.zoom=zooms[zoomIdx];
+ this.textContent="Zoom ±"+(state.zoom*100)+"%";
+});
+$("btn-heat").addEventListener("click",function(){state.heat=!state.heat;this.classList.toggle("on",state.heat);});
+$("btn-walls").addEventListener("click",function(){state.walls=!state.walls;this.classList.toggle("on",state.walls);});
+$("btn-tracers").addEventListener("click",function(){state.tracers=!state.tracers;this.classList.toggle("on",state.tracers);});
+$("btn-sound").addEventListener("click",function(){
+ state.sound=!state.sound;this.textContent="Som: "+(state.sound?"on":"off");
+ this.classList.toggle("on",state.sound);if(state.sound)beep(true);
+});
+/* strip 24h */
+function drawStrip(){
+ var cv=$("strip");if(!cv)return;var c2=cv.getContext("2d");
+ var r=cv.getBoundingClientRect();if(!r.width||candles15.length<2)return;
+ var dpr=Math.min(2,window.devicePixelRatio||1);
+ cv.width=r.width*dpr;cv.height=r.height*dpr;c2.setTransform(dpr,0,0,dpr,0,0);
+ var W=r.width,H=r.height,pad=6,padB=18,data=candles15;
+ var closes=data.map(function(d){return d[1];});
+ var mn=Math.min.apply(null,closes),mx=Math.max.apply(null,closes);
+ var vmax=Math.max.apply(null,data.map(function(d){return d[2];}).concat([1]));
+ function X(i){return pad+(W-2*pad)*i/(data.length-1);}
+ function Y(p){return 8+(H-padB-26)*(mx-p)/(mx-mn||1);}
+ c2.clearRect(0,0,W,H);
+ data.forEach(function(d,i){
+  var up=i===0||d[1]>=data[i-1][1],vh=(H-padB)*0.34*(d[2]/vmax);
+  c2.fillStyle=up?"rgba(23,230,176,.4)":"rgba(255,59,87,.45)";
+  c2.fillRect(X(i)-1.6,H-padB-vh,3.2,vh);
+ });
+ var grad=c2.createLinearGradient(0,0,0,H);
+ grad.addColorStop(0,"rgba(233,180,76,.28)");grad.addColorStop(1,"rgba(233,180,76,0)");
+ c2.beginPath();
+ data.forEach(function(d,i){i?c2.lineTo(X(i),Y(d[1])):c2.moveTo(X(i),Y(d[1]));});
+ c2.lineTo(X(data.length-1),H-padB);c2.lineTo(X(0),H-padB);c2.closePath();
+ c2.fillStyle=grad;c2.fill();
+ c2.beginPath();
+ data.forEach(function(d,i){i?c2.lineTo(X(i),Y(d[1])):c2.moveTo(X(i),Y(d[1]));});
+ c2.strokeStyle="#ffcf6e";c2.lineWidth=1.8;
+ c2.save();c2.shadowColor="rgba(233,180,76,.95)";c2.shadowBlur=10;c2.stroke();c2.restore();
+ c2.font="10px 'JetBrains Mono',ui-monospace,monospace";c2.fillStyle="#a99e78";
+ c2.textAlign="left";c2.fillText("máx "+fmtPx(mx),pad,12);
+ c2.fillText("mín "+fmtPx(mn),pad,H-padB-4);
+ c2.textAlign="right";
+ c2.fillText(new Date(data[data.length-1][0]).toLocaleTimeString("pt-BR",{hour:"2-digit",minute:"2-digit",timeZone:"Asia/Tokyo"})+" JST",W-pad,H-4);
+ c2.textAlign="left";
+ c2.fillText(new Date(data[0][0]).toLocaleTimeString("pt-BR",{hour:"2-digit",minute:"2-digit",timeZone:"Asia/Tokyo"}),pad,H-4);
+}
+/* watchdog por fonte */
+setInterval(function(){
+ Object.keys(SRC).forEach(function(k){
+  var s=SRC[k];
+  if(s.ws&&s.last&&Date.now()-s.last>25000){try{s.ws.close();}catch(e){}}
+ });
+ renderSourceStatus();
+},5000);
+setInterval(updateTaker,1000);
+setInterval(refreshRest,60000);
+setInterval(refreshOkxBook,15000);
+/* boot */
+regenHeat(M.price);
+updatePanels();updateTaker();renderFeed();renderSourceStatus();resize();
+requestAnimationFrame(loop);
+refreshRest();refreshOkxBook();
+connectOKX();connectBinance();connectHyperliquid();connectCoinbase();
+setTimeout(function(){
+ var f=fuel(0.02);
+ showBanner(state.sim?"MODO SIMULADO":"CAMPO MINADO AO VIVO","▼ "+fmtUsd(f.below),
+  "DE LONGS ESTIMADOS ABAIXO DO PREÇO · ±2%");
+},1200);
+
+</script>
+</body>
+</html>
